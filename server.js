@@ -33,6 +33,18 @@ const cronService = require('./lib/cronService');
 const { loadConfig, saveConfig } = require('./lib/config');
 const { jidNormalizedUser } = require('@udmodz0/baileys');
 const { sendButtonMessage } = require('./lib/buttonHelper');
+const { execSync } = require('child_process');
+
+const distDir = path.join(__dirname, 'dist');
+const indexHtmlPath = path.join(distDir, 'index.html');
+if (!fs.existsSync(indexHtmlPath)) {
+    try {
+        console.log('[server] 🏗️ Building frontend (dist/) on the fly for deployment...');
+        execSync('npx vite build', { stdio: 'inherit', cwd: __dirname });
+    } catch (e) {
+        console.warn('[server] Vite build warning:', e.message);
+    }
+}
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
