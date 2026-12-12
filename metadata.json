@@ -1,0 +1,8 @@
+{
+  "name": "Remix Dani MD Bot",
+  "description": "WhatsApp bot manager featuring custom pairing codes, developer branding removal, and automated caption insertion via web panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

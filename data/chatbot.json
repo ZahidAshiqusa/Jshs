@@ -1,0 +1,6 @@
+{
+  "enabled": false,
+  "mode": "dm",
+  "systemPrompt": "You are Dani MD, a friendly WhatsApp bot.",
+  "replyMode": "text"
+}

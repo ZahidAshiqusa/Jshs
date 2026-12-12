@@ -1,0 +1,19 @@
+{
+  "BOT_NAME": "Dani MD",
+  "BOT_OWNER": "Dani MD",
+  "AUTOREAD": "true",
+  "AUTOTYPE": "false",
+  "AUTORECORD": "false",
+  "AUTORECORDTYPE": "false",
+  "AUTO_STATUS_REACT": "true",
+  "AUTO_STATUS_REPLY": "true",
+  "AUTO_STATUS_MSG": "Viewed By Dani MD",
+  "ANTICALL": "true",
+  "BUTTONMODE": "true",
+  "LANGUAGE": "en",
+  "PREFIX": ".",
+  "ALWAYSONLINE": "false",
+  "AUTO_REAUTH_ENABLED": "true",
+  "STATUS_UPLOADER_ENABLED": "true",
+  "STATUS_VOICE_NOTE_ENABLED": "true"
+}
