@@ -7,7 +7,7 @@ const path = require('path');
 const { pluginMap, bot } = require('../lib/pluginLoader');
 const { readRandomBrandImage } = require('../lib/imagePicker');
 
-const { sendButtonMessage } = require('../lib/buttonHelper');
+const { sendButtonMessage, getButtonConfig } = require('../lib/buttonHelper');
 
 const OWNER_NAME = 'Dani Joiya';
 const BOT_NAME = settings.botName || 'Dani MD';
@@ -23,13 +23,29 @@ function toBoldSans(input) {
 }
 
 function extractMessagePrefix(message) {
-    const raw = String(
-        message?.message?.conversation ||
-        message?.message?.extendedTextMessage?.text ||
-        message?.message?.imageMessage?.caption ||
-        message?.message?.videoMessage?.caption ||
-        ''
-    ).trim();
+    let m = message?.message || {};
+    if (m.ephemeralMessage?.message) m = m.ephemeralMessage.message;
+    if (m.viewOnceMessage?.message) m = m.viewOnceMessage.message;
+    if (m.viewOnceMessageV2?.message) m = m.viewOnceMessageV2.message;
+
+    let raw = '';
+    if (m.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson) {
+        try {
+            const p = JSON.parse(m.interactiveResponseMessage.nativeFlowResponseMessage.paramsJson);
+            raw = String(p.id || p.selectedRowId || p.selectedId || '');
+        } catch (_) {}
+    }
+    if (!raw) {
+        raw = String(
+            m.conversation ||
+            m.extendedTextMessage?.text ||
+            m.imageMessage?.caption ||
+            m.videoMessage?.caption ||
+            m.buttonsResponseMessage?.selectedButtonId ||
+            m.listResponseMessage?.singleSelectReply?.selectedRowId ||
+            ''
+        ).trim();
+    }
     const match = raw.match(/^([.!#/@])/);
     return match ? match[1] : (settings.prefix || '.');
 }
@@ -74,7 +90,7 @@ const CATEGORY_ORDER = [
 
 function getCommandsByCategory(categoryKey) {
     if (categoryKey === 'main') {
-        return ['menu', 'alive', 'ping', 'owner', 'pair', 'script'];
+        return ['menu', 'alive', 'ping', 'owner', 'pair', 'script', 'bset'];
     }
     const seen = new Set();
     const cmds = [];
@@ -92,7 +108,6 @@ function getCommandsByCategory(categoryKey) {
         }
     }
     if (categoryKey === 'download') {
-        // Ensure core requested shortcuts appear first cleanly
         const priority = ['play', 'video', 'yts', 'ytmp4', 'ig'];
         const rest = cmds.filter((c) => !priority.includes(c));
         return [...priority, ...rest];
@@ -155,6 +170,24 @@ function buildMainCyberMenuText(pushname, prefix) {
     return sections.join('\n');
 }
 
+/**
+ * Compact interactive menu card body (<850 chars) so WhatsApp clients ALWAYS
+ * display the attached header image + interactive Menu/Button selector on a single card.
+ */
+function buildInteractiveMenuCardText(pushname, prefix, totalCommands, styleLabel) {
+    const lines = [
+        getCyberBanner(pushname),
+        '',
+        formatCyberBox('QUICK COMMANDS', ['play', 'video', 'yts', 'vcall', 'call', 'ai', 'bset'], prefix),
+        '',
+        `📊 *Total Commands:* ${totalCommands}  |  🎛️ *Style:* ${styleLabel}`,
+        `👇 *Tap "Menu" below to open any category & run commands!*`,
+        '',
+        getCyberFooter(),
+    ];
+    return lines.join('\n');
+}
+
 function getCatTitle(key, sock) {
     const map = {
         ai: 'help_cat_ai',
@@ -176,7 +209,7 @@ function getCatTitle(key, sock) {
 
 function buildCategoryInteractiveButtons(key, prefix = '.') {
     const cmds = getCommandsByCategory(key);
-    const actionButtons = cmds.slice(0, 30).map((cmdStr) => {
+    const actionButtons = cmds.slice(0, 28).map((cmdStr) => {
         const rawFirst = cmdStr.split(/\s+/)[0].trim();
         const idCmd = rawFirst.startsWith('@') || rawFirst.startsWith('.') ? rawFirst : `${prefix}${rawFirst}`;
         return {
@@ -245,6 +278,7 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
     const prefix = extractMessagePrefix(message);
     const pushname = extractPushname(message, chatId);
     const normalizedSub = String(subCategory || '').toLowerCase().replace(/menu$/, '').trim();
+    const btnCfg = getButtonConfig(sock?._sessionNumber || null);
 
     if (normalizedSub && CATEGORY_META[normalizedSub]) {
         const cmds = getCommandsByCategory(normalizedSub);
@@ -261,45 +295,95 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
 
         const catButtons = buildCategoryInteractiveButtons(normalizedSub, prefix);
 
-        try {
-            const opts = {
-                text: catText,
-                footer: `⚡ Powered By ${OWNER_NAME}`,
-                buttons: catButtons,
-                menuTitle: 'Menu',
-                sectionTitle: `${CATEGORY_META[normalizedSub].title} Commands`,
-            };
-            if (menuImage) opts.image = menuImage;
-            await sendButtonMessage(sock, chatId, opts, { quoted: message });
-            return;
-        } catch (err) {
-            console.warn('[HELP] Submenu interactive Menu fallback:', err.message);
+        if (btnCfg.enabled) {
+            try {
+                const opts = {
+                    text: catText,
+                    compactText: `📂 *${CATEGORY_META[normalizedSub].title}* — Select a command below:`,
+                    footer: `⚡ Powered By ${OWNER_NAME}`,
+                    buttons: catButtons,
+                    menuTitle: 'Menu',
+                    sectionTitle: `${CATEGORY_META[normalizedSub].title} Commands`,
+                };
+                if (menuImage) opts.image = menuImage;
+                await sendButtonMessage(sock, chatId, opts, { quoted: message });
+                return;
+            } catch (err) {
+                console.warn('[HELP] Submenu interactive Menu fallback:', err.message);
+            }
         }
 
         await sendWithImage(sock, chatId, catText, message);
         return;
     }
 
-    const menuText = buildMainCyberMenuText(pushname, prefix);
+    const totalCommands = CATEGORY_ORDER.reduce((acc, k) => acc + getCommandsByCategory(k).length, 0);
+    const fullMenuText = buildMainCyberMenuText(pushname, prefix);
 
-    const buttons = CATEGORY_ORDER
+    // If Plain Text style (4 / buttonmode off), send the complete cyber list directly
+    if (!btnCfg.enabled) {
+        await sendWithImage(sock, chatId, fullMenuText, message);
+        await sendMenuAudio(sock, chatId);
+        return;
+    }
+
+    const styleNames = {
+        '1': 'Buttons (.button1)',
+        '2': 'Selector (.button2)',
+        '3': 'Sheet (.button3)',
+    };
+    const cardText = buildInteractiveMenuCardText(
+        pushname,
+        prefix,
+        totalCommands,
+        styleNames[btnCfg.style] || 'Selector'
+    );
+
+    const categoryRows = CATEGORY_ORDER
         .filter((key) => CATEGORY_META[key] && getCommandsByCategory(key).length)
         .map((key) => {
             const count = getCommandsByCategory(key).length;
             return {
                 id: `${prefix}help ${key}`,
-                text: `${CATEGORY_META[key].emoji} ${getCatTitle(key, sock)}`,
+                title: `${CATEGORY_META[key].emoji} ${getCatTitle(key, sock)}`,
                 description: `${count} command${count === 1 ? '' : 's'} available`,
             };
         });
 
+    const primarySectionRows = categoryRows.slice(0, 8);
+    const secondarySectionRows = categoryRows.slice(8);
+
+    const sections = [
+        {
+            title: 'Command Categories',
+            rows: primarySectionRows,
+        },
+    ];
+    if (secondarySectionRows.length > 0) {
+        sections.push({
+            title: 'More Categories',
+            rows: secondarySectionRows,
+        });
+    }
+
+    const menuButtons = btnCfg.style === '1'
+        ? [
+            { id: `${prefix}help download`, text: '📥 Downloads' },
+            { id: `${prefix}help ai`, text: '🤖 AI Tools' },
+            { text: 'Menu', sections },
+        ]
+        : undefined;
+
     try {
         const opts = {
-            text: menuText,
+            text: cardText,
             footer: `⚡ Powered By ${OWNER_NAME}`,
-            buttons,
+            title: `${BOT_NAME} Command Hub`,
+            subtitle: `${totalCommands} Commands Ready`,
             menuTitle: 'Menu',
             sectionTitle: 'Select Category',
+            sections,
+            ...(menuButtons ? { buttons: menuButtons } : {}),
         };
         if (menuImage) opts.image = menuImage;
         await sendButtonMessage(sock, chatId, opts, { quoted: message });
@@ -309,7 +393,7 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
         console.warn('[HELP] Button menu image failed, retrying image+caption:', err.message);
     }
 
-    await sendWithImage(sock, chatId, menuText, message);
+    await sendWithImage(sock, chatId, fullMenuText, message);
     await sendMenuAudio(sock, chatId);
 }
 
@@ -352,6 +436,7 @@ bot(
 module.exports = {
     toBoldSans,
     buildMainCyberMenuText,
+    buildInteractiveMenuCardText,
     formatCyberBox,
     getCyberBanner,
     getCyberFooter,

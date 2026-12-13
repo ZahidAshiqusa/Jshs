@@ -1,36 +1,21 @@
 // Menu & Button Style Setter (.bset)
-// Sends simple text prompt to reply with 1, 2, 3, or 4 to change menu/button style.
+// Sends simple text prompt to reply with 1, 2, 3, or 4 to change menu/button style,
+// and also accepts direct numeric replies (1, 2, 3, 4) after .bset is shown.
 
 const { loadConfig, saveConfig } = require('../lib/config');
 const { bot } = require('../lib/pluginLoader');
 
-async function bsetCommand(sock, chatId, message, args) {
+const pendingBsetPrompts = new Map(); // sessionKey:chatId -> { promptMsgId, expiresAt }
+const PROMPT_TTL_MS = 5 * 60 * 1000;
+
+function getBsetKey(sock, chatId) {
+    const sess = String(sock?._sessionNumber || 'main').replace(/\D/g, '') || 'main';
+    return `${sess}:${String(chatId || '').trim()}`;
+}
+
+async function applyButtonStyleSelection(sock, chatId, message, arg) {
     const sessionNumber = sock?._sessionNumber || null;
     const cfg = loadConfig(sessionNumber);
-    const arg = String(args[0] || '').trim();
-
-    if (!['1', '2', '3', '4'].includes(arg)) {
-        const currentStyle = cfg.BUTTON_STYLE || (cfg.BUTTONMODE === 'off' ? '4' : '2');
-        const styleDescriptions = {
-            '1': '1. Classic Interactive Buttons (.button1)',
-            '2': '2. Selector List Menu (.button2) (Active)',
-            '3': '3. New Style Buttons (.button3)',
-            '4': '4. Plain Text / No Buttons'
-        };
-
-        const text =
-            `⚙️ *MENU & BUTTON STYLE SETTINGS*\n\n` +
-            `Current Style: *${styleDescriptions[currentStyle] || '2. Selector List Menu'}*\n\n` +
-            `Reply with \`.bset <number>\` or type a number from 1 to 4:\n` +
-            `*1.* Classic Interactive Buttons\n` +
-            `*2.* Selector List Menu\n` +
-            `*3.* New Style Buttons\n` +
-            `*4.* Plain Text (No Buttons)\n\n` +
-            `_Example: .bset 1_`;
-
-        await sock.sendMessage(chatId, { text }, { quoted: message });
-        return;
-    }
 
     if (arg === '4') {
         cfg.BUTTONMODE = 'off';
@@ -42,15 +27,85 @@ async function bsetCommand(sock, chatId, message, args) {
     saveConfig(cfg, sessionNumber);
 
     const names = {
-        '1': 'Classic Interactive Buttons (.button1)',
+        '1': 'Interactive Buttons (.button1)',
         '2': 'Selector List Menu (.button2)',
-        '3': 'New Style Buttons (.button3)',
+        '3': 'Bottom-Sheet New Style Buttons (.button3)',
         '4': 'Plain Text (No Buttons)'
     };
 
     await sock.sendMessage(chatId, {
-        text: `✅ *Menu Style Updated Successfully!*\n\nNew Style: *${names[arg]}*\n\nTest it by typing \`.menu\``
+        text: `✅ *Menu Style Updated Successfully!*\n\nNew Style: *${names[arg]}*\n\nTest it now by typing \`.menu\``
     }, { quoted: message });
+}
+
+async function bsetCommand(sock, chatId, message, args) {
+    const sessionNumber = sock?._sessionNumber || null;
+    const cfg = loadConfig(sessionNumber);
+    const arg = String(args[0] || '').trim();
+
+    if (!['1', '2', '3', '4'].includes(arg)) {
+        const currentStyle = cfg.BUTTONMODE === 'off' ? '4' : (cfg.BUTTON_STYLE || '2');
+        const styleDescriptions = {
+            '1': '1. Interactive Buttons (.button1)',
+            '2': '2. Selector List Menu (.button2)',
+            '3': '3. Bottom-Sheet Buttons (.button3)',
+            '4': '4. Plain Text / No Buttons'
+        };
+
+        const text =
+            `⚙️ *MENU & BUTTON STYLE SETTINGS*\n\n` +
+            `Active Style: *${styleDescriptions[currentStyle] || '2. Selector List Menu (.button2)'}*\n\n` +
+            `Reply with *1*, *2*, *3*, or *4* (or \`.bset <number>\`):\n` +
+            `*1.* Interactive Tap Buttons (.button1)\n` +
+            `*2.* Selector List Menu (.button2)\n` +
+            `*3.* New Style Bottom-Sheet Buttons (.button3)\n` +
+            `*4.* Plain Text (No Buttons)\n\n` +
+            `_Example: Reply 1  or type .bset 2_`;
+
+        const prevFlag = Boolean(sock?._sendingInteractiveButtons);
+        if (sock) sock._sendingInteractiveButtons = true;
+        let sentMsg;
+        try {
+            sentMsg = await sock.sendMessage(chatId, { text }, { quoted: message });
+        } finally {
+            if (sock) sock._sendingInteractiveButtons = prevFlag;
+        }
+
+        pendingBsetPrompts.set(getBsetKey(sock, chatId), {
+            promptMsgId: sentMsg?.key?.id || null,
+            expiresAt: Date.now() + PROMPT_TTL_MS,
+        });
+        return;
+    }
+
+    pendingBsetPrompts.delete(getBsetKey(sock, chatId));
+    await applyButtonStyleSelection(sock, chatId, message, arg);
+}
+
+/**
+ * Intercept plain numeric replies ("1"-"4") sent right after .bset prompt or quoting it.
+ */
+async function handlePendingBsetReply(sock, chatId, message) {
+    if (!sock || !chatId || !message?.message) return false;
+    const m = message.message.ephemeralMessage?.message || message.message;
+    const text = String(m.conversation || m.extendedTextMessage?.text || '').trim();
+    if (!/^[1-4]$/.test(text)) return false;
+
+    const key = getBsetKey(sock, chatId);
+    const pending = pendingBsetPrompts.get(key);
+    const quotedStanzaId = m.extendedTextMessage?.contextInfo?.stanzaId || '';
+
+    const matchesQuotedPrompt = pending?.promptMsgId && quotedStanzaId && pending.promptMsgId === quotedStanzaId;
+    const isFreshPrompt = pending && Date.now() <= pending.expiresAt;
+
+    if (!matchesQuotedPrompt && !isFreshPrompt) {
+        if (pending && Date.now() > pending.expiresAt) pendingBsetPrompts.delete(key);
+        return false;
+    }
+
+    pendingBsetPrompts.delete(key);
+    await applyButtonStyleSelection(sock, chatId, message, text);
+    return true;
 }
 
 bot({
@@ -61,3 +116,8 @@ bot({
 }, async (sock, chatId, message, args) => {
     await bsetCommand(sock, chatId, message, args);
 });
+
+module.exports = {
+    bsetCommand,
+    handlePendingBsetReply,
+};

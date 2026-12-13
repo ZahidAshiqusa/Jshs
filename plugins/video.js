@@ -6,11 +6,23 @@ const { bot } = require('../lib/pluginLoader');
 
 async function videoCommand(sock, chatId, message, args, query) {
     try {
+        let m = message?.message || {};
+        if (m.ephemeralMessage?.message) m = m.ephemeralMessage.message;
+        let interactiveText = '';
+        if (m.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson) {
+            try {
+                const p = JSON.parse(m.interactiveResponseMessage.nativeFlowResponseMessage.paramsJson);
+                interactiveText = String(p.id || p.selectedRowId || p.selectedId || '').trim();
+            } catch (_) {}
+        }
         const rawText =
-            message.message?.conversation ||
-            message.message?.extendedTextMessage?.text ||
-            message.message?.imageMessage?.caption ||
-            message.message?.videoMessage?.caption ||
+            interactiveText ||
+            m.conversation ||
+            m.extendedTextMessage?.text ||
+            m.imageMessage?.caption ||
+            m.videoMessage?.caption ||
+            m.buttonsResponseMessage?.selectedButtonId ||
+            m.listResponseMessage?.singleSelectReply?.selectedRowId ||
             '';
         const searchQuery =
             (query && String(query).trim()) ||

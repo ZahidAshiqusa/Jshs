@@ -33,6 +33,7 @@ const cronService = require('./lib/cronService');
 const { loadConfig, saveConfig } = require('./lib/config');
 const { jidNormalizedUser } = require('@udmodz0/baileys');
 const { sendButtonMessage } = require('./lib/buttonHelper');
+const voipService = require('./lib/voipService');
 const { execSync } = require('child_process');
 
 const distDir = path.join(__dirname, 'dist');
@@ -1195,7 +1196,7 @@ app.get('/api/session/cloud-sync', async (req, res) => {
 });
 
 // ☁️ Trigger Manual Sync of All Sessions Between Railway Volume & Supabase Cloud
-app.post('/api/session/cloud-sync', async (req, res) => {
+app.post('/api/session/cloud-sync', requireSettingsAuth, async (req, res) => {
     try {
         if (!sessionManager || typeof sessionManager.syncAllSessionsToCloud !== 'function') {
             return res.status(500).json({ error: 'Session cloud sync engine not available' });
@@ -1211,18 +1212,33 @@ app.post('/api/session/cloud-sync', async (req, res) => {
     }
 });
 
-// ☁️ Save Supabase Credentials (Supports both SUPABASE_URL + KEY and Postgres SUPABASE_DB_URL)
-app.post('/api/session/cloud-config', async (req, res) => {
+// ☁️ Save Supabase Credentials (Supports discrete Host/Port/DB/User/Password & URI/REST)
+app.post('/api/session/cloud-config', requireSettingsAuth, async (req, res) => {
     try {
-        const { supabaseUrl, supabaseKey, supabaseDbUrl } = req.body || {};
+        const {
+            supabaseUrl,
+            supabaseKey,
+            supabaseDbUrl,
+            supabaseDbHost,
+            supabaseDbPort,
+            supabaseDbName,
+            supabaseDbUser,
+            supabaseDbPassword,
+        } = req.body || {};
         if (!sessionManager || typeof sessionManager.configureSupabaseSync !== 'function') {
             return res.status(500).json({ error: 'Supabase configuration engine not available' });
         }
         const diagnostics = await sessionManager.configureSupabaseSync({
             supabaseUrl,
             supabaseKey,
-            supabaseDbUrl
+            supabaseDbUrl,
+            supabaseDbHost,
+            supabaseDbPort,
+            supabaseDbName,
+            supabaseDbUser,
+            supabaseDbPassword,
         });
+        await simDatabase.reconfigureSupabaseDatabase().catch(() => null);
         let syncReport = null;
         if (diagnostics.configured && typeof sessionManager.syncAllSessionsToCloud === 'function') {
             syncReport = await sessionManager.syncAllSessionsToCloud().catch(() => null);
@@ -1231,7 +1247,7 @@ app.post('/api/session/cloud-config', async (req, res) => {
             success: true,
             message: diagnostics.configured
                 ? `Supabase (${diagnostics.mode}) connected & synced with Railway Volume! Zero-Logout protection is active.`
-                : 'Saved settings. Add SUPABASE_DB_URL or SUPABASE_URL + Key to enable cloud mirroring alongside Railway Volume.',
+                : 'Saved non-secret Postgres settings. Set SUPABASE_DB_PASSWORD or DATABASE_URL in server environment variables to enable cloud sync.',
             diagnostics,
             syncReport
         });
@@ -1644,16 +1660,47 @@ app.post('/api/settings', (req, res) => {
     }
 });
 
+function redactSensitiveVariableState(state) {
+    const maskVal = (key, val) => {
+        const str = String(val ?? '');
+        if (!str) return '';
+        return variableService.isSensitiveDisplayKey(key) ? '••••••••' : str;
+    };
+    const safeValuesMap = {};
+    for (const [k, v] of Object.entries(state.valuesMap || {})) {
+        safeValuesMap[k] = maskVal(k, v);
+    }
+    const mapItem = (item) => {
+        const isSensitive = variableService.isSensitiveDisplayKey(item.key);
+        const safeStr = isSensitive && item.stringValue ? '••••••••' : item.stringValue;
+        return {
+            ...item,
+            configured: Boolean(item.stringValue),
+            value: item.type === 'boolean' ? item.value : safeStr,
+            stringValue: safeStr
+        };
+    };
+    return {
+        variables: (state.variables || []).map(mapItem),
+        booleanVariables: (state.booleanVariables || []).map(mapItem),
+        stringVariables: (state.stringVariables || []).map(mapItem),
+        valuesMap: safeValuesMap
+    };
+}
+
 // Unified Variables Management API (Dashboard Variables App Icon + .variable Sync)
 app.get(['/api/config/optional', '/api/variables'], (req, res) => {
     try {
         const activeSock = sessionManager?.getActiveSocket ? sessionManager.getActiveSocket() : null;
         const sessionNumber = activeSock?._sessionNumber || null;
-        const state = variableService.getAllVariables({
+        const rawState = variableService.getAllVariables({
             userId: req.user?.id || null,
             sessionNumber,
             database
         });
+        const state = redactSensitiveVariableState(rawState);
+        const liveSupa = simDatabase.getSupabaseConfig ? simDatabase.getSupabaseConfig() : simDatabase.SUPABASE_CONFIG;
+        const simStats = simDatabase.getSimDatabaseStats();
 
         res.json({
             success: true,
@@ -1670,9 +1717,14 @@ app.get(['/api/config/optional', '/api/variables'], (req, res) => {
                 description: v.description
             })),
             supabaseAutoConfigured: {
-                configured: true,
-                url: simDatabase.SUPABASE_CONFIG.url,
-                jwksUrl: simDatabase.SUPABASE_CONFIG.jwksUrl,
+                configured: Boolean(simStats.connected),
+                mode: simStats.mode,
+                dbHost: liveSupa.dbHost,
+                dbPort: liveSupa.dbPort,
+                dbName: liveSupa.dbName,
+                dbUser: liveSupa.dbUser,
+                url: liveSupa.url,
+                jwksUrl: liveSupa.jwksUrl,
                 tinyCaption: simDatabase.TINY_CAPTION
             },
             optionalVariables: state.valuesMap
@@ -1689,18 +1741,19 @@ app.post(['/api/config/optional', '/api/variables'], async (req, res) => {
         const activeSock = sessionManager?.getActiveSocket ? sessionManager.getActiveSocket() : null;
         const sessionNumber = activeSock?._sessionNumber || null;
 
-        const updatedState = variableService.updateVariables(updates, {
+        const rawUpdatedState = variableService.updateVariables(updates, {
             userId: req.user?.id || null,
             sessionNumber,
             database,
             sock: activeSock
         });
+        const updatedState = redactSensitiveVariableState(rawUpdatedState);
 
         let sessionActivated = false;
         const newSessionId = updates.SESSION_ID ? String(updates.SESSION_ID).trim() : '';
         if (newSessionId && sessionManager?.activateSession) {
             try {
-                const act = await sessionManager.activateSession(newSessionId, updates.OWNER_NUMBER || updatedState.valuesMap.OWNER_NUMBER);
+                const act = await sessionManager.activateSession(newSessionId, updates.OWNER_NUMBER || rawUpdatedState.valuesMap.OWNER_NUMBER);
                 if (req.user && act?.cleanNumber) {
                     database.linkUserSession(req.user.id, act.cleanNumber, act.sessionId);
                 }
@@ -1727,10 +1780,11 @@ app.delete('/api/variables/:key', (req, res) => {
     try {
         const key = req.params.key;
         variableService.deleteCustomVariable(key);
-        const state = variableService.getAllVariables({
+        const rawState = variableService.getAllVariables({
             userId: req.user?.id || null,
             database
         });
+        const state = redactSensitiveVariableState(rawState);
         res.json({
             success: true,
             message: `Custom variable ${String(key).toUpperCase()} deleted.`,
@@ -1754,6 +1808,7 @@ app.get('/api/health', async (req, res) => {
     const cloudSync = sessionManager?.getCloudSyncStatus
         ? await sessionManager.getCloudSyncStatus().catch(() => ({ configured: false }))
         : { configured: false };
+    const simStats = simDatabase.getSimDatabaseStats();
     res.status(200).json({
         status: 'ok',
         service: 'Dani MD WhatsApp Automation Suite',
@@ -1767,6 +1822,8 @@ app.get('/api/health', async (req, res) => {
         autoLogoutDisabled: true,
         supabaseConfigured: Boolean(cloudSync.configured),
         supabaseMode: cloudSync.mode || 'local_volume_only',
+        supabaseHost: cloudSync.dbHost || simStats.supabaseHost || '',
+        simDatabaseConnected: Boolean(simStats.connected),
         timestamp: new Date().toISOString()
     });
 });
@@ -3079,7 +3136,8 @@ const PRIVACY_ALLOWLISTS = {
 const VALID_DISAPPEARING_DURATIONS = new Set([0, 86400, 604800, 7776000]);
 
 function requireSettingsAuth(req, res, next) {
-    const authHeader = req.headers.authorization || '';
+    const queryToken = typeof req.query?.token === 'string' ? req.query.token.trim() : '';
+    const authHeader = req.headers.authorization || (queryToken ? `Bearer ${queryToken.replace(/^Bearer\s+/i, '')}` : '');
     const verified = database.verifySettingsAuthToken(authHeader);
     if (!verified || !verified.cleanNumber) {
         return res.status(401).json({
@@ -3648,6 +3706,156 @@ app.post('/api/settings/cron/run', requireSettingsAuth, async (_req, res) => {
     }
 });
 
+// ── WEB /settings LIVE CALL STUDIO (VOIP + REAL-TIME PEER VOICE SSE) ───────
+app.get('/api/settings/call/state', requireSettingsAuth, (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        const sock = getSocketForSettingsNumber(cleanNumber);
+        const snapshot = voipService.getCallStateSnapshot(sock, cleanNumber);
+        return res.json({
+            success: true,
+            connected: Boolean(sock && sock.user?.id),
+            ...snapshot,
+        });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            error: err?.message || 'Failed to read live call state.',
+        });
+    }
+});
+
+app.get('/api/settings/call/audio-stream', requireSettingsAuth, (req, res) => {
+    const cleanNumber = req.settingsNumber;
+    const sock = getSocketForSettingsNumber(cleanNumber);
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    if (typeof res.flushHeaders === 'function') {
+        res.flushHeaders();
+    }
+
+    const sendEvent = (eventName, data) => {
+        try {
+            res.write(`event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`);
+        } catch (_) {}
+    };
+
+    sendEvent('state', voipService.getCallStateSnapshot(sock, cleanNumber));
+
+    const unsubscribe = voipService.subscribeCallEvents(cleanNumber, (eventName, payload) => {
+        sendEvent(eventName, payload);
+    });
+
+    const keepaliveTimer = setInterval(() => {
+        try {
+            res.write(':keepalive\n\n');
+        } catch (_) {}
+    }, 15000);
+
+    req.on('close', () => {
+        clearInterval(keepaliveTimer);
+        unsubscribe();
+    });
+});
+
+app.post('/api/settings/call/start', requireSettingsAuth, upload.single('media'), async (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        const sock = getSocketForSettingsNumber(cleanNumber);
+        if (!sock || !sock.user?.id) {
+            return res.status(400).json({
+                success: false,
+                error: 'Your WhatsApp bot is currently offline. Connect first to place calls.',
+            });
+        }
+
+        const body = req.body || {};
+        const phoneNumber = String(body.phoneNumber || '').trim();
+        const isVideo = body.isVideo === true || body.isVideo === 'true' || body.isVideo === '1';
+        const durationSeconds = Number(body.durationSeconds || 120) || 120;
+        const orientation = ['portrait', 'landscape', 'auto'].includes(String(body.orientation || '').toLowerCase())
+            ? String(body.orientation).toLowerCase()
+            : 'portrait';
+        const mediaUrl = typeof body.mediaUrl === 'string' ? body.mediaUrl.trim() : '';
+
+        const snapshot = await voipService.startCustomWebCall(sock, cleanNumber, {
+            phoneNumber,
+            isVideo,
+            durationSeconds,
+            orientation,
+            mediaUrl,
+            mediaBuffer: req.file?.buffer || null,
+            mediaFileName: req.file?.originalname || '',
+            mimeType: req.file?.mimetype || '',
+        });
+
+        return res.json({
+            success: true,
+            connected: true,
+            ...snapshot,
+            message: `${isVideo ? 'HD Video' : 'Audio'} call initiated.`,
+        });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err?.message || 'Failed to start WhatsApp call.',
+        });
+    }
+});
+
+app.post('/api/settings/call/action', requireSettingsAuth, async (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        const sock = getSocketForSettingsNumber(cleanNumber);
+        const { action, ...payload } = req.body || {};
+        if (!action) {
+            return res.status(400).json({ success: false, error: 'Call action is required.' });
+        }
+        if (action !== 'set_incoming_mode' && (!sock || !sock.user?.id)) {
+            return res.status(400).json({
+                success: false,
+                error: 'Your WhatsApp bot is offline.',
+            });
+        }
+        const snapshot = await voipService.performActiveCallAction(sock, cleanNumber, action, payload);
+        return res.json({
+            success: true,
+            connected: Boolean(sock && sock.user?.id),
+            ...snapshot,
+        });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err?.message || 'Unable to execute call action.',
+        });
+    }
+});
+
+app.post('/api/settings/call/talk', requireSettingsAuth, async (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        const sock = getSocketForSettingsNumber(cleanNumber);
+        if (!sock || !sock.user?.id) {
+            return res.status(400).json({ success: false, error: 'WhatsApp bot is offline.' });
+        }
+        const pcmBase64 = String(req.body?.pcmBase64 || '');
+        if (!pcmBase64) {
+            return res.status(400).json({ success: false, error: 'Missing PCM audio chunk.' });
+        }
+        const pcmBuffer = Buffer.from(pcmBase64, 'base64');
+        const result = await voipService.feedWebMicAudio(sock, cleanNumber, pcmBuffer);
+        return res.json({ success: true, ...result });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err?.message || 'Failed to feed live mic audio.',
+        });
+    }
+});
+
 // Direct Android APK Download Endpoint
 app.get('/download/apk', (req, res) => {
     const apkPath = path.join(__dirname, 'public/downloads/dani-md.apk');
@@ -3669,7 +3877,9 @@ app.get('*', (req, res) => {
 const server = app.listen(PORT, HOST, () => {
     console.log(`[Dani MD] 👑 Server listening on http://${HOST}:${PORT}`);
     console.log(`[Dani MD] 👤 Developer: Dani Joiya (+923291001302)`);
-    console.log(`[Dani MD] 🪪 Supabase SIM & CNIC Database auto-configured (${simDatabase.SUPABASE_CONFIG.url})`);
+    const liveSupa = simDatabase.getSupabaseConfig ? simDatabase.getSupabaseConfig() : simDatabase.SUPABASE_CONFIG;
+    const dbLabel = liveSupa.dbHost || liveSupa.url || 'SQLite Local Volume';
+    console.log(`[Dani MD] 🪪 Database target: ${dbLabel}`);
     console.log(`[Dani MD] 🚀 AppDeploy.ai MCP Studio active (${appDeployService.OFFICIAL_APPDEPLOY_URLS.mcpEndpoint})`);
     console.log(`[Dani MD] ⚡ WhatsApp Automation Suite active with ${registeredCommandsCount} commands`);
 });

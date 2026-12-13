@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from 'react';
+import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
   Camera,
@@ -9,13 +9,25 @@ import {
   Loader2,
   Lock,
   LogOut,
+  Mic,
+  MicOff,
+  Monitor,
+  Phone,
+  PhoneCall,
+  PhoneIncoming,
+  PhoneOff,
+  Radio,
   RefreshCw,
   Save,
   Shield,
   Sliders,
   Smartphone,
   Trash2,
+  Upload,
   User,
+  Video,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 
 interface BotSettingsState {
@@ -83,6 +95,47 @@ interface SettingsApiResponse {
   disableLinkPreviews?: boolean;
   cron?: CronStatusState;
   warnings?: string[];
+}
+
+interface ActiveCallSnapshot {
+  callId: string;
+  peerJid: string;
+  peerDisplay: string;
+  isVideo: boolean;
+  status: string;
+  muted: boolean;
+  screenSharing: boolean;
+  handRaised: boolean;
+  micTalkback: boolean;
+  videoResolution: string | null;
+  startedAt: number;
+  connectedAt: number | null;
+  durationMs: number;
+}
+
+interface PendingIncomingCall {
+  callId: string;
+  fromJid: string;
+  peerDisplay: string;
+  isVideo: boolean;
+  receivedAt: number;
+}
+
+interface CallHistoryItem {
+  callId: string;
+  peerDisplay: string;
+  isVideo: boolean;
+  reason: string;
+  talkSeconds: number;
+  endedAt: number;
+}
+
+interface CallStateSnapshot {
+  activeCall: ActiveCallSnapshot | null;
+  pendingIncoming: PendingIncomingCall[];
+  incomingMode: 'menu' | 'auto' | 'outgoing';
+  antiCall: 'decline' | 'block' | 'off';
+  history: CallHistoryItem[];
 }
 
 interface SettingsPageProps {
@@ -220,6 +273,208 @@ export default function SettingsPage({
   const [wipingSession, setWipingSession] = useState(false);
   const [wipeMessage, setWipeMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
+  // Live Call Studio state & refs
+  const [callState, setCallState] = useState<CallStateSnapshot>({
+    activeCall: null,
+    pendingIncoming: [],
+    incomingMode: 'menu',
+    antiCall: 'decline',
+    history: [],
+  });
+  const [callPhoneInput, setCallPhoneInput] = useState('');
+  const [callTypeInput, setCallTypeInput] = useState<'video' | 'audio'>('video');
+  const [callOrientation, setCallOrientation] = useState<'portrait' | 'auto' | 'landscape'>('portrait');
+  const [callDurationSec, setCallDurationSec] = useState<number>(120);
+  const [callMediaUrl, setCallMediaUrl] = useState('');
+  const [callMediaFile, setCallMediaFile] = useState<File | null>(null);
+  const [startingCall, setStartingCall] = useState(false);
+  const [callActionBusy, setCallActionBusy] = useState(false);
+  const [callFeedback, setCallFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [callElapsedSec, setCallElapsedSec] = useState(0);
+
+  // Live Peer Audio Playback (16kHz PCM SSE -> Web Audio API) + Browser Mic Talkback
+  const [listenEnabled, setListenEnabled] = useState(true);
+  const [speakerVolume, setSpeakerVolume] = useState(0.95);
+  const [peerAudioLevel, setPeerAudioLevel] = useState(0);
+  const [audioUnlocked, setAudioUnlocked] = useState(true);
+  const [micActive, setMicActive] = useState(false);
+
+  const playCtxRef = useRef<AudioContext | null>(null);
+  const gainNodeRef = useRef<GainNode | null>(null);
+  const nextPlayTimeRef = useRef<number>(0);
+  const listenEnabledRef = useRef<boolean>(true);
+  const speakerVolRef = useRef<number>(0.95);
+  const levelDecayRef = useRef<number | null>(null);
+  const micStreamRef = useRef<MediaStream | null>(null);
+  const micCtxRef = useRef<AudioContext | null>(null);
+  const micProcRef = useRef<ScriptProcessorNode | null>(null);
+
+  useEffect(() => {
+    listenEnabledRef.current = listenEnabled;
+    if (gainNodeRef.current) {
+      gainNodeRef.current.gain.value = listenEnabled ? speakerVolume : 0;
+    }
+  }, [listenEnabled, speakerVolume]);
+
+  useEffect(() => {
+    speakerVolRef.current = speakerVolume;
+    if (gainNodeRef.current && listenEnabledRef.current) {
+      gainNodeRef.current.gain.value = speakerVolume;
+    }
+  }, [speakerVolume]);
+
+  const stopMicCapture = useCallback(async (notifyServer = true) => {
+    if (micProcRef.current) {
+      try {
+        micProcRef.current.disconnect();
+      } catch {
+        // ignore
+      }
+      micProcRef.current = null;
+    }
+    if (micCtxRef.current) {
+      try {
+        await micCtxRef.current.close();
+      } catch {
+        // ignore
+      }
+      micCtxRef.current = null;
+    }
+    if (micStreamRef.current) {
+      for (const track of micStreamRef.current.getTracks()) {
+        track.stop();
+      }
+      micStreamRef.current = null;
+    }
+    setMicActive(false);
+    if (notifyServer && token) {
+      try {
+        await fetch('/api/settings/call/action', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ action: 'mic_off' }),
+        });
+      } catch {
+        // ignore
+      }
+    }
+  }, [token]);
+
+  const unlockSpeakerAudio = useCallback(async () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!playCtxRef.current) {
+        const ctx = new AudioCtx({ sampleRate: 16000 });
+        const gain = ctx.createGain();
+        gain.gain.value = listenEnabledRef.current ? speakerVolRef.current : 0;
+        gain.connect(ctx.destination);
+        playCtxRef.current = ctx;
+        gainNodeRef.current = gain;
+        nextPlayTimeRef.current = ctx.currentTime + 0.04;
+      }
+      if (playCtxRef.current.state === 'suspended') {
+        await playCtxRef.current.resume();
+      }
+      setAudioUnlocked(playCtxRef.current.state === 'running');
+      return playCtxRef.current;
+    } catch {
+      setAudioUnlocked(false);
+      return null;
+    }
+  }, []);
+
+  const schedulePeerPcmChunk = useCallback((pcmBase64: string, sampleRate: number, level: number) => {
+    setPeerAudioLevel(Math.round(Math.min(1, Math.max(0, level)) * 100));
+    if (levelDecayRef.current) {
+      window.clearTimeout(levelDecayRef.current);
+    }
+    levelDecayRef.current = window.setTimeout(() => setPeerAudioLevel(0), 260);
+
+    if (!listenEnabledRef.current || !pcmBase64) return;
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!playCtxRef.current) {
+      try {
+        const ctx = new AudioCtx({ sampleRate: sampleRate || 16000 });
+        const gain = ctx.createGain();
+        gain.gain.value = listenEnabledRef.current ? speakerVolRef.current : 0;
+        gain.connect(ctx.destination);
+        playCtxRef.current = ctx;
+        gainNodeRef.current = gain;
+        nextPlayTimeRef.current = ctx.currentTime + 0.04;
+      } catch {
+        return;
+      }
+    }
+
+    const ctx = playCtxRef.current;
+    if (!ctx || !gainNodeRef.current) return;
+    if (ctx.state === 'suspended') {
+      setAudioUnlocked(false);
+      return;
+    }
+    setAudioUnlocked(true);
+
+    try {
+      const bin = window.atob(pcmBase64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      const view = new DataView(bytes.buffer);
+      const samplesCount = Math.floor(bytes.byteLength / 2);
+      if (samplesCount <= 0) return;
+
+      const float32 = new Float32Array(samplesCount);
+      for (let i = 0; i < samplesCount; i++) {
+        float32[i] = view.getInt16(i * 2, true) / 32768;
+      }
+
+      const audioBuf = ctx.createBuffer(1, samplesCount, sampleRate || 16000);
+      audioBuf.getChannelData(0).set(float32);
+
+      const src = ctx.createBufferSource();
+      src.buffer = audioBuf;
+      src.connect(gainNodeRef.current);
+
+      const now = ctx.currentTime;
+      if (nextPlayTimeRef.current < now || nextPlayTimeRef.current - now > 0.35) {
+        nextPlayTimeRef.current = now + 0.04;
+      }
+      src.start(nextPlayTimeRef.current);
+      nextPlayTimeRef.current += audioBuf.duration;
+    } catch {
+      // Ignore malformed frame
+    }
+  }, []);
+
+  const fetchCallState = useCallback(async () => {
+    if (!token) return;
+    try {
+      const res = await fetch('/api/settings/call/state', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as CallStateSnapshot & { success?: boolean };
+      if (data.success) {
+        setCallState({
+          activeCall: data.activeCall || null,
+          pendingIncoming: data.pendingIncoming || [],
+          incomingMode: data.incomingMode || 'menu',
+          antiCall: data.antiCall || 'decline',
+          history: data.history || [],
+        });
+      }
+    } catch {
+      // ignore poll failure
+    }
+  }, [token]);
+
   const fetchSettingsState = useCallback(async () => {
     if (!token) return;
     setLoadingState(true);
@@ -265,14 +520,75 @@ export default function SettingsPage({
   useEffect(() => {
     if (token) {
       fetchSettingsState();
+      fetchCallState();
     }
-  }, [token, fetchSettingsState]);
+  }, [token, fetchSettingsState, fetchCallState]);
+
+  useEffect(() => {
+    if (!token) return;
+    const es = new EventSource(`/api/settings/call/audio-stream?token=${encodeURIComponent(token)}`);
+    const handleStateEvent = (evt: MessageEvent) => {
+      try {
+        const parsed = JSON.parse(evt.data) as CallStateSnapshot;
+        setCallState((prev) => ({
+          activeCall: parsed.activeCall ?? null,
+          pendingIncoming: parsed.pendingIncoming ?? [],
+          incomingMode: parsed.incomingMode || prev.incomingMode,
+          antiCall: parsed.antiCall || prev.antiCall,
+          history: parsed.history ?? prev.history,
+        }));
+      } catch {
+        // ignore bad JSON
+      }
+    };
+    const handleAudioEvent = (evt: MessageEvent) => {
+      try {
+        const parsed = JSON.parse(evt.data) as {
+          pcmBase64?: string;
+          sampleRate?: number;
+          level?: number;
+        };
+        if (parsed.pcmBase64) {
+          schedulePeerPcmChunk(parsed.pcmBase64, parsed.sampleRate || 16000, parsed.level || 0);
+        }
+      } catch {
+        // ignore bad audio chunk
+      }
+    };
+    es.addEventListener('state', handleStateEvent as EventListener);
+    es.addEventListener('audio', handleAudioEvent as EventListener);
+    return () => {
+      es.close();
+    };
+  }, [token, schedulePeerPcmChunk]);
+
+  useEffect(() => {
+    if (!callState.activeCall) {
+      setCallElapsedSec(0);
+      if (micActive) {
+        stopMicCapture(false);
+      }
+      return;
+    }
+    const baseTime = callState.activeCall.connectedAt || callState.activeCall.startedAt;
+    const updateElapsed = () => {
+      setCallElapsedSec(Math.max(0, Math.floor((Date.now() - baseTime) / 1000)));
+    };
+    updateElapsed();
+    const timer = window.setInterval(updateElapsed, 1000);
+    return () => window.clearInterval(timer);
+  }, [callState.activeCall, micActive, stopMicCapture]);
 
   useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (levelDecayRef.current) window.clearTimeout(levelDecayRef.current);
+      if (playCtxRef.current) {
+        playCtxRef.current.close().catch(() => {});
+      }
+      stopMicCapture(false);
     };
-  }, [previewUrl]);
+  }, [previewUrl, stopMicCapture]);
 
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
@@ -582,6 +898,187 @@ export default function SettingsPage({
       });
     } finally {
       setWipingSession(false);
+    }
+  }
+
+  async function handleStartCustomCall(e: FormEvent) {
+    e.preventDefault();
+    if (!token) return;
+    setCallFeedback(null);
+    if (!callPhoneInput.trim()) {
+      setCallFeedback({ type: 'err', text: 'Enter the target phone number first (e.g. 03001234567).' });
+      return;
+    }
+    if (callTypeInput === 'video' && !callMediaFile && !callMediaUrl.trim()) {
+      setCallFeedback({ type: 'err', text: 'Video calls require uploading a video file or pasting a Video/YouTube URL.' });
+      return;
+    }
+
+    await unlockSpeakerAudio();
+    setStartingCall(true);
+    try {
+      const fd = new FormData();
+      fd.append('phoneNumber', callPhoneInput.trim());
+      fd.append('isVideo', String(callTypeInput === 'video'));
+      fd.append('orientation', callOrientation);
+      fd.append('durationSeconds', String(Math.max(10, Math.min(3600, Number(callDurationSec) || 120))));
+      if (callMediaUrl.trim()) {
+        fd.append('mediaUrl', callMediaUrl.trim());
+      }
+      if (callMediaFile) {
+        fd.append('media', callMediaFile);
+      }
+
+      const res = await fetch('/api/settings/call/start', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+      });
+      if (res.status === 401) {
+        onLogout();
+        return;
+      }
+      const data = (await res.json()) as CallStateSnapshot & {
+        success?: boolean;
+        error?: string;
+        message?: string;
+      };
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to place WhatsApp call.');
+      }
+      setCallState({
+        activeCall: data.activeCall || null,
+        pendingIncoming: data.pendingIncoming || [],
+        incomingMode: data.incomingMode || 'menu',
+        antiCall: data.antiCall || 'decline',
+        history: data.history || [],
+      });
+      setCallFeedback({ type: 'ok', text: data.message || 'Call initiated.' });
+    } catch (err) {
+      setCallFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Unable to start call.',
+      });
+    } finally {
+      setStartingCall(false);
+    }
+  }
+
+  async function handleCallAction(action: string, extra: Record<string, unknown> = {}) {
+    if (!token) return;
+    await unlockSpeakerAudio();
+    setCallActionBusy(true);
+    setCallFeedback(null);
+    try {
+      const res = await fetch('/api/settings/call/action', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action, ...extra }),
+      });
+      if (res.status === 401) {
+        onLogout();
+        return;
+      }
+      const data = (await res.json()) as CallStateSnapshot & { success?: boolean; error?: string };
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Call action failed.');
+      }
+      setCallState({
+        activeCall: data.activeCall || null,
+        pendingIncoming: data.pendingIncoming || [],
+        incomingMode: data.incomingMode || 'menu',
+        antiCall: data.antiCall || 'decline',
+        history: data.history || [],
+      });
+    } catch (err) {
+      setCallFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Call action failed.',
+      });
+    } finally {
+      setCallActionBusy(false);
+    }
+  }
+
+  async function handleToggleMicTalkback() {
+    if (micActive) {
+      await stopMicCapture(true);
+      return;
+    }
+    if (!token || !callState.activeCall) return;
+    setCallFeedback(null);
+
+    try {
+      await unlockSpeakerAudio();
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new AudioCtx();
+      const src = ctx.createMediaStreamSource(stream);
+      const proc = ctx.createScriptProcessor(2048, 1, 1);
+
+      let pendingSamples: number[] = [];
+      const inRate = ctx.sampleRate || 48000;
+      const outRate = 16000;
+
+      proc.onaudioprocess = (ev) => {
+        const input = ev.inputBuffer.getChannelData(0);
+        const ratio = inRate / outRate;
+        const outLen = Math.max(1, Math.floor(input.length / ratio));
+        for (let i = 0; i < outLen; i++) {
+          const sample = Math.max(-1, Math.min(1, input[Math.floor(i * ratio)] || 0));
+          pendingSamples.push(sample < 0 ? Math.round(sample * 32768) : Math.round(sample * 32767));
+        }
+
+        if (pendingSamples.length >= 1600) {
+          const chunk = new Int16Array(pendingSamples.splice(0, 1600));
+          const u8 = new Uint8Array(chunk.buffer);
+          let bin = '';
+          for (let j = 0; j < u8.length; j++) {
+            bin += String.fromCharCode(u8[j]);
+          }
+          const pcmBase64 = window.btoa(bin);
+          fetch('/api/settings/call/talk', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ pcmBase64 }),
+          }).catch(() => {});
+        }
+      };
+
+      src.connect(proc);
+      proc.connect(ctx.destination);
+      micStreamRef.current = stream;
+      micCtxRef.current = ctx;
+      micProcRef.current = proc;
+
+      await fetch('/api/settings/call/action', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action: 'mic_on' }),
+      });
+
+      setMicActive(true);
+    } catch (err) {
+      await stopMicCapture(false);
+      setCallFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Microphone permission denied or unavailable.',
+      });
     }
   }
 
@@ -1311,6 +1808,434 @@ export default function SettingsPage({
             <span>Apply Privacy to WhatsApp</span>
           </button>
         </form>
+      </div>
+
+      {/* Live Call Studio (Custom Calls + Real-Time Peer Voice + 9:16 HD Video) */}
+      <div className="bg-[#121a24] border border-slate-800 rounded-xl p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div className="flex items-center gap-2.5">
+            <PhoneCall className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+            <div>
+              <h2 className="text-base font-semibold text-white">Live Call Studio</h2>
+              <p className="text-xs text-slate-400">
+                Place custom WhatsApp audio/9:16 HD video calls and hear the remote person&apos;s voice live.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="live-incoming-mode" className="text-xs text-slate-400">
+              Incoming Calls:
+            </label>
+            <select
+              id="live-incoming-mode"
+              value={callState.incomingMode}
+              disabled={callActionBusy}
+              onChange={(e) => handleCallAction('set_incoming_mode', { mode: e.target.value })}
+              className="h-8 px-2.5 bg-[#0b1118] border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500"
+            >
+              <option value="menu">Ask Menu (Accept / Reject)</option>
+              <option value="auto">Auto Answer</option>
+              <option value="outgoing">Outgoing Only</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Incoming Ringing Banner */}
+        {callState.pendingIncoming.length > 0 && (
+          <div className="space-y-2">
+            {callState.pendingIncoming.map((inc) => (
+              <div
+                key={inc.callId}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg bg-emerald-950/35 border border-emerald-600/60"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-emerald-600/20 border border-emerald-500/50 flex items-center justify-center shrink-0">
+                    <PhoneIncoming className="w-4 h-4 text-emerald-400 animate-pulse" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-white">
+                      Incoming {inc.isVideo ? 'Video' : 'Voice'} Call · {inc.peerDisplay}
+                    </p>
+                    <p className="text-xs font-mono text-emerald-300">ID: {inc.callId}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={callActionBusy}
+                    onClick={() => handleCallAction('accept_audio', { callId: inc.callId })}
+                    className="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg inline-flex items-center gap-1.5"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>Accept Audio</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={callActionBusy}
+                    onClick={() => handleCallAction('accept_video', { callId: inc.callId })}
+                    className="px-3 py-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white rounded-lg inline-flex items-center gap-1.5"
+                  >
+                    <Video className="w-3.5 h-3.5" />
+                    <span>Accept Video</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={callActionBusy}
+                    onClick={() => handleCallAction('reject', { callId: inc.callId })}
+                    className="px-3 py-1.5 text-xs font-semibold bg-red-600 hover:bg-red-500 text-white rounded-lg inline-flex items-center gap-1.5"
+                  >
+                    <PhoneOff className="w-3.5 h-3.5" />
+                    <span>Reject</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Custom Outgoing Call Form */}
+          <form onSubmit={handleStartCustomCall} className="lg:col-span-6 space-y-3.5 bg-[#0b1118] border border-slate-800 rounded-xl p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                Place Custom Call
+              </p>
+              <div className="inline-flex rounded-lg border border-slate-700 bg-[#121a24] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setCallTypeInput('video')}
+                  className={`px-3 py-1 text-xs font-medium rounded-md inline-flex items-center gap-1.5 transition-colors ${
+                    callTypeInput === 'video' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Video className="w-3.5 h-3.5" />
+                  <span>Video Call</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCallTypeInput('audio')}
+                  className={`px-3 py-1 text-xs font-medium rounded-md inline-flex items-center gap-1.5 transition-colors ${
+                    callTypeInput === 'audio' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>Audio Call</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label htmlFor="call-phone" className="block text-xs font-medium text-slate-300">
+                  Target Number
+                </label>
+                <input
+                  id="call-phone"
+                  type="text"
+                  value={callPhoneInput}
+                  onChange={(e) => setCallPhoneInput(e.target.value)}
+                  placeholder="03001234567 or +92300..."
+                  className="w-full h-9 px-3 bg-[#121a24] border border-slate-700 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="call-duration" className="block text-xs font-medium text-slate-300">
+                  Duration (seconds)
+                </label>
+                <input
+                  id="call-duration"
+                  type="number"
+                  min={10}
+                  max={3600}
+                  value={callDurationSec}
+                  onChange={(e) => setCallDurationSec(Number(e.target.value) || 120)}
+                  className="w-full h-9 px-3 bg-[#121a24] border border-slate-700 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            {callTypeInput === 'video' && (
+              <div className="space-y-1">
+                <label htmlFor="call-orientation" className="block text-xs font-medium text-slate-300">
+                  Video Aspect &amp; Full-Screen Mode
+                </label>
+                <select
+                  id="call-orientation"
+                  value={callOrientation}
+                  onChange={(e) =>
+                    setCallOrientation(e.target.value as 'portrait' | 'auto' | 'landscape')
+                  }
+                  className="w-full h-9 px-3 bg-[#121a24] border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500"
+                >
+                  <option value="portrait">Portrait 9:16 Full HD (1080×1920)</option>
+                  <option value="auto">Auto Detect From Video Source (Full HD)</option>
+                  <option value="landscape">Landscape 16:9 Full HD (1920×1080)</option>
+                </select>
+              </div>
+            )}
+
+            <div className="space-y-1">
+              <label htmlFor="call-media-url" className="block text-xs font-medium text-slate-300">
+                Direct Media / Stream / YouTube URL {callTypeInput === 'audio' ? '(Optional)' : ''}
+              </label>
+              <input
+                id="call-media-url"
+                type="url"
+                value={callMediaUrl}
+                onChange={(e) => setCallMediaUrl(e.target.value)}
+                placeholder="https://example.com/video.mp4 or YouTube URL"
+                className="w-full h-9 px-3 bg-[#121a24] border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label htmlFor="call-media-file" className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
+                <Upload className="w-3.5 h-3.5 text-slate-400" />
+                <span>Or Upload Video / Audio File (Max 100 MB)</span>
+              </label>
+              <input
+                id="call-media-file"
+                type="file"
+                accept={callTypeInput === 'video' ? 'video/*' : 'audio/*,video/*'}
+                onChange={(e) => setCallMediaFile(e.target.files?.[0] || null)}
+                className="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-700 file:text-xs file:font-medium file:bg-[#121a24] file:text-slate-200 hover:file:bg-slate-800"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={!connected || startingCall || Boolean(callState.activeCall)}
+              className="w-full h-10 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold rounded-lg transition-colors inline-flex items-center justify-center gap-2"
+            >
+              {startingCall ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : callTypeInput === 'video' ? (
+                <Video className="w-4 h-4" />
+              ) : (
+                <PhoneCall className="w-4 h-4" />
+              )}
+              <span>
+                {startingCall
+                  ? 'Connecting Call...'
+                  : callTypeInput === 'video'
+                    ? 'Start HD Video Call'
+                    : 'Start Voice Call'}
+              </span>
+            </button>
+          </form>
+
+          {/* Live Monitor + Remote Voice Stream + Talkback */}
+          <div className="lg:col-span-6 space-y-4 bg-[#0b1118] border border-slate-800 rounded-xl p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Radio
+                  className={`w-4 h-4 ${callState.activeCall ? 'text-emerald-400 animate-pulse' : 'text-slate-500'}`}
+                />
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  Live Call &amp; Remote Voice Monitor
+                </p>
+              </div>
+              {callState.activeCall && (
+                <span className="px-2 py-0.5 text-[11px] font-mono rounded bg-emerald-950/60 border border-emerald-700/60 text-emerald-300">
+                  {callState.activeCall.status.toUpperCase()} ·{' '}
+                  {`${Math.floor(callElapsedSec / 60)}:${String(callElapsedSec % 60).padStart(2, '0')}`}
+                </span>
+              )}
+            </div>
+
+            {callState.activeCall ? (
+              <div className="space-y-3">
+                <div className="p-3 rounded-lg bg-[#121a24] border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-semibold text-white">
+                      {callState.activeCall.peerDisplay}
+                    </p>
+                    <p className="text-xs text-slate-400 font-mono">
+                      {callState.activeCall.isVideo
+                        ? `HD Video (${callState.activeCall.videoResolution || 'Portrait'})`
+                        : 'Audio Call'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={callActionBusy}
+                    onClick={() => handleCallAction('end')}
+                    className="px-3 py-1.5 text-xs font-semibold bg-red-600 hover:bg-red-500 text-white rounded-lg inline-flex items-center gap-1.5"
+                  >
+                    <PhoneOff className="w-3.5 h-3.5" />
+                    <span>End Call</span>
+                  </button>
+                </div>
+
+                {/* Live Peer Voice Player */}
+                <div className="p-3 rounded-lg bg-[#121a24] border border-slate-800 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-slate-200">
+                      Next Person&apos;s Live Voice
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {!audioUnlocked && listenEnabled && (
+                        <button
+                          type="button"
+                          onClick={unlockSpeakerAudio}
+                          className="px-2.5 py-1 text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white rounded-md"
+                        >
+                          Enable Browser Audio
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await unlockSpeakerAudio();
+                          setListenEnabled((v) => !v);
+                        }}
+                        className={`px-2.5 py-1 text-xs font-medium rounded-lg border inline-flex items-center gap-1.5 ${
+                          listenEnabled
+                            ? 'bg-emerald-950/50 border-emerald-700/60 text-emerald-300'
+                            : 'bg-[#0b1118] border-slate-700 text-slate-400'
+                        }`}
+                      >
+                        {listenEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                        <span>{listenEnabled ? 'Listening' : 'Muted Speaker'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Live Voice Level Meter */}
+                  <div className="space-y-1">
+                    <div className="h-2 w-full rounded-full bg-[#0b1118] overflow-hidden border border-slate-800">
+                      <div
+                        className="h-full bg-emerald-500 transition-all duration-75"
+                        style={{ width: `${peerAudioLevel}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[11px] text-slate-500">
+                        Voice level: {peerAudioLevel}%
+                      </span>
+                      <input
+                        type="range"
+                        aria-label="Remote voice volume"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={speakerVolume}
+                        onChange={(e) => setSpeakerVolume(Number(e.target.value))}
+                        className="w-28 accent-emerald-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live Call Controls + Mic Talkback */}
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={callActionBusy}
+                    onClick={() =>
+                      handleCallAction(callState.activeCall?.muted ? 'unmute' : 'mute')
+                    }
+                    className="px-3 py-1.5 text-xs font-medium bg-[#121a24] border border-slate-700 hover:bg-slate-800 text-slate-200 rounded-lg inline-flex items-center gap-1.5"
+                  >
+                    {callState.activeCall.muted ? (
+                      <VolumeX className="w-3.5 h-3.5 text-amber-400" />
+                    ) : (
+                      <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                    )}
+                    <span>{callState.activeCall.muted ? 'Unmute Media' : 'Mute Media'}</span>
+                  </button>
+
+                  {callState.activeCall.isVideo ? (
+                    <button
+                      type="button"
+                      disabled={callActionBusy}
+                      onClick={() =>
+                        handleCallAction(
+                          callState.activeCall?.screenSharing ? 'screenshare_off' : 'screenshare_on'
+                        )
+                      }
+                      className="px-3 py-1.5 text-xs font-medium bg-[#121a24] border border-slate-700 hover:bg-slate-800 text-slate-200 rounded-lg inline-flex items-center gap-1.5"
+                    >
+                      <Monitor className="w-3.5 h-3.5 text-sky-400" />
+                      <span>
+                        {callState.activeCall.screenSharing ? 'Stop Screen Share' : 'Screen Share'}
+                      </span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={callActionBusy}
+                      onClick={() => handleCallAction('upgrade_video')}
+                      className="px-3 py-1.5 text-xs font-medium bg-[#121a24] border border-slate-700 hover:bg-slate-800 text-slate-200 rounded-lg inline-flex items-center gap-1.5"
+                    >
+                      <Video className="w-3.5 h-3.5 text-sky-400" />
+                      <span>Upgrade to Video</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleToggleMicTalkback}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg border inline-flex items-center gap-1.5 transition-colors ${
+                      micActive
+                        ? 'bg-red-950/60 border-red-600 text-red-200'
+                        : 'bg-[#121a24] border-slate-700 hover:bg-slate-800 text-slate-200'
+                    }`}
+                  >
+                    {micActive ? <Mic className="w-3.5 h-3.5 animate-pulse" /> : <MicOff className="w-3.5 h-3.5" />}
+                    <span>{micActive ? 'Mic Talkback ON' : 'Speak With Mic'}</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="p-4 rounded-lg bg-[#121a24] border border-slate-800/80 text-xs text-slate-400 space-y-2">
+                <p className="text-slate-300 font-medium">No active call in progress.</p>
+                <p>
+                  Start an audio or 9:16 portrait video call on the left, or wait for an incoming call.
+                  When connected, the next person&apos;s voice streams directly into your browser speakers here.
+                </p>
+              </div>
+            )}
+
+            {/* Recent Calls */}
+            {callState.history.length > 0 && (
+              <div className="border-t border-slate-800 pt-3 space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Recent Calls
+                </p>
+                <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                  {callState.history.slice(0, 5).map((item) => (
+                    <div
+                      key={`${item.callId}-${item.endedAt}`}
+                      className="flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-lg bg-[#121a24] border border-slate-800/80"
+                    >
+                      <span className="font-mono text-slate-200 truncate">
+                        {item.isVideo ? 'Video' : 'Audio'} · {item.peerDisplay}
+                      </span>
+                      <span className="text-[11px] text-slate-400 shrink-0">
+                        {item.talkSeconds > 0 ? `${item.talkSeconds}s` : item.reason}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {callFeedback && (
+          <div
+            className={`p-3 rounded-lg text-xs border ${
+              callFeedback.type === 'ok'
+                ? 'bg-emerald-950/40 border-emerald-700/60 text-emerald-200'
+                : 'bg-red-950/40 border-red-800/70 text-red-200'
+            }`}
+          >
+            {callFeedback.text}
+          </div>
+        )}
       </div>
 
       {/* 24/7 Cron & Keep-Alive Integration Card */}

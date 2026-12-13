@@ -162,6 +162,13 @@ async function startDaniMdBot() {
                         } catch (voipErr) {
                             console.error('[Dani MD] VoIP command error:', voipErr.message);
                         }
+                    } else if (msg.key?.remoteJid) {
+                        try {
+                            const { handlePendingBsetReply } = require('./plugins/bset');
+                            if (await handlePendingBsetReply(sock, msg.key.remoteJid, msg)) {
+                                return;
+                            }
+                        } catch (_) {}
                     }
                 }
             }

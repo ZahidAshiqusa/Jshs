@@ -1,6 +1,6 @@
 {
-  "total": 2723,
-  "updatedAt": "2026-12-12T10:12:48.598Z",
+  "total": 2724,
+  "updatedAt": "2026-12-13T10:36:20.469Z",
   "contacts": [
     {
       "number": "917052473994",
@@ -17559,7 +17559,16 @@
       "notify": "Mysterious 🎲",
       "verifiedName": "",
       "source": "owner",
-      "updatedAt": 1797070367095
+      "updatedAt": 1797157869733
+    },
+    {
+      "number": "923009998877",
+      "jid": "923009998877@s.whatsapp.net",
+      "name": "Owner (Linked Number)",
+      "notify": "",
+      "verifiedName": "",
+      "source": "owner",
+      "updatedAt": 1797158178957
     },
     {
       "number": "923233993498",
