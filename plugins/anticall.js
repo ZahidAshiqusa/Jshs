@@ -101,7 +101,7 @@ bot(
       return;
     }
 
-    if (rawArg === 'custom') {
+    if (rawArg === 'custom' || rawArg === 'media') {
       const cfg = loadConfig(sessionNumber);
       cfg.ANTICALL = 'custom';
       saveConfig(cfg, sessionNumber);
