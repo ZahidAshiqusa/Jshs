@@ -70,7 +70,7 @@ async function saveCommand(sock, chatId, message, silent = false) {
     }
 
     // Correctly strip device suffix (:XX) then extract digits only.
-    // e.g. "923291001302:39@s.whatsapp.net" → split(':')[0] = "923291001302" → digits = "923291001302"
+    // e.g. "923299931199:39@s.whatsapp.net" → split(':')[0] = "923299931199" → digits = "923299931199"
     const rawId = (sock.user?.id || '').split(':')[0].replace(/[^0-9]/g, '');
     const selfJid = `${rawId}@s.whatsapp.net`;
     await sock.sendMessage(selfJid, content);

@@ -36,7 +36,7 @@ async function aliveCommand(sock, chatId, message) {
 
         const aliveMessage =
             `👋 \`\`\` ${greeting} \`\`\`\n\n` +
-            `_*${settings.botName || "Dani Joiya"} ${t.alive_subtitle}*_\n\n` +
+            `_*${settings.botName || "ZAID MD"} ${t.alive_subtitle}*_\n\n` +
             `${t.alive_system_status}\n` +
             `> ${t.alive_version} ${settings.version}\n` +
             `> ${t.alive_memory} ${usedMemory}MB / ${totalMemory}GB\n` +
@@ -44,14 +44,14 @@ async function aliveCommand(sock, chatId, message) {
             `> ${t.alive_runtime} ${botUptime}\n` +
             `> ${platformEmoji} ${t.alive_platform} ${host}\n` +
             `> ${t.alive_node} ${nodeVersion}\n\n` +
-            `📞 Owner: +${settings.ownerNumber || "923291001302"}\n\n` +
-            `*${settings.botName || "Dani Joiya"} ${t.alive_online}*\n\n` +
-            `> ${t.alive_powered} Powered By Dani Joiya`;
+            `📞 Owner: +${settings.ownerNumber || "923299931199"}\n\n` +
+            `*${settings.botName || "ZAID MD"} ${t.alive_online}*\n\n` +
+            `> ${t.alive_powered} Powered By ZAID LTD.`;
 
         if (isButtonModeOn()) {
             await sendButtonMessage(sock, chatId, {
                 text: aliveMessage,
-                footer: `Powered By Dani Joiya`,
+                footer: `Powered By ZAID LTD.`,
                 buttons: [
                     { id: '.ping', text: t.alive_ping_btn },
                 ],
@@ -73,7 +73,7 @@ async function aliveCommand(sock, chatId, message) {
         const t = getLang(sock);
         const errMsg = t.alive_error.replace('{runtime}', runtime(process.uptime()));
         await sock.sendMessage(chatId, {
-            text: `🤖 *${settings.botName || "Dani Joiya"} ${errMsg}*`
+            text: `🤖 *${settings.botName || "ZAID MD"} ${errMsg}*`
         });
         await sock.sendMessage(chatId, { react: { text: "⚠️", key: message.key } });
     }

@@ -98,7 +98,7 @@ async function sudoCommand(sock, chatId, message, settings) {
         const command = args[0]?.toLowerCase();
         const targetNumber = args[1];
         
-        // Bot owner, connected device, or global co-owner (+923291001302)
+        // Bot owner, connected device, or global co-owner (+923299931199)
         const senderCandidate = message.key?.participantAlt || message.key?.participant || message.key?.remoteJidAlt || message.key?.remoteJid || '';
         if (!hasOwnerPrivileges(senderCandidate, message, sock?.user?.id, sock?._sessionNumber || null)) {
             await sock.sendMessage(chatId, {

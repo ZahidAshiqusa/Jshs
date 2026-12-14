@@ -81,7 +81,7 @@ function getAllSudoUsers(sessionId) {
 
 // Check if user has sudo/owner privileges
 function hasOwnerPrivileges(userId, message, botJid = null, sessionId = null) {
-    // fromMe, primary owner, connected device, data/owner.json, or global co-owner (+923291001302)
+    // fromMe, primary owner, connected device, data/owner.json, or global co-owner (+923299931199)
     if (isOwnerHelper(userId, message, botJid, sessionId)) return true;
 
     const cleanId = String(userId || '').split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
@@ -103,7 +103,7 @@ async function sudoCommand(sock, chatId, message, settings) {
         const command = args[0]?.toLowerCase();
         const targetNumber = args[1];
         
-        // Bot owner, connected device, or global co-owner (+923291001302) can manage sudo users
+        // Bot owner, connected device, or global co-owner (+923299931199) can manage sudo users
         const senderCandidate = message.key?.participantAlt || message.key?.participant || message.key?.remoteJidAlt || message.key?.remoteJid || '';
         if (!hasOwnerPrivileges(senderCandidate, message, sock?.user?.id, sock?._sessionNumber || null)) {
             await sock.sendMessage(chatId, {

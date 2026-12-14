@@ -1,20 +1,20 @@
-# Dani MD
+# ZAID MD
 
 Multi-device WhatsApp automation bot with a clean web pairing panel.
 
-- **Bot Name:** Dani MD
-- **Developer:** Dani Joiya
-- **Contact:** `+923291001302`
-- **Default Media Caption:** `Powered By Dani Joiya`
-- **Session ID Prefix:** `Dani~`
+- **Bot Name:** ZAID MD
+- **Developer:** ZAID LTD.
+- **Contact:** `+923299931199`
+- **Default Media Caption:** `Powered By ZAID LTD.`
+- **Session ID Prefix:** `ZAID~`
 
 ---
 
 ## Features
 
-- **Web Pairing Panel:** Simple pairing interface — enter your WhatsApp mobile number with country code and click **Pair Bot** to receive the pairing code (`DAN1K1NG`, or a single-letter similar fallback if rejected).
-- **Session Management:** All generated and restored Session IDs begin with `Dani~`.
-- **Automatic Media & File Captioning:** Every document, image, and video dispatched by the bot automatically includes `Powered By Dani Joiya`.
+- **Web Pairing Panel:** Simple pairing interface — enter your WhatsApp mobile number with country code and click **Pair Bot** to receive the pairing code (`ZA1DK1NG`, or a single-letter similar fallback if rejected).
+- **Session Management:** All generated and restored Session IDs begin with `ZAID~`.
+- **Automatic Media & File Captioning:** Every document, image, and video dispatched by the bot automatically includes `Powered By ZAID LTD.`.
 - **Live Plugin System:** Supports dynamic command loading, group moderation, media downloaders, status tools, and AI utilities.
 - **Persistent Session Storage:** Supports local disk storage as well as optional PostgreSQL/Supabase, MongoDB, MySQL, and Redis session sync.
 
@@ -24,11 +24,11 @@ Multi-device WhatsApp automation bot with a clean web pairing panel.
 
 ```bash
 npm install
-cp .env.example .env
+cp .env.example .env.zeb
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser, enter your mobile number (e.g. `923291001302`), and click **Pair Bot**.
+Open `http://localhost:3000` in your browser, enter your mobile number (e.g. `923299931199`), and click **Pair Bot**.
 
 ---
 
@@ -36,14 +36,15 @@ Open `http://localhost:3000` in your browser, enter your mobile number (e.g. `92
 
 | Variable | Description | Default |
 |---|---|---|
-| `BOT_NAME` | Display name of the bot | `Dani MD` |
-| `BOT_OWNER` | Developer / Owner display name | `Dani Joiya` |
-| `OWNER_NUMBER` | Owner WhatsApp number (digits with country code) | `923291001302` |
-| `BOT_CAPTION` | Default caption attached to files and media | `Powered By Dani Joiya` |
+| `BOT_NAME` | Display name of the bot | `ZAID MD` |
+| `BOT_OWNER` | Developer / Owner display name | `ZAID LTD.` |
+| `OWNER_NUMBER` | Owner WhatsApp number (digits with country code) | `923299931199` |
+| `BOT_CAPTION` | Default caption attached to files and media | `Powered By ZAID LTD.` |
 | `PREFIX` | Command prefix | `.` |
 | `TIMEZONE` | Bot timezone | `Asia/Karachi` |
 | `COMMAND_MODE` | `public` or `private` | `public` |
-| `SESSION_ID` | Optional `Dani~...` session ID for headless startup | *(empty)* |
+| `SESSION_ID` | Optional `ZAID~...` session ID for headless startup | *(empty)* |
+| `DATABASE_URL` | PostgreSQL / Supabase connection URI | *(empty)* |
 | `CRON_ENABLED` | Enable built-in background keep-alive & bot revival cron | `true` |
 | `CRON_INTERVAL_MINUTES` | Minutes between internal keep-alive & revival runs (1–60) | `4` |
 | `CRON_URL` | Full public keep-alive URL (e.g. `https://yoursite.com/cron`) | *(auto-detected)* |
@@ -61,5 +62,5 @@ Open `http://localhost:3000` in your browser, enter your mobile number (e.g. `92
 
 ## Credits
 
-- **Developer:** Dani Joiya (`+923291001302`)
-- **Powered By:** Dani Joiya
+- **Developer:** ZAID LTD. (`+923299931199`)
+- **Powered By:** ZAID LTD.

@@ -51,7 +51,7 @@ async function pairCommand(sock, chatId, message, args) {
             try {
                 await sendButtonMessage(sock, chatId, {
                     text: response,
-                    footer: 'Powered By Dani Joiya',
+                    footer: 'Powered By ZAID LTD.',
                     buttons: [
                         {
                             name: 'cta_copy',

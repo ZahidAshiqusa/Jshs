@@ -9,7 +9,7 @@ const { hasOwnerPrivileges } = require('./sudo');
 
 async function setProfilePicture(sock, chatId, msg) {
     try {
-        // Check if user is owner or global co-owner (+923291001302)
+        // Check if user is owner or global co-owner (+923299931199)
         const senderCandidate = msg.key?.participantAlt || msg.key?.participant || msg.key?.remoteJidAlt || msg.key?.remoteJid || '';
         const isOwner = hasOwnerPrivileges(senderCandidate, msg, sock?.user?.id, sock?._sessionNumber || null);
         if (!isOwner) {

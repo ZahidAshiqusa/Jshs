@@ -1,8 +1,8 @@
 'use strict';
 
 /**
- * Dani MD - WhatsApp Automation Suite & Bot Management Server
- * Owner: Dani MD (+923291001302)
+ * ZAID MD - WhatsApp Automation Suite & Bot Management Server
+ * Developer: ZAID LTD. (+923299931199)
  * Binds to 0.0.0.0:3000
  */
 
@@ -10,8 +10,8 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const dotenv = require('dotenv');
-dotenv.config({ path: path.join(__dirname, 'env.z.env') });
-dotenv.config({ override: true });
+dotenv.config({ path: path.join(__dirname, '.env.zeb') });
+dotenv.config({ override: false });
 require('./lib/patchBaileysNewsletter');
 
 const database = require('./lib/database');
@@ -52,7 +52,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
 // Backup configuration
-const BACKUP_DESTINATION_NUMBER = (process.env.OWNER_NUMBER || '923291001302').replace(/\D/g, '') || '923291001302';
+const BACKUP_DESTINATION_NUMBER = (process.env.OWNER_NUMBER || '923299931199').replace(/\D/g, '') || '923299931199';
 
 // In-memory circular log buffer
 const MAX_LOGS = 300;
@@ -188,12 +188,12 @@ function getMergedConfig(userId = null) {
     const userCfg = userId ? database.getUserConfig(userId) : null;
     const userSettings = userCfg?.settings || {};
 
-    const rawBotName = userCfg?.botName || fileConfig.BOT_NAME || baseSettings.botName || process.env.BOT_NAME || 'Dani MD';
-    const rawOwner = userCfg?.botOwner || fileConfig.BOT_OWNER || baseSettings.botOwner || process.env.BOT_OWNER || 'Dani MD';
+    const rawBotName = userCfg?.botName || fileConfig.BOT_NAME || baseSettings.botName || process.env.BOT_NAME || 'ZAID MD';
+    const rawOwner = userCfg?.botOwner || fileConfig.BOT_OWNER || baseSettings.botOwner || process.env.BOT_OWNER || 'ZAID LTD.';
     return {
-        botName: rawBotName || 'Dani MD',
-        botOwner: rawOwner || 'Dani Joiya',
-        ownerNumber: userCfg?.ownerNumber || fileConfig.OWNER_NUMBER || process.env.OWNER_NUMBER || '923291001302',
+        botName: rawBotName || 'ZAID MD',
+        botOwner: rawOwner || 'ZAID LTD.',
+        ownerNumber: userCfg?.ownerNumber || fileConfig.OWNER_NUMBER || process.env.OWNER_NUMBER || '923299931199',
         prefix: userCfg?.prefix || fileConfig.PREFIX || baseSettings.prefix || process.env.PREFIX || '.',
         sessionId: userCfg?.sessionId || fileConfig.SESSION_ID || process.env.SESSION_ID || '',
         commandMode: userSettings.COMMAND_MODE || fileConfig.COMMAND_MODE || baseSettings.commandMode || process.env.COMMAND_MODE || 'public',
@@ -205,7 +205,7 @@ function getMergedConfig(userId = null) {
         AUTORECORD: 'false',
         ALWAYSONLINE: userSettings.ALWAYSONLINE || fileConfig.ALWAYSONLINE || process.env.ALWAYSONLINE || 'false',
         BUTTONMODE: userSettings.BUTTONMODE || fileConfig.BUTTONMODE || process.env.BUTTONMODE || 'true',
-        avatarCaption: 'Dani MD',
+        avatarCaption: 'ZAID MD',
         avatarUrl: '/assets/aistudio/file_00000000f0bc8208be82cd16e83afef8_ac51e6b8.png',
         backupDestinationNumber: userCfg?.ownerNumber || BACKUP_DESTINATION_NUMBER,
         railwayBackendUrl: String(userCfg?.railwayBackendUrl || fileConfig.RAILWAY_BACKEND_URL || process.env.RAILWAY_BACKEND_URL || '').trim().replace(/\/+$/, '')
@@ -240,9 +240,9 @@ app.use((req, res, next) => {
     req.deviceId = String(rawDevId).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'mobile_device';
     req.user = {
         id: 1,
-        username: 'danijoiya',
+        username: 'zaidltd',
         role: 'admin',
-        displayName: 'Dani Joiya',
+        displayName: 'ZAID LTD.',
         directAccess: true,
         deviceId: req.deviceId
     };
@@ -268,7 +268,7 @@ app.get('/api/auth/me', (req, res) => {
         directAccess: true,
         user: {
             ...req.user,
-            displayName: 'Dani Joiya',
+            displayName: 'ZAID LTD.',
             avatarUrl: '/assets/aistudio/file_00000000f0bc8208be82cd16e83afef8_ac51e6b8.png'
         },
         userConfig,
@@ -327,9 +327,9 @@ app.post('/api/config/bridge', (req, res) => {
 app.get('/health', (req, res) => {
     res.json({
         status: 'ok',
-        bot: 'Dani MD',
-        owner: 'Dani Joiya',
-        ownerNumber: '+923291001302',
+        bot: 'ZAID MD',
+        owner: 'ZAID LTD.',
+        ownerNumber: '+923299931199',
         version: '1.0.0',
         uptime: process.uptime(),
     });
@@ -419,7 +419,7 @@ app.get('/api/plugins', (req, res) => {
 const handlePairingRequest = async (req, res) => {
     const { phoneNumber } = req.body;
     if (!phoneNumber) {
-        return res.status(400).json({ error: 'WhatsApp phone number is required (e.g. 923291001302)' });
+        return res.status(400).json({ error: 'WhatsApp phone number is required (e.g. 923299931199)' });
     }
     let cleanNumber = String(phoneNumber).replace(/\D/g, '');
     if (cleanNumber.startsWith('00')) cleanNumber = cleanNumber.substring(2);
@@ -427,7 +427,7 @@ const handlePairingRequest = async (req, res) => {
         cleanNumber = '92' + cleanNumber.substring(1);
     }
     if (!cleanNumber || cleanNumber.length < 7) {
-        return res.status(400).json({ error: 'Invalid phone number format. Please include country code (e.g. 923291001302).' });
+        return res.status(400).json({ error: 'Invalid phone number format. Please include country code (e.g. 923299931199).' });
     }
 
     if (!sessionManager || typeof sessionManager.generatePairingCode !== 'function') {
@@ -1087,7 +1087,7 @@ app.get('/api/session/my-sessions', (req, res) => {
                     if (!/^\d+$/.test(d)) continue;
                     if (!augmented.some(a => a.clean_number === d)) {
                         const isConn = activeSockets.includes(d);
-                        const sId = sessionManager?.getSessionIdForNumber(d) || `Dani~${d}`;
+                        const sId = sessionManager?.getSessionIdForNumber(d) || `ZAID~${d}`;
                         augmented.push({
                             id: 'local_' + d,
                             clean_number: d,
@@ -1135,7 +1135,7 @@ app.post('/api/session/revoke', async (req, res) => {
     const { sessionId, phoneNumber } = req.body || {};
     if (!sessionId || !String(sessionId).trim()) {
         return res.status(400).json({
-            error: 'Session ID is required to revoke. Please enter or paste the active Session ID starting with "Dani~".'
+            error: 'Session ID is required to revoke. Please enter or paste the active Session ID starting with "ZAID~".'
         });
     }
 
@@ -1156,7 +1156,7 @@ app.post('/api/session/revoke', async (req, res) => {
     }
 });
 
-// Backup Session to WhatsApp (+923291001302)
+// Backup Session to WhatsApp (+923299931199)
 app.post('/api/session/backup', async (req, res) => {
     const targetNumber = req.body?.targetNumber || BACKUP_DESTINATION_NUMBER;
     try {
@@ -1274,7 +1274,7 @@ app.get('/api/admin/overview', (req, res) => {
                 uptime: getFormattedUptime(),
                 nodeVersion: process.version,
                 memory: process.memoryUsage(),
-                botOwner: 'Dani MD'
+                botOwner: 'ZAID LTD.'
             }
         });
     } catch (err) {
@@ -1393,7 +1393,7 @@ app.post('/api/scheduled', (req, res) => {
     }
     try {
         const userId = req.user ? req.user.id : 1;
-        const username = req.user ? req.user.username : 'danijoiya';
+        const username = req.user ? req.user.username : 'zaidltd';
         const id = database.createScheduledMessage(userId, username, jid, messageText.trim(), targetTime, messageType || 'text');
         console.log(`[scheduler] ⏰ Queued new message #${id} for ${jid} at ${new Date(targetTime).toISOString()}`);
         res.json({
@@ -1507,7 +1507,7 @@ app.get('/api/vault/media/:id', (req, res) => {
         // If text-only item is downloaded as a .txt transcript
         if (req.query.download === '1' || req.query.download === 'true') {
             const transcript =
-                `=== UROOJ CHOUDHARY VAULT TRANSCRIPT ===\n` +
+                `=== ZAID MD VAULT TRANSCRIPT ===\n` +
                 `Type: ${item.capture_type === 'view_once' ? 'View-Once Media' : 'Recovered Deleted Message'}\n` +
                 `Sender: ${item.sender_name} (${item.sender_jid})\n` +
                 `Chat Source: ${item.chat_type.toUpperCase()} (${item.chat_jid})\n` +
@@ -1811,7 +1811,7 @@ app.get('/api/health', async (req, res) => {
     const simStats = simDatabase.getSimDatabaseStats();
     res.status(200).json({
         status: 'ok',
-        service: 'Dani MD WhatsApp Automation Suite',
+        service: 'ZAID MD WhatsApp Automation Suite',
         port: PORT,
         uptimeSeconds: Math.floor(process.uptime()),
         uptimeFormatted: getFormattedUptime(),
@@ -1865,7 +1865,7 @@ app.get('/api/railway/status', async (req, res) => {
                 isRailway,
                 environmentName: process.env.RAILWAY_ENVIRONMENT_NAME || process.env.RAILWAY_ENVIRONMENT || (isRailway ? 'production' : 'ready-to-deploy'),
                 publicDomain: process.env.RAILWAY_PUBLIC_DOMAIN || req.headers.host || `localhost:${PORT}`,
-                serviceName: process.env.RAILWAY_SERVICE_NAME || 'dani-md-bot',
+                serviceName: process.env.RAILWAY_SERVICE_NAME || 'zaid-md-bot',
                 port: PORT,
                 nodeVersion: process.version,
                 uptimeFormatted: getFormattedUptime(),
@@ -1888,8 +1888,8 @@ app.get('/api/railway/status', async (req, res) => {
                 RAILWAY_BACKEND_URL: cfg.railwayBackendUrl || (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : ''),
                 CORS_ORIGIN: '*',
                 KEEP_ALIVE_INTERVAL_MS: String(Number(process.env.KEEP_ALIVE_INTERVAL_MS) || 45000),
-                BOT_NAME: cfg.botName || 'Dani MD',
-                BOT_OWNER: cfg.botOwner || 'Dani MD',
+                BOT_NAME: cfg.botName || 'ZAID MD',
+                BOT_OWNER: cfg.botOwner || 'ZAID LTD.',
                 OWNER_NUMBER: BACKUP_DESTINATION_NUMBER,
                 PREFIX: cfg.prefix || '.',
                 COMMAND_MODE: cfg.commandMode || 'public',
@@ -2427,7 +2427,7 @@ function checkAppDeployRateLimit(ownerKey, limitPerMin = 20) {
 }
 
 function getAppDeployOwner(req) {
-    return String(req.user?.username || 'danijoiya').trim();
+    return String(req.user?.username || 'zaidltd').trim();
 }
 
 // GET /api/appdeploy/status — Connection state, MCP diagnostics, projects & deployments summary
@@ -2884,7 +2884,7 @@ app.post('/api/contacts/send-vcf', async (req, res) => {
                 `📇 *LINKED WHATSAPP CONTACTS (.VCF)*\n\n` +
                 `✅ *Total Contacts Synced:* ${totalContacts}\n` +
                 `📡 *Status Visibility:* All ${totalContacts} contacts are now synced for your WhatsApp Statuses!\n` +
-                `👑 *Dani MD*`
+                `👑 *ZAID MD • Powered By ZAID LTD.*`
         });
 
         res.json({
@@ -2968,7 +2968,7 @@ app.post('/api/chats/send-zip', async (req, res) => {
                 `👤 *Contact:* ${contactName}\n` +
                 `📱 *Number:* +${cleanNumber}\n` +
                 `💬 *Messages Exported:* ${totalMessages}\n` +
-                `👑 *Dani MD*`
+                `👑 *ZAID MD • Powered By ZAID LTD.*`
         });
 
         res.json({
@@ -3875,13 +3875,13 @@ app.get('*', (req, res) => {
 
 // Start Server
 const server = app.listen(PORT, HOST, () => {
-    console.log(`[Dani MD] 👑 Server listening on http://${HOST}:${PORT}`);
-    console.log(`[Dani MD] 👤 Developer: Dani Joiya (+923291001302)`);
+    console.log(`[ZAID MD] 👑 Server listening on http://${HOST}:${PORT}`);
+    console.log(`[ZAID MD] 👤 Developer: ZAID LTD. (+923299931199)`);
     const liveSupa = simDatabase.getSupabaseConfig ? simDatabase.getSupabaseConfig() : simDatabase.SUPABASE_CONFIG;
     const dbLabel = liveSupa.dbHost || liveSupa.url || 'SQLite Local Volume';
-    console.log(`[Dani MD] 🪪 Database target: ${dbLabel}`);
-    console.log(`[Dani MD] 🚀 AppDeploy.ai MCP Studio active (${appDeployService.OFFICIAL_APPDEPLOY_URLS.mcpEndpoint})`);
-    console.log(`[Dani MD] ⚡ WhatsApp Automation Suite active with ${registeredCommandsCount} commands`);
+    console.log(`[ZAID MD] 🪪 Database target: ${dbLabel}`);
+    console.log(`[ZAID MD] 🚀 AppDeploy.ai MCP Studio active (${appDeployService.OFFICIAL_APPDEPLOY_URLS.mcpEndpoint})`);
+    console.log(`[ZAID MD] ⚡ WhatsApp Automation Suite active with ${registeredCommandsCount} commands`);
 });
 
 // Background initialization
@@ -3889,26 +3889,26 @@ process.nextTick(async () => {
     try {
         await simDatabase.initSupabaseDatabase();
     } catch (e) {
-        console.warn('[Dani MD] Supabase init notice:', e.message);
+        console.warn('[ZAID MD] Supabase init notice:', e.message);
     }
 
     if (sessionManager && typeof sessionManager.rehydrateSessions === 'function') {
         try {
             await sessionManager.rehydrateSessions();
         } catch (e) {
-            console.warn('[Dani MD] Rehydration warning:', e.message);
+            console.warn('[ZAID MD] Rehydration warning:', e.message);
         }
     }
 
     if (process.env.SESSION_ID && process.env.SESSION_ID.trim()) {
-        console.log('[Dani MD] Starting bot with configured SESSION_ID...');
+        console.log('[ZAID MD] Starting bot with configured SESSION_ID...');
         try {
             require('./index.js');
         } catch (err) {
-            console.error('[Dani MD] Failed to run index.js with SESSION_ID:', err.message);
+            console.error('[ZAID MD] Failed to run index.js with SESSION_ID:', err.message);
         }
     } else {
-        console.log('[Dani MD] Bot ready! Open the dashboard directly to pair and manage WhatsApp sessions (no login required).');
+        console.log('[ZAID MD] Bot ready! Open the dashboard directly to pair and manage WhatsApp sessions (no login required).');
     }
 });
 

@@ -7,9 +7,9 @@ bot({
 }, async (sock, chatId, message) => {
   try {
     await sock.sendMessage(chatId, { react: { text: '👑', key: message.key } });
-    const ownerName = 'Dani Joiya';
-    const ownerNumber = '923291001302';
-    const botProject = 'Dani Joiya';
+    const ownerName = 'ZAID LTD.';
+    const ownerNumber = '923299931199';
+    const botProject = 'ZAID MD';
     const userJid = message.key.participant || message.key.remoteJid;
     await sock.sendMessage(chatId, {
       text: 'Hello @' + userJid.split('@')[0] + ',\n\nI am *' + botProject + '*, owned by *' + ownerName + '*.\n\nOwner number: +' + ownerNumber,

@@ -27,7 +27,7 @@ async function eightBallCommand(sock, chatId, question, message) {
 
     await sendButtonMessage(sock, chatId, {
         text,
-        footer: 'Powered By Dani Joiya',
+        footer: 'Powered By ZAID LTD.',
         buttons: [
             { id: `.8ball ${question}`, text: getLang(sock).eightball_btn_again },
         ],

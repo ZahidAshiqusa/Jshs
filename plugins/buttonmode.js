@@ -31,7 +31,7 @@ async function buttonmodeCommand(sock, chatId, message, args) {
         if (isButtonModeOn(sessionNumber)) {
             await sendButtonMessage(sock, chatId, {
                 text,
-                footer: 'Powered By Dani Joiya',
+                footer: 'Powered By ZAID LTD.',
                 menuTitle: 'Menu',
                 sectionTitle: 'Select Button Style',
                 buttons: [
@@ -80,7 +80,7 @@ async function buttonmodeCommand(sock, chatId, message, args) {
 
         await sendButtonMessage(sock, chatId, {
             text: `✅ *Button Style Updated!*\n\nActive Style: *${names[arg]}*\n\nTest it right now with \`.menu\``,
-            footer: 'Powered By Dani Joiya',
+            footer: 'Powered By ZAID LTD.',
             menuTitle: 'Menu',
             sectionTitle: 'Test New Style',
             buttons: [

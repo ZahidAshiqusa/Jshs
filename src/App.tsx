@@ -86,7 +86,7 @@ export default function App() {
 
     const digits = phoneNumber.replace(/\D/g, '');
     if (!digits || digits.length < 7) {
-      setError('Enter a valid WhatsApp number with country code (for example, +923291001302).');
+      setError('Enter a valid WhatsApp number with country code (for example, +923299931199).');
       return;
     }
 
@@ -116,8 +116,8 @@ export default function App() {
         setSessionId(data.sessionId || null);
         setStatusNote(data.message || `WhatsApp +${targetClean} is already linked.`);
       } else {
-        setPairingCode(data.code || 'DAN1-K1NG');
-        setRawCode(data.rawCode || (data.code || 'DAN1K1NG').replace(/[^A-Z0-9]/gi, ''));
+        setPairingCode(data.code || 'ZA1D-K1NG');
+        setRawCode(data.rawCode || (data.code || 'ZA1DK1NG').replace(/[^A-Z0-9]/gi, ''));
         setStatusNote('Enter this code on WhatsApp within 3 minutes.');
       }
     } catch (err) {
@@ -211,12 +211,12 @@ export default function App() {
             }}
             className="text-lg font-semibold tracking-tight text-white whitespace-nowrap shrink-0 hover:text-emerald-400 transition-colors"
           >
-            Dani MD
+            ZAID MD
           </a>
           <div className="hidden sm:flex items-center gap-3 text-xs text-slate-400">
-            <span className="whitespace-nowrap">Dani Joiya</span>
+            <span className="whitespace-nowrap">ZAID LTD.</span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono whitespace-nowrap">+923291001302</span>
+            <span className="font-mono whitespace-nowrap">+923299931199</span>
           </div>
           <div className="flex items-center gap-2.5 shrink-0">
             <a
@@ -231,7 +231,7 @@ export default function App() {
               <span>{currentPath === '/settings' ? 'Pair Bot' : 'Settings'}</span>
             </a>
             <a
-              href="https://wa.me/923291001302"
+              href="https://wa.me/923299931199"
               target="_blank"
               rel="noreferrer"
               className="px-3.5 py-2 text-xs font-medium text-slate-100 bg-slate-900 border border-slate-700 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap"
@@ -273,10 +273,10 @@ export default function App() {
                 WhatsApp Multi-Device Pairing
               </p>
               <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white [text-wrap:balance]">
-                Link your number to Dani MD
+                Link your number to ZAID MD
               </h1>
               <p className="text-sm leading-relaxed text-slate-400">
-                Enter your mobile number with country code to generate a WhatsApp pairing code and activate your Dani~ session.
+                Enter your mobile number with country code to generate a WhatsApp pairing code and activate your ZAID~ session.
               </p>
             </div>
 
@@ -291,9 +291,9 @@ export default function App() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span>Powered By Dani Joiya</span>
+              <span>Powered By ZAID LTD.</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono">+923291001302</span>
+              <span className="font-mono">+923299931199</span>
             </div>
           </section>
 
@@ -317,7 +317,7 @@ export default function App() {
                       type="tel"
                       inputMode="tel"
                       autoComplete="tel"
-                      placeholder="+923291001302"
+                      placeholder="+923299931199"
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       disabled={loading || loggingOut}
@@ -325,7 +325,7 @@ export default function App() {
                     />
                   </div>
                   <p className="text-xs text-slate-500">
-                    Include your country code without spaces, such as 923291001302.
+                    Include your country code without spaces, such as 923299931199.
                   </p>
                 </div>
 
@@ -507,8 +507,8 @@ export default function App() {
 
       <footer className="w-full border-t border-slate-800/80">
         <div className="max-w-5xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-          <span>Dani MD</span>
-          <span>Powered By Dani Joiya · +923291001302</span>
+          <span>ZAID MD</span>
+          <span>Powered By ZAID LTD. · +923299931199</span>
         </div>
       </footer>
     </div>

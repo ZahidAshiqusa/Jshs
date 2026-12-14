@@ -8,11 +8,11 @@ async function scriptCommand(sock, chatId, message) {
         // React loading
         await sock.sendMessage(chatId, { react: { text: '🔄', key: message.key } });
 
-        const repoUrl = "https://github.com/DaniJoiya/Dani-MD";
+        const repoUrl = "https://github.com/zaidltd/ZAID-MD";
         const zipUrl = `${repoUrl}/archive/refs/heads/main.zip`;
 
         // Fetch repo details
-        const { data: repo } = await axios.get("https://api.github.com/repos/DaniJoiya/Dani-MD");
+        const { data: repo } = await axios.get("https://api.github.com/repos/zaidltd/ZAID-MD");
 
         // Fetch avatar for thumbnail
         const { data: avatarBuffer } = await axios.get(repo.owner.avatar_url, {
@@ -20,10 +20,10 @@ async function scriptCommand(sock, chatId, message) {
         });
 
         const caption =
-            `*👑 DANI MD Repository*\n\n` +
+            `*👑 ZAID MD Repository*\n\n` +
             `🔗 *Repository URL:* ${repoUrl}\n` +
             `📂 *Branch:* main\n` +
-            `📦 *File:* Dani-MD-main.zip\n\n` +
+            `📦 *File:* ZAID-MD-main.zip\n\n` +
             `🌟 *Stars:* ${repo.stargazers_count}\n` +
             `🔀 *Forks:* ${repo.forks_count}\n` +
             `📅 *Updated:* ${new Date(repo.updated_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}\n\n` +
@@ -35,8 +35,8 @@ async function scriptCommand(sock, chatId, message) {
             text: caption,
             contextInfo: {
                 externalAdReply: {
-                    title: "Dani MD GitHub Repo",
-                    body: "Powered By Dani Joiya",
+                    title: "ZAID MD GitHub Repo",
+                    body: "Powered By ZAID LTD.",
                     mediaType: 1,
                     thumbnail: Buffer.from(avatarBuffer),
                     sourceUrl: repoUrl
@@ -49,9 +49,9 @@ async function scriptCommand(sock, chatId, message) {
 
         await sock.sendMessage(chatId, {
             document: Buffer.from(zipBuffer),
-            fileName: "Dani-MD-main.zip",
+            fileName: "ZAID-MD-main.zip",
             mimetype: "application/zip",
-            caption: "Powered By Dani Joiya"
+            caption: "Powered By ZAID LTD."
         });
 
         // React success ✅

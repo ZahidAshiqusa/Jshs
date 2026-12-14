@@ -13,7 +13,7 @@ async function jokeCommand(sock, chatId, message) {
 
         await sendButtonMessage(sock, chatId, {
             text,
-            footer: 'Powered By Dani Joiya',
+            footer: 'Powered By ZAID LTD.',
             buttons: [
                 { id: '.joke',  text: getLang(sock).joke_btn_another },
                 { id: '.fact',  text: '🧠 Random Fact'  },

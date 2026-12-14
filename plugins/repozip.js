@@ -9,11 +9,11 @@ const { getLang } = require('../lib/lang');
 
 async function githubCommand(sock, chatId, message) {
     try {
-        const res = await fetch('https://api.github.com/repos/DaniJoiya/Dani-MD');
+        const res = await fetch('https://api.github.com/repos/zaidltd/ZAID-MD');
         if (!res.ok) throw new Error('Error fetching repository data');
         const repo = await res.json();
 
-        let txt = `*🌹 Dani Joiya Repository*\n\n`;
+        let txt = `*🌹 ZAID LTD. Repository*\n\n`;
         txt += `🔗 *URL:* ${repo.html_url}\n`;
         txt += `📝 *Description:* ${repo.description || "_No description provided_"}\n`;
         txt += `🌟 *Stars:* ${repo.stargazers_count}\n`;
@@ -22,13 +22,13 @@ async function githubCommand(sock, chatId, message) {
         txt += `📦 *Size:* ${(repo.size / 1024).toFixed(2)} MB\n`;
         txt += `📅 *Last Updated:* ${moment(repo.updated_at).format('DD/MM/YY - HH:mm:ss')}\n\n`;
         txt += `👨‍💻 *Developer:* ${repo.owner.login}\n\n`;
-        txt += `💥 *DANI MD*`;
+        txt += `💥 *ZAID MD*`;
 
         if (isButtonModeOn()) {
             try {
                 await sendButtonMessage(sock, chatId, {
                     text: txt,
-                    footer: 'Powered By Dani Joiya',
+                    footer: 'Powered By ZAID LTD.',
                     menuTitle: 'Menu',
                     buttons: [
                         {
@@ -68,14 +68,14 @@ async function repoZipCommand(sock, chatId, message) {
         await sock.sendMessage(chatId, { react: { text: '⏳', key: message.key } });
         await sock.sendMessage(chatId, { text: getLang(sock).github_downloading });
 
-        const zipUrl  = 'https://github.com/DaniJoiya/Dani-MD/archive/refs/heads/main.zip';
+        const zipUrl  = 'https://github.com/zaidltd/ZAID-MD/archive/refs/heads/main.zip';
         const response = await axios.get(zipUrl, { responseType: 'arraybuffer', timeout: 60000 });
 
         await sock.sendMessage(chatId, {
             document: Buffer.from(response.data),
             mimetype: 'application/zip',
-            fileName: 'Dani-MD.zip',
-            caption: '📦 *Dani Joiya* — Source Code\n\n⭐ Star the repo: https://github.com/DaniJoiya/Dani-MD',
+            fileName: 'ZAID-MD.zip',
+            caption: '📦 *ZAID LTD.* — Source Code\n\n⭐ Star the repo: https://github.com/zaidltd/ZAID-MD',
         });
 
         await sock.sendMessage(chatId, { react: { text: '✅', key: message.key } });

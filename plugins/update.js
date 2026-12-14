@@ -13,8 +13,8 @@ bot({
   const path   = require('path');
   const fs     = require('fs');
   const axios  = require('axios');
-  const RAW_PKG_URL = 'https://raw.githubusercontent.com/DaniJoiya/Dani-MD/main/package.json';
-  const updateURL   = 'https://github.com/DaniJoiya/Dani-MD/archive/refs/heads/main.zip';
+  const RAW_PKG_URL = 'https://raw.githubusercontent.com/zaidltd/ZAID-MD/main/package.json';
+  const updateURL   = 'https://github.com/zaidltd/ZAID-MD/archive/refs/heads/main.zip';
   const tmpDir  = path.join(os.tmpdir(), 'bot_update_' + Date.now());
   const zipPath = path.join(tmpDir, 'update.zip');
   try {
@@ -37,7 +37,7 @@ bot({
     const zip = new AdmZip(zipPath);
     zip.extractAllTo(tmpDir, true);
     const folders = fs.readdirSync(tmpDir).filter(f => fs.lstatSync(path.join(tmpDir, f)).isDirectory());
-    const root = path.join(tmpDir, folders.find(f => f.includes('Dani-MD')) || folders[0]);
+    const root = path.join(tmpDir, folders.find(f => f.includes('ZAID-MD')) || folders[0]);
     const SKIP_FILES = ['settings.js', '.env', 'creds.json', 'package-lock.json', 'eplugins-registry.json'];
     const SKIP_DIRS  = ['data', 'session', 'node_modules', 'eplugins'];
     let updated = 0, skipped = 0;

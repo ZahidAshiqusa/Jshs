@@ -9,8 +9,8 @@ const { readRandomBrandImage } = require('../lib/imagePicker');
 
 const { sendButtonMessage, getButtonConfig } = require('../lib/buttonHelper');
 
-const OWNER_NAME = 'Dani Joiya';
-const BOT_NAME = settings.botName || 'Dani MD';
+const OWNER_NAME = 'ZAID LTD.';
+const BOT_NAME = settings.botName || 'ZAID MD';
 
 function toBoldSans(input) {
     return String(input || '').replace(/[A-Za-z0-9]/g, (ch) => {
@@ -376,7 +376,8 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
 
     try {
         const opts = {
-            text: cardText,
+            text: menuImage ? fullMenuText : cardText,
+            compactText: `⚡ *${BOT_NAME} Command Hub* (${totalCommands} commands | ${styleNames[btnCfg.style] || 'Selector'})\n👇 *Tap "Menu" below to open any category & run commands!*`,
             footer: `⚡ Powered By ${OWNER_NAME}`,
             title: `${BOT_NAME} Command Hub`,
             subtitle: `${totalCommands} Commands Ready`,

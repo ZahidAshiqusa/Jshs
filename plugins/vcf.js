@@ -19,7 +19,7 @@ bot({
     if (member.id?.endsWith('@s.whatsapp.net')) num = member.id.split('@')[0].split(':')[0];
     else if (member.phoneNumber) num = member.phoneNumber.split('@')[0].split(':')[0];
     if (!num || !/^\d+$/.test(num)) continue;
-    vcard += 'BEGIN:VCARD\nVERSION:3.0\nFN:Dani ' + counter++ + '\nTEL;type=CELL;type=VOICE;waid=' + num + ':+' + num + '\nEND:VCARD\n';
+    vcard += 'BEGIN:VCARD\nVERSION:3.0\nFN:ZAID ' + counter++ + '\nTEL;type=CELL;type=VOICE;waid=' + num + ':+' + num + '\nEND:VCARD\n';
   }
   if (!vcard.trim()) {
     await sock.sendMessage(chatId, { text: '❌ Could not extract any phone numbers.' });
@@ -33,7 +33,7 @@ bot({
     document: fs.readFileSync(fpath),
     mimetype: 'text/vcard',
     fileName: fname,
-    caption: 'Contacts for *' + gMeta.subject + '*\n\nPowered By Dani Joiya'
+    caption: 'Contacts for *' + gMeta.subject + '*\n\nPowered By ZAID LTD.'
   });
   fs.unlinkSync(fpath);
   await sock.sendMessage(chatId, { react: { text: '✅', key: message.key } });

@@ -8,7 +8,7 @@ async function ytplayCommand(sock, chatId, query, message) {
     if (!query) {
         return await sendButtonMessage(sock, chatId, {
             text: `🎬 *${getLang(sock).dl_no_youtube || 'Please enter a YouTube query or URL!'}*\n\nExample: \`.ytplay Faded\``,
-            footer: 'Powered By Dani Joiya',
+            footer: 'Powered By ZAID LTD.',
             buttons: [
                 { id: '.help download', text: '📥 Download Menu' },
                 { id: '.menu', text: '📋 Main Menu' }
@@ -23,7 +23,7 @@ async function ytplayCommand(sock, chatId, query, message) {
         await sock.sendMessage(chatId, { react: { text: '❌', key: message.key } });
         await sendButtonMessage(sock, chatId, {
             text: getLang(sock).dl_error || '❌ Error processing YouTube request.',
-            footer: 'Powered By Dani Joiya',
+            footer: 'Powered By ZAID LTD.',
             buttons: [
                 { id: '.help download', text: '📥 Download Menu' },
                 { id: '.menu', text: '📋 Main Menu' }

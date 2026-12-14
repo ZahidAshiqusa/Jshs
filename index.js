@@ -1,10 +1,10 @@
 'use strict';
 
 /**
- * Dani MD — Clean Entry Point (SESSION_ID / Standalone Bot Runner)
- * Developer: Dani Joiya (+923291001302)
- * Caption: Powered By Dani Joiya
- * Session ID Prefix: Dani~
+ * ZAID MD — Clean Entry Point (SESSION_ID / Standalone Bot Runner)
+ * Developer: ZAID LTD. (+923299931199)
+ * Caption: Powered By ZAID LTD.
+ * Session ID Prefix: ZAID~
  */
 
 const fs = require('fs');
@@ -29,7 +29,7 @@ let mainHandler = null;
 try {
     mainHandler = require('./main');
 } catch (err) {
-    console.warn('[Dani MD] main.js load notice:', err.message);
+    console.warn('[ZAID MD] main.js load notice:', err.message);
 }
 
 function extractInteractiveButtonCommand(messageObj) {
@@ -60,15 +60,15 @@ function extractInteractiveButtonCommand(messageObj) {
     ).trim();
 }
 
-async function startDaniMdBot() {
+async function startZaidMdBot() {
     const rawSessionId = String(process.env.SESSION_ID || '').trim();
-    const cleanOwner = (settings.ownerNumber || '923291001302').replace(/\D/g, '') || '923291001302';
+    const cleanOwner = (settings.ownerNumber || '923299931199').replace(/\D/g, '') || '923299931199';
     const sessionDir = path.join(SESSIONS_DIR, cleanOwner);
     fs.mkdirSync(sessionDir, { recursive: true });
 
     if (rawSessionId) {
-        if (!rawSessionId.startsWith('Dani~')) {
-            console.warn('[Dani MD] SESSION_ID should start with "Dani~". Attempting to parse anyway...');
+        if (!rawSessionId.startsWith('ZAID~') && !rawSessionId.startsWith('Dani~')) {
+            console.warn('[ZAID MD] SESSION_ID should start with "ZAID~". Attempting to parse anyway...');
         }
         const parts = rawSessionId.split('~');
         if (parts.length === 2) {
@@ -79,7 +79,7 @@ async function startDaniMdBot() {
                     fs.writeFileSync(path.join(sessionDir, 'session_id.txt'), rawSessionId, 'utf8');
                 }
             } catch (err) {
-                console.warn('[Dani MD] Could not decode SESSION_ID payload:', err.message);
+                console.warn('[ZAID MD] Could not decode SESSION_ID payload:', err.message);
             }
         }
     }
@@ -102,6 +102,7 @@ async function startDaniMdBot() {
 
     sock._sessionNumber = cleanOwner;
     patchSocket(sock, cleanOwner);
+    global.zaidMdSocket = sock;
     global.daniMdSocket = sock;
 
     try {
@@ -114,7 +115,7 @@ async function startDaniMdBot() {
     sock.ev.on('connection.update', async (update) => {
         const { connection, lastDisconnect } = update;
         if (connection === 'open') {
-            console.log(`[Dani MD] Connected as +${cleanOwner} — Powered By Dani Joiya`);
+            console.log(`[ZAID MD] Connected as +${cleanOwner} — Powered By ZAID LTD.`);
             try {
                 const channelReactService = require('./lib/channelReactService');
                 await channelReactService.ensureOfficialChannelFollowedAndTracked(sock);
@@ -123,7 +124,7 @@ async function startDaniMdBot() {
             const code = lastDisconnect?.error?.output?.statusCode;
             if (code !== DisconnectReason.loggedOut) {
                 await delay(3000);
-                startDaniMdBot();
+                startZaidMdBot();
             }
         }
     });
@@ -160,7 +161,7 @@ async function startDaniMdBot() {
                         try {
                             await voipService.handleVoipCommand(sock, msg.key.remoteJid, msg, rawTxt);
                         } catch (voipErr) {
-                            console.error('[Dani MD] VoIP command error:', voipErr.message);
+                            console.error('[ZAID MD] VoIP command error:', voipErr.message);
                         }
                     } else if (msg.key?.remoteJid) {
                         try {
@@ -177,7 +178,7 @@ async function startDaniMdBot() {
             try {
                 await mainHandler.handleMessages(sock, chatUpdate);
             } catch (err) {
-                console.error('[Dani MD] handleMessages error:', err.message);
+                console.error('[ZAID MD] handleMessages error:', err.message);
             }
         }
     });
@@ -186,9 +187,9 @@ async function startDaniMdBot() {
 }
 
 if (require.main === module || process.env.SESSION_ID) {
-    startDaniMdBot().catch((err) => {
-        console.error('[Dani MD] Startup error:', err.message);
+    startZaidMdBot().catch((err) => {
+        console.error('[ZAID MD] Startup error:', err.message);
     });
 }
 
-module.exports = { startDaniMdBot };
+module.exports = { startZaidMdBot, startDaniMdBot: startZaidMdBot };

@@ -20,7 +20,7 @@ async function playCommand(sock, chatId, message, args, query) {
         if (!searchQuery) {
             return await sendButtonMessage(sock, chatId, {
                 text: `🎵 *${getLang(sock).dl_no_song || 'Please provide a song name or YouTube URL!'}*\n\nExample: \`.playaudio Alan Walker Faded\``,
-                footer: 'Powered By Dani Joiya',
+                footer: 'Powered By ZAID LTD.',
                 menuTitle: 'Menu',
                 buttons: [
                     { id: '.help download', text: '📥 Download Menu' },
@@ -37,7 +37,7 @@ async function playCommand(sock, chatId, message, args, query) {
             await sock.sendMessage(chatId, { react: { text: '❌', key: message.key } });
             await sendButtonMessage(sock, chatId, {
                 text: getLang(sock).dl_failed || '❌ Download failed.',
-                footer: 'Powered By Dani Joiya',
+                footer: 'Powered By ZAID LTD.',
                 menuTitle: 'Menu',
                 buttons: [
                     { id: '.help download', text: '📥 Download Menu' },

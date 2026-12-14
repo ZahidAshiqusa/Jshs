@@ -218,7 +218,7 @@ async function chatbotCommand(sock, chatId, message, args, rawQuery) {
             try {
                 await sendButtonMessage(sock, chatId, {
                     text,
-                    footer: 'Powered By Dani Joiya',
+                    footer: 'Powered By ZAID LTD.',
                     menuTitle: 'Menu',
                     sectionTitle: 'Chatbot Controls',
                     buttons: [

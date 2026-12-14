@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Dani MD — VoIP Voice & Video Calling Plugin
+ * ZAID MD — VoIP Voice & Video Calling Plugin
  * Commands:
  * - .call / .call,+923299931199,60 (Audio Call)
  * - .vcall / .vcall,+923299931199,120 (Video Call)

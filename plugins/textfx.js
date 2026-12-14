@@ -9,58 +9,58 @@ async function textmakerCommand(sock, chatId, message, q, type) {
         let usageErrorText;
         switch (type) {
             case 'metallic':
-                usageErrorText = "Example: .metallic Dani";
+                usageErrorText = "Example: .metallic ZAID";
                 break;
             case 'ice':
-                usageErrorText = "Example: .ice Dani";
+                usageErrorText = "Example: .ice ZAID";
                 break;
             case 'snow':
-                usageErrorText = "Example: .snow Dani";
+                usageErrorText = "Example: .snow ZAID";
                 break;
             case 'impressive':
-                usageErrorText = "Example: .impressive Dani";
+                usageErrorText = "Example: .impressive ZAID";
                 break;
             case 'matrix':
-                usageErrorText = "Example: .matrix Dani";
+                usageErrorText = "Example: .matrix ZAID";
                 break;
             case 'light':
-                usageErrorText = "Example: .light Dani";
+                usageErrorText = "Example: .light ZAID";
                 break;
             case 'neon':
-                usageErrorText = "Example: .neon Dani";
+                usageErrorText = "Example: .neon ZAID";
                 break;
             case 'devil':
-                usageErrorText = "Example: .devil Dani";
+                usageErrorText = "Example: .devil ZAID";
                 break;
             case 'purple':
-                usageErrorText = "Example: .purple Dani";
+                usageErrorText = "Example: .purple ZAID";
                 break;
             case 'thunder':
-                usageErrorText = "Example: .thunder Dani";
+                usageErrorText = "Example: .thunder ZAID";
                 break;
             case 'leaves':
-                usageErrorText = "Example: .leaves Dani";
+                usageErrorText = "Example: .leaves ZAID";
                 break;
             case '1917':
-                usageErrorText = "Example: .1917 Dani";
+                usageErrorText = "Example: .1917 ZAID";
                 break;
             case 'arena':
-                usageErrorText = "Example: .arena Dani";
+                usageErrorText = "Example: .arena ZAID";
                 break;
             case 'hacker':
-                usageErrorText = "Example: .hacker Dani";
+                usageErrorText = "Example: .hacker ZAID";
                 break;
             case 'sand':
-                usageErrorText = "Example: .sand Dani";
+                usageErrorText = "Example: .sand ZAID";
                 break;
             case 'blackpink':
-                usageErrorText = "Example: .blackpink Dani";
+                usageErrorText = "Example: .blackpink ZAID";
                 break;
             case 'glitch':
-                usageErrorText = "Example: .glitch Dani";
+                usageErrorText = "Example: .glitch ZAID";
                 break;
             case 'fire':
-                usageErrorText = "Example: .fire Dani";
+                usageErrorText = "Example: .fire ZAID";
                 break;
             default:
                 usageErrorText = "Invalid text generator type.";

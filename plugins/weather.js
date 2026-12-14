@@ -39,7 +39,7 @@ async function weatherCommand(sock, chatId, city, message) {
 
         await sendButtonMessage(sock, chatId, {
             text,
-            footer: 'Powered By Dani Joiya',
+            footer: 'Powered By ZAID LTD.',
             buttons: [
                 { id: `.weather ${city}`, text: getLang(sock).weather_refresh_btn },
             ],

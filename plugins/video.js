@@ -32,7 +32,7 @@ async function videoCommand(sock, chatId, message, args, query) {
         if (!searchQuery) {
             return await sendButtonMessage(sock, chatId, {
                 text: `🎬 *${getLang(sock).dl_no_video || 'Please provide a video title or YouTube URL!'}*\n\nExample: \`.video Alan Walker Faded\``,
-                footer: 'Powered By Dani Joiya',
+                footer: 'Powered By ZAID LTD.',
                 menuTitle: 'Menu',
                 buttons: [
                     { id: '.help download', text: '📥 Download Menu' },
@@ -49,7 +49,7 @@ async function videoCommand(sock, chatId, message, args, query) {
             await sock.sendMessage(chatId, { react: { text: '❌', key: message.key } });
             await sendButtonMessage(sock, chatId, {
                 text: '❌ Download failed. Please try again later.',
-                footer: 'Powered By Dani Joiya',
+                footer: 'Powered By ZAID LTD.',
                 menuTitle: 'Menu',
                 buttons: [
                     { id: '.help download', text: '📥 Download Menu' },

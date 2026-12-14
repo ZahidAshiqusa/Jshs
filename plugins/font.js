@@ -1,4 +1,4 @@
-// Font / text-style converter plugin for Dani Joiya
+// Font / text-style converter plugin for ZAID MD
 // ALL styles use BMP Unicode — renders correctly in WhatsApp on Android & iOS.
 //
 // Usage:

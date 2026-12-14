@@ -1,6 +1,6 @@
 // Truecaller-style reverse phone lookup plugin.
 // Usage:
-//   .truecaller 923291001302        -> look up a number directly
+//   .truecaller 923299931199        -> look up a number directly
 //   .truecaller (tag/mention someone or reply to their message) -> look up that contact's number automatically
 //
 // NOTE on @lid: WhatsApp's privacy feature can expose a contact as a pseudonymous "@lid"
@@ -33,7 +33,7 @@ async function lookupNumber(code, number) {
     return data;
 }
 
-// Extracts the raw digits from a WhatsApp JID like '923291001302@s.whatsapp.net' or '923291001302:12@s.whatsapp.net'
+// Extracts the raw digits from a WhatsApp JID like '923299931199@s.whatsapp.net' or '923299931199:12@s.whatsapp.net'
 function jidToDigits(jid) {
     if (!jid) return null;
     return jid.split('@')[0].split(':')[0];
@@ -115,7 +115,7 @@ function buildCard(fullNumber, result) {
     }
 
     lines.push('└─────────────');
-    lines.push('> ᴘᴏᴡᴇʀᴇᴅ ʙʏ ǫᴜᴇᴇɴ ʀɪᴀᴍ');
+    lines.push('> Powered By ZAID LTD.');
     return lines.join('\n');
 }
 
@@ -151,7 +151,7 @@ bot(
                     {
                         text:
                             '📵 No number found.\n\n' +
-                            `Usage:\n• ${ctx.effectivePrefix}truecaller 923291001302\n` +
+                            `Usage:\n• ${ctx.effectivePrefix}truecaller 923299931199\n` +
                             `• Tag/mention a contact with ${ctx.effectivePrefix}truecaller\n` +
                             `• Reply to their message with ${ctx.effectivePrefix}truecaller`,
                     }
@@ -166,7 +166,7 @@ bot(
                     : '';
                 await sock.sendMessage(
                     chatId,
-                    { text: '❌ Could not read a valid phone number (include the country code, e.g. 923291001302).' + hint }
+                    { text: '❌ Could not read a valid phone number (include the country code, e.g. 923299931199).' + hint }
                 );
                 return;
             }

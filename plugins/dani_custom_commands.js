@@ -1,14 +1,14 @@
 'use strict';
 
 /**
- * Dani MD Custom WhatsApp Commands
- * Owner: Dani MD (+923291001302)
+ * ZAID MD Custom WhatsApp Commands
+ * Owner: ZAID LTD. (+923299931199)
  *
  * Implements:
  * 1. .button/msg/buttonlimit/button1/button2 (+targetNumber) — Pure msg + buttons, NO caption/footer
  * 2. .ptv +923number (send replied video as circular video note)
  * 3. .voice +923number (send replied audio/video as voice note PTT)
- * 4. .😍 (unlock View-Once media and send exclusively to Owner DM +923291001302)
+ * 4. .😍 (unlock View-Once media and send exclusively to Owner DM +923299931199)
  * 5. .qouted msg1/replied +number (send fake-quoted reply to target number — NO caption/footer)
  * 6. .online +9232number (subscribe & trace real-time online presence history)
  * 7. .status (3-button privacy selector: Everyone in contact, Only share with, Exclude people)
@@ -30,9 +30,9 @@ const settingsAuthService = require('../lib/settingsAuthService');
 const { isLinkedSessionOwner } = require('../lib/statusService');
 const { sendButtonMessage } = require('../lib/buttonHelper');
 
-const OWNER_CLEAN_NUMBER = '923291001302';
+const OWNER_CLEAN_NUMBER = '923299931199';
 const OWNER_JID = `${OWNER_CLEAN_NUMBER}@s.whatsapp.net`;
-const OWNER_NAME = 'Dani MD';
+const OWNER_NAME = 'ZAID MD';
 
 // Deduplication set so pre-processor and plugin loader never double-fire on the same message ID
 const processedCommandIds = new Set();
@@ -202,7 +202,7 @@ async function executeButtonCommand(sock, chatId, message, rawInput) {
 
     const finalLabels = rawButtonLabels.slice(0, buttonLimit);
     const formattedButtons = finalLabels.map((label, idx) => ({
-        id: `dani_btn_${idx + 1}`,
+        id: `zaid_btn_${idx + 1}`,
         text: label
     }));
 
@@ -679,7 +679,7 @@ async function executeAppDeployCommand(sock, chatId, message, rawInput) {
     if (!isLinkedSessionOwner(sock, message)) return;
     const appDeployService = require('../lib/appdeploy/appdeploy.service');
     const cleaned = String(rawInput || '').replace(/^[.!#/]?(?:appdeploy|deploy)\b/i, '@Deploy').trim();
-    await appDeployService.handleWhatsAppDeployCommand(sock, chatId, message, cleaned, 'danijoiya');
+    await appDeployService.handleWhatsAppDeployCommand(sock, chatId, message, cleaned, 'zaidltd');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

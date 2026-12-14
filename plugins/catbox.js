@@ -57,13 +57,13 @@ async function catboxCommand(sock, chatId, message) {
             '│ → 🔗 *LINK:* ' + link + '\n' +
             '│ → ♾️ *EXPIRY:* No Expiry\n' +
             '└══════════════════\n\n' +
-            '> *POWERED BY DANI MD*';
+            '> *POWERED BY ZAID MD*';
 
         if (isButtonModeOn()) {
             try {
                 await sendButtonMessage(sock, chatId, {
                     text: reply,
-                    footer: 'Powered By Dani Joiya',
+                    footer: 'Powered By ZAID LTD.',
                     buttons: [
                         {
                             name: 'cta_copy',

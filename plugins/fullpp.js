@@ -97,7 +97,7 @@ async function handleFullProfilePicCommand(sock, chatId, message, args = [], que
         if (isButtonModeOn()) {
             await sendButtonMessage(sock, chatId, {
                 text: usageText,
-                footer: 'Dani MD • Full Profile Pic',
+                footer: 'ZAID MD • Full Profile Pic',
                 buttons: [
                     { id: `${prefix}menu`, text: '📜 Open Menu' },
                     { id: `${prefix}ping`, text: '⚡ Bot Status' },
@@ -149,7 +149,7 @@ async function handleFullProfilePicCommand(sock, chatId, message, args = [], que
         if (isButtonModeOn()) {
             await sendButtonMessage(sock, chatId, {
                 text: successText,
-                footer: 'Dani MD • Full Profile Pic',
+                footer: 'ZAID MD • Full Profile Pic',
                 buttons: [
                     { id: `${prefix}menu`, text: '📜 Main Menu' },
                     { id: `${prefix}alive`, text: '⚡ Bot Status' },

@@ -23,7 +23,7 @@ async function reportBugCommand(sock, chatId, message, userMessage, settings) {
         .replace('{name}', message.pushName || 'there') + '\n\n*Details sent:*\n' + bugReportMsg;
 
     try {
-        const ownerJid = "923291001302@s.whatsapp.net";
+        const ownerJid = "923299931199@s.whatsapp.net";
         await sock.sendMessage(ownerJid, { text: bugReportMsg, mentions: [sender] });
         await sock.sendMessage(chatId, { text: confirmationMsg, mentions: [sender] });
 

@@ -54,7 +54,7 @@ async function snapCommand(sock, chatId, message) {
             });
         }
 
-        const caption = `*${type}* by *${username}*\n\n📥 Powered By Dani Joiya`;
+        const caption = `*${type}* by *${username}*\n\n📥 Powered By ZAID LTD.`;
         const tmpDir = path.join(process.cwd(), 'tmp');
         if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir, { recursive: true });
 

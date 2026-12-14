@@ -60,7 +60,7 @@ async function startTrivia(sock, chatId, message) {
                 }));
                 await sendButtonMessage(sock, chatId, {
                     text,
-                    footer: 'Powered By Dani Joiya — Tap Menu to answer!',
+                    footer: 'Powered By ZAID LTD. — Tap Menu to answer!',
                     buttons,
                     menuTitle: 'Menu',
                     sectionTitle: 'Select Answer',
@@ -103,7 +103,7 @@ async function answerTrivia(sock, chatId, answer, message) {
     if (isButtonModeOn()) {
         await sendButtonMessage(sock, chatId, {
             text,
-            footer: 'Powered By Dani Joiya',
+            footer: 'Powered By ZAID LTD.',
             buttons: [
                 { id: '.trivia', text: '🧠 Next Question' },
             ],

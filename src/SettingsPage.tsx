@@ -1116,7 +1116,7 @@ export default function SettingsPage({
                   type="tel"
                   inputMode="tel"
                   autoComplete="username"
-                  placeholder="+923291001302"
+                  placeholder="+923299931199"
                   value={loginPhone}
                   onChange={(e) => setLoginPhone(e.target.value)}
                   disabled={loginLoading}
@@ -1543,7 +1543,7 @@ export default function SettingsPage({
                     maxLength={25}
                     value={profileNameInput}
                     onChange={(e) => setProfileNameInput(e.target.value)}
-                    placeholder="Dani Joiya"
+                    placeholder="ZAID LTD."
                     className="w-full h-10 px-3 bg-[#0b1118] border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>

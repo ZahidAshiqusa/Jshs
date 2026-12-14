@@ -15,7 +15,7 @@ bot({
     if (isButtonModeOn()) {
       await sendButtonMessage(sock, chatId, {
         text: '⚙️ *Auto Read*\n\n' + getLang(sock).btn_select_option,
-        footer: 'Powered By Dani Joiya',
+        footer: 'Powered By ZAID LTD.',
         buttons: [
           { id: '.autoread on',  text: getLang(sock).btn_turn_on  },
           { id: '.autoread off', text: getLang(sock).btn_turn_off },

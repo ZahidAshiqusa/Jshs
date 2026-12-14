@@ -87,7 +87,7 @@ async function tgsearchCommand(sock, chatId, message, query) {
             text += '\n';
         });
 
-        text += `\n_Powered By Dani Joiya_`;
+        text += `\n_Powered By ZAID LTD._`;
 
         await sock.sendMessage(chatId, { text });
         await sock.sendMessage(chatId, { react: { text: '✅', key: message.key } });

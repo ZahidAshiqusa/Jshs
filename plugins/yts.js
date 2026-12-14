@@ -36,7 +36,7 @@ async function ytsCommand(sock, chatId, message, args, query) {
         if (!searchQuery) {
             return await sendButtonMessage(sock, chatId, {
                 text: `🔍 *YouTube Search*\n\nPlease enter a song or video name to search on YouTube!\n\nExample: \`.yts Alan Walker Faded\``,
-                footer: 'Powered By Dani Joiya',
+                footer: 'Powered By ZAID LTD.',
                 menuTitle: 'Menu',
                 buttons: [
                     { id: '.help download', text: '📥 Download Menu' },
@@ -52,7 +52,7 @@ async function ytsCommand(sock, chatId, message, args, query) {
             await sock.sendMessage(chatId, { react: { text: '❌', key: message.key } });
             await sendButtonMessage(sock, chatId, {
                 text: `❌ YouTube search failed: ${error.message}`,
-                footer: 'Powered By Dani Joiya',
+                footer: 'Powered By ZAID LTD.',
                 menuTitle: 'Menu',
                 buttons: [
                     { id: '.help download', text: '📥 Download Menu' },
@@ -74,7 +74,7 @@ async function ytsPickCommand(sock, chatId, message, args, query) {
         if (!videoTarget) {
             return await sendButtonMessage(sock, chatId, {
                 text: '❌ No YouTube track selected. Try `.yts <song name>`.',
-                footer: 'Powered By Dani Joiya',
+                footer: 'Powered By ZAID LTD.',
                 menuTitle: 'Menu',
                 buttons: [
                     { id: '.help download', text: '📥 Download Menu' },

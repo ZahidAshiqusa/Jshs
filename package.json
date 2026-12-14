@@ -1,10 +1,10 @@
 {
-  "name": "dani-md-whatsapp-bot",
+  "name": "zaid-md-whatsapp-bot",
   "private": true,
   "version": "1.0.0",
-  "description": "Dani MD WhatsApp Automation Bot — Powered By Dani Joiya",
+  "description": "ZAID MD WhatsApp Automation Bot — Powered By ZAID LTD.",
   "main": "server.js",
-  "author": "Dani Joiya",
+  "author": "ZAID LTD.",
   "license": "ISC",
   "scripts": {
     "dev": "vite build && node server.js",
