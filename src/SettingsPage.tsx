@@ -35,8 +35,9 @@ interface BotSettingsState {
   alwaysOnline: boolean;
   autoRead: boolean;
   commandMode: 'public' | 'private';
-  antiCall: 'decline' | 'block' | 'off';
+  antiCall: 'decline' | 'block' | 'custom' | 'off';
   buttonMode: boolean;
+  buttonStyle: '1' | '2' | '3' | '4' | '5';
 }
 
 interface AutoReactState {
@@ -81,6 +82,21 @@ interface CronStatusState {
   uptimeSeconds: number;
 }
 
+interface CustomCallMediaInfo {
+  hasVoice: boolean;
+  hasVideo: boolean;
+  voiceName: string | null;
+  voiceSize: number;
+  videoName: string | null;
+  videoSize: number;
+  videoResolution: string | null;
+  updatedAt: number | null;
+  captureActive: boolean;
+  captureExpiresAt: number | null;
+  captureVoiceReceived: boolean;
+  captureVideoReceived: boolean;
+}
+
 interface SettingsApiResponse {
   success?: boolean;
   error?: string;
@@ -89,6 +105,7 @@ interface SettingsApiResponse {
   connected?: boolean;
   profile?: ProfileState;
   botSettings?: BotSettingsState;
+  customCallMedia?: CustomCallMediaInfo;
   autoReact?: AutoReactState;
   privacy?: PrivacyState;
   disappearingDuration?: number;
@@ -134,7 +151,8 @@ interface CallStateSnapshot {
   activeCall: ActiveCallSnapshot | null;
   pendingIncoming: PendingIncomingCall[];
   incomingMode: 'menu' | 'auto' | 'outgoing';
-  antiCall: 'decline' | 'block' | 'off';
+  antiCall: 'decline' | 'block' | 'custom' | 'off';
+  customCallMedia?: CustomCallMediaInfo;
   history: CallHistoryItem[];
 }
 
@@ -228,6 +246,7 @@ export default function SettingsPage({
     commandMode: 'public',
     antiCall: 'decline',
     buttonMode: true,
+    buttonStyle: '2',
   });
 
   const [autoReact, setAutoReact] = useState<AutoReactState>({
@@ -281,6 +300,10 @@ export default function SettingsPage({
     antiCall: 'decline',
     history: [],
   });
+  const [customVoiceFile, setCustomVoiceFile] = useState<File | null>(null);
+  const [customVideoFile, setCustomVideoFile] = useState<File | null>(null);
+  const [savingCustomCallMedia, setSavingCustomCallMedia] = useState(false);
+  const [customMediaFeedback, setCustomMediaFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [callPhoneInput, setCallPhoneInput] = useState('');
   const [callTypeInput, setCallTypeInput] = useState<'video' | 'audio'>('video');
   const [callOrientation, setCallOrientation] = useState<'portrait' | 'auto' | 'landscape'>('portrait');
@@ -467,6 +490,7 @@ export default function SettingsPage({
           pendingIncoming: data.pendingIncoming || [],
           incomingMode: data.incomingMode || 'menu',
           antiCall: data.antiCall || 'decline',
+          customCallMedia: data.customCallMedia,
           history: data.history || [],
         });
       }
@@ -499,6 +523,9 @@ export default function SettingsPage({
         setProfileAboutInput(data.profile.about || '');
       }
       if (data.botSettings) setBotSettings(data.botSettings);
+      if (data.customCallMedia) {
+        setCallState((prev) => ({ ...prev, customCallMedia: data.customCallMedia }));
+      }
       if (data.autoReact) setAutoReact(data.autoReact);
       if (data.privacy) setPrivacy(data.privacy);
       if (typeof data.disappearingDuration === 'number') {
@@ -535,6 +562,7 @@ export default function SettingsPage({
           pendingIncoming: parsed.pendingIncoming ?? [],
           incomingMode: parsed.incomingMode || prev.incomingMode,
           antiCall: parsed.antiCall || prev.antiCall,
+          customCallMedia: parsed.customCallMedia ?? prev.customCallMedia,
           history: parsed.history ?? prev.history,
         }));
       } catch {
@@ -951,6 +979,7 @@ export default function SettingsPage({
         pendingIncoming: data.pendingIncoming || [],
         incomingMode: data.incomingMode || 'menu',
         antiCall: data.antiCall || 'decline',
+        customCallMedia: data.customCallMedia,
         history: data.history || [],
       });
       setCallFeedback({ type: 'ok', text: data.message || 'Call initiated.' });
@@ -961,6 +990,86 @@ export default function SettingsPage({
       });
     } finally {
       setStartingCall(false);
+    }
+  }
+
+  async function handleSaveCustomCallMedia(e: FormEvent) {
+    e.preventDefault();
+    if (!token) return;
+    if (!customVoiceFile && !customVideoFile) {
+      setCustomMediaFeedback({ type: 'err', text: 'Select a voice/audio file or video file first.' });
+      return;
+    }
+    setSavingCustomCallMedia(true);
+    setCustomMediaFeedback(null);
+    try {
+      const fd = new FormData();
+      if (customVoiceFile) fd.append('voice', customVoiceFile);
+      if (customVideoFile) fd.append('video', customVideoFile);
+      fd.append('enableCustomMode', 'true');
+
+      const res = await fetch('/api/settings/call/custom-media', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+      });
+      if (res.status === 401) {
+        onLogout();
+        return;
+      }
+      const data = (await res.json()) as SettingsApiResponse & { antiCall?: BotSettingsState['antiCall'] };
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to save custom call media.');
+      }
+      setCustomVoiceFile(null);
+      setCustomVideoFile(null);
+      if (data.customCallMedia) {
+        setCallState((prev) => ({
+          ...prev,
+          antiCall: data.antiCall || 'custom',
+          customCallMedia: data.customCallMedia,
+        }));
+      }
+      setBotSettings((prev) => ({ ...prev, antiCall: 'custom' }));
+      setCustomMediaFeedback({ type: 'ok', text: data.message || 'Custom call answer media saved.' });
+    } catch (err) {
+      setCustomMediaFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Failed to save custom call media.',
+      });
+    } finally {
+      setSavingCustomCallMedia(false);
+    }
+  }
+
+  async function handleClearCustomCallMedia(kind: 'voice' | 'video' | 'all') {
+    if (!token) return;
+    setSavingCustomCallMedia(true);
+    setCustomMediaFeedback(null);
+    try {
+      const res = await fetch(`/api/settings/call/custom-media?kind=${encodeURIComponent(kind)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.status === 401) {
+        onLogout();
+        return;
+      }
+      const data = (await res.json()) as SettingsApiResponse;
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to clear custom call media.');
+      }
+      if (data.customCallMedia) {
+        setCallState((prev) => ({ ...prev, customCallMedia: data.customCallMedia }));
+      }
+      setCustomMediaFeedback({ type: 'ok', text: data.message || 'Cleared custom call media.' });
+    } catch (err) {
+      setCustomMediaFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Clear failed.',
+      });
+    } finally {
+      setSavingCustomCallMedia(false);
     }
   }
 
@@ -991,6 +1100,7 @@ export default function SettingsPage({
         pendingIncoming: data.pendingIncoming || [],
         incomingMode: data.incomingMode || 'menu',
         antiCall: data.antiCall || 'decline',
+        customCallMedia: data.customCallMedia,
         history: data.history || [],
       });
     } catch (err) {
@@ -1332,12 +1442,18 @@ export default function SettingsPage({
                 label="Interactive Buttons"
                 hint="Send quick tap buttons with bot responses"
                 checked={botSettings.buttonMode}
-                onChange={(val) => setBotSettings((prev) => ({ ...prev, buttonMode: val }))}
+                onChange={(val) =>
+                  setBotSettings((prev) => ({
+                    ...prev,
+                    buttonMode: val,
+                    buttonStyle: val ? (prev.buttonStyle === '4' ? '2' : prev.buttonStyle) : '4',
+                  }))
+                }
               />
             </div>
 
-            {/* Prefix, Mode & Anti-Call */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            {/* Prefix, Mode, Menu Style & Anti-Call */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div className="space-y-1.5">
                 <label htmlFor="bot-prefix" className="block text-xs font-medium text-slate-300">
                   Prefix
@@ -1374,6 +1490,31 @@ export default function SettingsPage({
               </div>
 
               <div className="space-y-1.5">
+                <label htmlFor="button-style" className="block text-xs font-medium text-slate-300">
+                  Menu / Button Style
+                </label>
+                <select
+                  id="button-style"
+                  value={botSettings.buttonStyle}
+                  onChange={(e) => {
+                    const nextStyle = e.target.value as BotSettingsState['buttonStyle'];
+                    setBotSettings((prev) => ({
+                      ...prev,
+                      buttonStyle: nextStyle,
+                      buttonMode: nextStyle !== '4',
+                    }));
+                  }}
+                  className="w-full h-10 px-3 bg-[#0b1118] border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
+                >
+                  <option value="2">Selector List Menu (.bset 2)</option>
+                  <option value="5">Rich Msg Menu Style / AIRich (.bset 5)</option>
+                  <option value="1">Interactive Quick Buttons (.bset 1)</option>
+                  <option value="3">Bottom-Sheet Style (.bset 3)</option>
+                  <option value="4">Plain Text Only (.bset 4)</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
                 <label htmlFor="anti-call" className="block text-xs font-medium text-slate-300">
                   Anti-Call
                 </label>
@@ -1383,12 +1524,13 @@ export default function SettingsPage({
                   onChange={(e) =>
                     setBotSettings((prev) => ({
                       ...prev,
-                      antiCall: e.target.value as 'decline' | 'block' | 'off',
+                      antiCall: e.target.value as BotSettingsState['antiCall'],
                     }))
                   }
                   className="w-full h-10 px-3 bg-[#0b1118] border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
                 >
-                  <option value="decline">Decline Calls</option>
+                  <option value="decline">Reject / Decline Calls</option>
+                  <option value="custom">Answer with Custom Media</option>
                   <option value="block">Block Callers</option>
                   <option value="off">Off</option>
                 </select>
@@ -2236,6 +2378,116 @@ export default function SettingsPage({
             {callFeedback.text}
           </div>
         )}
+
+        {/* Persistent Anti-Call Custom Answer Media (Voice + Video) */}
+        <form
+          onSubmit={handleSaveCustomCallMedia}
+          className="bg-[#0b1118] border border-slate-800 rounded-xl p-4 space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+                Anti-Call Custom Answer Media (.anticall / .ccallmedia)
+              </p>
+              <p className="text-xs text-slate-400">
+                Saved files play automatically when Anti-Call is set to &quot;Answer with Custom Media&quot;.
+              </p>
+            </div>
+            {callState.customCallMedia?.captureActive && (
+              <span className="px-2.5 py-1 text-[11px] font-mono rounded-md bg-emerald-950/60 border border-emerald-600/60 text-emerald-300">
+                2-Min WhatsApp Capture Active
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-3 rounded-lg bg-[#121a24] border border-slate-800 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-slate-200">
+                  Saved Audio Call Voice
+                </span>
+                {callState.customCallMedia?.hasVoice ? (
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-mono text-emerald-400 truncate max-w-[140px]">
+                      {callState.customCallMedia.voiceName}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={savingCustomCallMedia}
+                      onClick={() => handleClearCustomCallMedia('voice')}
+                      className="text-[11px] text-red-300 hover:text-red-200 underline"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                ) : (
+                  <span className="text-[11px] text-slate-500">Not set</span>
+                )}
+              </div>
+              <input
+                id="custom-call-voice"
+                type="file"
+                accept="audio/*"
+                onChange={(e) => setCustomVoiceFile(e.target.files?.[0] || null)}
+                className="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-700 file:text-xs file:font-medium file:bg-[#0b1118] file:text-slate-200 hover:file:bg-slate-800"
+              />
+            </div>
+
+            <div className="p-3 rounded-lg bg-[#121a24] border border-slate-800 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-slate-200">
+                  Saved Video Call MP4
+                </span>
+                {callState.customCallMedia?.hasVideo ? (
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-mono text-emerald-400 truncate max-w-[160px]">
+                      {callState.customCallMedia.videoName}{' '}
+                      {callState.customCallMedia.videoResolution ? `(${callState.customCallMedia.videoResolution})` : ''}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={savingCustomCallMedia}
+                      onClick={() => handleClearCustomCallMedia('video')}
+                      className="text-[11px] text-red-300 hover:text-red-200 underline"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                ) : (
+                  <span className="text-[11px] text-slate-500">Not set</span>
+                )}
+              </div>
+              <input
+                id="custom-call-video"
+                type="file"
+                accept="video/*"
+                onChange={(e) => setCustomVideoFile(e.target.files?.[0] || null)}
+                className="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-700 file:text-xs file:font-medium file:bg-[#0b1118] file:text-slate-200 hover:file:bg-slate-800"
+              />
+            </div>
+          </div>
+
+          {customMediaFeedback && (
+            <div
+              className={`p-3 rounded-lg text-xs border ${
+                customMediaFeedback.type === 'ok'
+                  ? 'bg-emerald-950/40 border-emerald-700/60 text-emerald-200'
+                  : 'bg-red-950/40 border-red-800/70 text-red-200'
+              }`}
+            >
+              {customMediaFeedback.text}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={savingCustomCallMedia || (!customVoiceFile && !customVideoFile)}
+            className="px-4 h-9 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-2"
+          >
+            {savingCustomCallMedia ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+            <span>Save Custom Answer Media &amp; Enable</span>
+          </button>
+        </form>
       </div>
 
       {/* 24/7 Cron & Keep-Alive Integration Card */}

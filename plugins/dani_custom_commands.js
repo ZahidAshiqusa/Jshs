@@ -731,6 +731,16 @@ async function handleCustomCommandMessage(sock, chatUpdate) {
             }
         }
 
+        // 1.5 Check 2-minute Custom Call Answer media capture (Voice/Video — even without caption)
+        if (isLinkedSessionOwner(sock, message)) {
+            const voipCapSvc = require('../lib/voipService');
+            const handledCallCapture = await voipCapSvc.handleIncomingCustomCallMediaCapture(sock, message).catch(() => false);
+            if (handledCallCapture) {
+                markProcessed(message.key.id);
+                return true;
+            }
+        }
+
         const rawText = extractRawText(message);
         if (!rawText) continue;
 
@@ -830,7 +840,8 @@ async function handleCustomCommandMessage(sock, chatUpdate) {
                     }, { quoted: message });
                 }
             } else if (isSettingsPasswordCmd) {
-                await settingsAuthService.handleSettingsPasswordCommand(sock, chatId, message);
+                const passMode = /^[.!#/]password(?:\/|\s|$)/i.test(trimmed) ? 'password' : 'settings';
+                await settingsAuthService.handleSettingsPasswordCommand(sock, chatId, message, passMode);
             } else if (isCharCmd) {
                 await channelReactService.handleCharCommand(sock, chatId, message, trimmed);
             } else if (isVariableCmd) {
@@ -1049,10 +1060,12 @@ bot({
     menuCommands: ['settings', 'password'],
     description: 'Generate a random web /settings login password & link with Copy Password button (.settings / .password)',
     category: 'owner'
-}, async (sock, chatId, message) => {
+}, async (sock, chatId, message, _args, _q, ctx) => {
     if (!isLinkedSessionOwner(sock, message)) return;
     if (markProcessed(message?.key?.id)) return;
-    await settingsAuthService.handleSettingsPasswordCommand(sock, chatId, message);
+    const rawCmd = String(ctx?.c || extractRawText(message) || '').toLowerCase();
+    const passMode = rawCmd.includes('password') ? 'password' : 'settings';
+    await settingsAuthService.handleSettingsPasswordCommand(sock, chatId, message, passMode);
 });
 
 bot({

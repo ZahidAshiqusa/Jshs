@@ -30,7 +30,8 @@ async function applyButtonStyleSelection(sock, chatId, message, arg) {
         '1': 'Interactive Buttons (.button1)',
         '2': 'Selector List Menu (.button2)',
         '3': 'Bottom-Sheet New Style Buttons (.button3)',
-        '4': 'Plain Text (No Buttons)'
+        '4': 'Plain Text (No Buttons)',
+        '5': 'Rich Msg Menu Style (AIRich / .button5)'
     };
 
     await sock.sendMessage(chatId, {
@@ -43,24 +44,26 @@ async function bsetCommand(sock, chatId, message, args) {
     const cfg = loadConfig(sessionNumber);
     const arg = String(args[0] || '').trim();
 
-    if (!['1', '2', '3', '4'].includes(arg)) {
+    if (!['1', '2', '3', '4', '5'].includes(arg)) {
         const currentStyle = cfg.BUTTONMODE === 'off' ? '4' : (cfg.BUTTON_STYLE || '2');
         const styleDescriptions = {
             '1': '1. Interactive Buttons (.button1)',
             '2': '2. Selector List Menu (.button2)',
             '3': '3. Bottom-Sheet Buttons (.button3)',
-            '4': '4. Plain Text / No Buttons'
+            '4': '4. Plain Text / No Buttons',
+            '5': '5. Rich Msg Menu Style (.button5)'
         };
 
         const text =
             `⚙️ *MENU & BUTTON STYLE SETTINGS*\n\n` +
             `Active Style: *${styleDescriptions[currentStyle] || '2. Selector List Menu (.button2)'}*\n\n` +
-            `Reply with *1*, *2*, *3*, or *4* (or \`.bset <number>\`):\n` +
+            `Reply with *1*, *2*, *3*, *4*, or *5* (or \`.bset <number>\`):\n` +
             `*1.* Interactive Tap Buttons (.button1)\n` +
             `*2.* Selector List Menu (.button2)\n` +
             `*3.* New Style Bottom-Sheet Buttons (.button3)\n` +
-            `*4.* Plain Text (No Buttons)\n\n` +
-            `_Example: Reply 1  or type .bset 2_`;
+            `*4.* Plain Text (No Buttons)\n` +
+            `*5.* Rich Msg Menu Style (AIRich / menurich)\n\n` +
+            `_Example: Reply 5  or type .bset 2_`;
 
         const prevFlag = Boolean(sock?._sendingInteractiveButtons);
         if (sock) sock._sendingInteractiveButtons = true;
@@ -83,13 +86,13 @@ async function bsetCommand(sock, chatId, message, args) {
 }
 
 /**
- * Intercept plain numeric replies ("1"-"4") sent right after .bset prompt or quoting it.
+ * Intercept plain numeric replies ("1"-"5") sent right after .bset prompt or quoting it.
  */
 async function handlePendingBsetReply(sock, chatId, message) {
     if (!sock || !chatId || !message?.message) return false;
     const m = message.message.ephemeralMessage?.message || message.message;
     const text = String(m.conversation || m.extendedTextMessage?.text || '').trim();
-    if (!/^[1-4]$/.test(text)) return false;
+    if (!/^[1-5]$/.test(text)) return false;
 
     const key = getBsetKey(sock, chatId);
     const pending = pendingBsetPrompts.get(key);
@@ -111,7 +114,7 @@ async function handlePendingBsetReply(sock, chatId, message) {
 bot({
     command: ['bset', 'bsettings', 'buttonset'],
     menuCommands: ['bset'],
-    description: 'Configure menu and button styles via simple text prompt (1-4)',
+    description: 'Configure menu and button styles via simple text prompt (1-5)',
     category: 'general',
 }, async (sock, chatId, message, args) => {
     await bsetCommand(sock, chatId, message, args);

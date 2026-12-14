@@ -48,7 +48,7 @@ bot(
         command: ['call', 'acall', 'audiocall'],
         menuCommands: ['call', 'call,+number,sec'],
         description: 'Make an owner-only WhatsApp voice call using replied audio/video or media URL',
-        category: 'owner',
+        category: 'calling',
     },
     async (sock, chatId, message, args) => {
         const rawText = extractCommandText(message, 'call', args);

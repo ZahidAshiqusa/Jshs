@@ -3321,6 +3321,10 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
             }
         } catch (_) {}
 
+        const resolvedButtonStyle = cfg.BUTTONMODE === 'off'
+            ? '4'
+            : (['1', '2', '3', '4', '5'].includes(String(cfg.BUTTON_STYLE || '').trim()) ? String(cfg.BUTTON_STYLE).trim() : '2');
+
         return res.json({
             success: true,
             cleanNumber,
@@ -3331,9 +3335,13 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
                 alwaysOnline: cfg.ALWAYSONLINE === 'true',
                 autoRead: cfg.AUTOREAD === 'true',
                 commandMode: resolvedCommandMode,
-                antiCall: ['off', 'decline', 'block'].includes(cfg.ANTICALL) ? cfg.ANTICALL : 'decline',
+                antiCall: ['off', 'decline', 'block', 'custom'].includes(String(cfg.ANTICALL || '').toLowerCase())
+                    ? String(cfg.ANTICALL).toLowerCase()
+                    : 'decline',
                 buttonMode: cfg.BUTTONMODE !== 'off',
+                buttonStyle: resolvedButtonStyle,
             },
+            customCallMedia: voipService.getCustomAnticallMediaInfo(cleanNumber),
             autoReact: {
                 statusReact: Boolean(autoReact.statusReact),
                 clientsMsgReact: Boolean(autoReact.clientsMsgReact),
@@ -3401,13 +3409,26 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
         }
         if (body.antiCall !== undefined) {
             const antiCall = String(body.antiCall).toLowerCase();
-            if (antiCall !== 'decline' && antiCall !== 'block' && antiCall !== 'off') {
+            if (!['decline', 'block', 'off', 'custom'].includes(antiCall)) {
                 return res.status(400).json({ success: false, error: 'Invalid anti-call option.' });
             }
             cfg.ANTICALL = antiCall;
         }
-        if (body.buttonMode !== undefined) {
-            cfg.BUTTONMODE = Boolean(body.buttonMode) ? 'on' : 'off';
+        if (body.buttonStyle !== undefined) {
+            const style = String(body.buttonStyle).trim();
+            if (!['1', '2', '3', '4', '5'].includes(style)) {
+                return res.status(400).json({ success: false, error: 'Invalid menu button style (expected 1-5).' });
+            }
+            cfg.BUTTON_STYLE = style;
+            cfg.BUTTONMODE = style === '4' ? 'off' : 'on';
+        } else if (body.buttonMode !== undefined) {
+            const enabled = Boolean(body.buttonMode);
+            cfg.BUTTONMODE = enabled ? 'on' : 'off';
+            if (!enabled) {
+                cfg.BUTTON_STYLE = '4';
+            } else if (!['1', '2', '3', '5'].includes(String(cfg.BUTTON_STYLE || ''))) {
+                cfg.BUTTON_STYLE = '2';
+            }
         }
 
         saveConfig(cfg, cleanNumber);
@@ -3433,6 +3454,10 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
             }
         }
 
+        const savedButtonStyle = cfg.BUTTONMODE === 'off'
+            ? '4'
+            : (['1', '2', '3', '4', '5'].includes(String(cfg.BUTTON_STYLE || '').trim()) ? String(cfg.BUTTON_STYLE).trim() : '2');
+
         return res.json({
             success: true,
             botSettings: {
@@ -3440,9 +3465,13 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
                 alwaysOnline: cfg.ALWAYSONLINE === 'true',
                 autoRead: cfg.AUTOREAD === 'true',
                 commandMode: cfg.COMMAND_MODE === 'private' ? 'private' : 'public',
-                antiCall: ['off', 'decline', 'block'].includes(cfg.ANTICALL) ? cfg.ANTICALL : 'decline',
+                antiCall: ['off', 'decline', 'block', 'custom'].includes(String(cfg.ANTICALL || '').toLowerCase())
+                    ? String(cfg.ANTICALL).toLowerCase()
+                    : 'decline',
                 buttonMode: cfg.BUTTONMODE !== 'off',
+                buttonStyle: savedButtonStyle,
             },
+            customCallMedia: voipService.getCustomAnticallMediaInfo(cleanNumber),
             autoReact: {
                 statusReact: Boolean(updatedAutoReact.statusReact),
                 clientsMsgReact: Boolean(updatedAutoReact.clientsMsgReact),
@@ -3852,6 +3881,87 @@ app.post('/api/settings/call/talk', requireSettingsAuth, async (req, res) => {
         return res.status(400).json({
             success: false,
             error: err?.message || 'Failed to feed live mic audio.',
+        });
+    }
+});
+
+app.post(
+    '/api/settings/call/custom-media',
+    requireSettingsAuth,
+    upload.fields([
+        { name: 'voice', maxCount: 1 },
+        { name: 'video', maxCount: 1 },
+    ]),
+    async (req, res) => {
+        try {
+            const cleanNumber = req.settingsNumber;
+            const voiceFile = req.files?.voice?.[0] || null;
+            const videoFile = req.files?.video?.[0] || null;
+
+            if (!voiceFile && !videoFile) {
+                return res.status(400).json({
+                    success: false,
+                    error: 'Select a Voice/Audio file or a Video file to save for custom call answers.',
+                });
+            }
+
+            let info = voipService.getCustomAnticallMediaInfo(cleanNumber);
+            if (voiceFile) {
+                info = await voipService.saveCustomAnticallMediaFile(
+                    cleanNumber,
+                    'voice',
+                    voiceFile.buffer,
+                    voiceFile.originalname,
+                    voiceFile.mimetype
+                );
+            }
+            if (videoFile) {
+                info = await voipService.saveCustomAnticallMediaFile(
+                    cleanNumber,
+                    'video',
+                    videoFile.buffer,
+                    videoFile.originalname,
+                    videoFile.mimetype
+                );
+            }
+
+            if (req.body?.enableCustomMode === 'true' || req.body?.enableCustomMode === true) {
+                const cfg = loadConfig(cleanNumber);
+                cfg.ANTICALL = 'custom';
+                saveConfig(cfg, cleanNumber);
+            }
+
+            return res.json({
+                success: true,
+                customCallMedia: info,
+                antiCall: voipService.getAnticallMode(cleanNumber),
+                message: 'Custom call answer media saved persistently.',
+            });
+        } catch (err) {
+            return res.status(400).json({
+                success: false,
+                error: err?.message || 'Failed to save custom call answer media.',
+            });
+        }
+    }
+);
+
+app.delete('/api/settings/call/custom-media', requireSettingsAuth, (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        const kind = ['voice', 'video', 'all'].includes(String(req.query?.kind || 'all').toLowerCase())
+            ? String(req.query?.kind || 'all').toLowerCase()
+            : 'all';
+        const info = voipService.clearCustomAnticallMedia(cleanNumber, kind);
+        return res.json({
+            success: true,
+            customCallMedia: info,
+            message: `Cleared saved custom ${kind} media.`,
+        });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err?.message || 'Failed to clear custom call media.',
         });
     }
 });
