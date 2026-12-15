@@ -1,5 +1,5 @@
 // Migrated from commands/simage-alt.js
-var { downloadContentFromMessage } = require('@udmodz0/baileys');
+var { downloadContentFromMessage } = require('baileys');
 var { exec } = require('child_process');
 var fs = require('fs');
 const ffmpeg = require('fluent-ffmpeg');

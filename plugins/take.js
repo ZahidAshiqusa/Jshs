@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { downloadMediaMessage } = require('@udmodz0/baileys');
+const { downloadMediaMessage } = require('baileys');
 const webp = require('node-webpmux');
 const crypto = require('crypto');
 const { getLang } = require('../lib/lang');

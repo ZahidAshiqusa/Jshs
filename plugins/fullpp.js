@@ -1,6 +1,6 @@
 'use strict';
 
-const { downloadContentFromMessage } = require('@udmodz0/baileys');
+const { downloadContentFromMessage } = require('baileys');
 const { bot } = require('../lib/pluginLoader');
 const { setFullProfilePicture } = require('../lib/fullProfilePicService');
 const { isButtonModeOn, sendButtonMessage } = require('../lib/buttonHelper');

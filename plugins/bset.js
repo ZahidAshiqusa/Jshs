@@ -45,9 +45,9 @@ async function bsetCommand(sock, chatId, message, args) {
     const arg = String(args[0] || '').trim();
 
     if (!['1', '2', '3', '4', '5'].includes(arg)) {
-        const currentStyle = cfg.BUTTONMODE === 'off' ? '4' : (cfg.BUTTON_STYLE || '2');
+        const currentStyle = cfg.BUTTONMODE === 'off' ? '4' : (cfg.BUTTON_STYLE || '1');
         const styleDescriptions = {
-            '1': '1. Interactive Buttons (.button1)',
+            '1': '1. Interactive Tap Buttons (.button1 — Default)',
             '2': '2. Selector List Menu (.button2)',
             '3': '3. Bottom-Sheet Buttons (.button3)',
             '4': '4. Plain Text / No Buttons',
@@ -56,22 +56,36 @@ async function bsetCommand(sock, chatId, message, args) {
 
         const text =
             `⚙️ *MENU & BUTTON STYLE SETTINGS*\n\n` +
-            `Active Style: *${styleDescriptions[currentStyle] || '2. Selector List Menu (.button2)'}*\n\n` +
-            `Reply with *1*, *2*, *3*, *4*, or *5* (or \`.bset <number>\`):\n` +
-            `*1.* Interactive Tap Buttons (.button1)\n` +
+            `Active Style: *${styleDescriptions[currentStyle] || '1. Interactive Tap Buttons (.button1)'}*\n\n` +
+            `Tap a button below or reply with *1*, *2*, *3*, *4*, or *5*:\n` +
+            `*1.* Interactive Tap Buttons (.button1 — Default)\n` +
             `*2.* Selector List Menu (.button2)\n` +
             `*3.* New Style Bottom-Sheet Buttons (.button3)\n` +
             `*4.* Plain Text (No Buttons)\n` +
             `*5.* Rich Msg Menu Style (AIRich / menurich)\n\n` +
-            `_Example: Reply 5  or type .bset 2_`;
+            `_Example: Reply 1 or type .bset 1_`;
 
-        const prevFlag = Boolean(sock?._sendingInteractiveButtons);
-        if (sock) sock._sendingInteractiveButtons = true;
         let sentMsg;
-        try {
-            sentMsg = await sock.sendMessage(chatId, { text }, { quoted: message });
-        } finally {
-            if (sock) sock._sendingInteractiveButtons = prevFlag;
+        if (cfg.BUTTONMODE !== 'off') {
+            const { sendButtonMessage } = require('../lib/buttonHelper');
+            sentMsg = await sendButtonMessage(sock, chatId, {
+                text,
+                footer: 'Powered By ZAID LTD.',
+                buttons: [
+                    { id: '.bset 1', text: '1️⃣ Interactive Tap' },
+                    { id: '.bset 3', text: '3️⃣ Bottom Sheet' },
+                    { id: '.bset 5', text: '5️⃣ Rich AI Card' },
+                    { id: '.bset 4', text: '4️⃣ Plain Text' },
+                ],
+            }, { quoted: message });
+        } else {
+            const prevFlag = Boolean(sock?._sendingInteractiveButtons);
+            if (sock) sock._sendingInteractiveButtons = true;
+            try {
+                sentMsg = await sock.sendMessage(chatId, { text }, { quoted: message });
+            } finally {
+                if (sock) sock._sendingInteractiveButtons = prevFlag;
+            }
         }
 
         pendingBsetPrompts.set(getBsetKey(sock, chatId), {

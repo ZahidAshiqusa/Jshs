@@ -1,6 +1,6 @@
 // Migrated from commands/wanted.js
 
-const { downloadMediaMessage } = require('@udmodz0/baileys');
+const { downloadMediaMessage } = require('baileys');
 const sharp = require('sharp');
 const https = require('https');
 const http = require('http');

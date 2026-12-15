@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { downloadContentFromMessage } = require('@udmodz0/baileys');
+const { downloadContentFromMessage } = require('baileys');
 const { getLang } = require('../lib/lang');
 
 const { hasOwnerPrivileges } = require('./sudo');

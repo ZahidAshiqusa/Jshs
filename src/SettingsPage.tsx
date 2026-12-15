@@ -246,7 +246,7 @@ export default function SettingsPage({
     commandMode: 'public',
     antiCall: 'decline',
     buttonMode: true,
-    buttonStyle: '2',
+    buttonStyle: '1',
   });
 
   const [autoReact, setAutoReact] = useState<AutoReactState>({
@@ -301,7 +301,6 @@ export default function SettingsPage({
     history: [],
   });
   const [customVoiceFile, setCustomVoiceFile] = useState<File | null>(null);
-  const [customVideoFile, setCustomVideoFile] = useState<File | null>(null);
   const [savingCustomCallMedia, setSavingCustomCallMedia] = useState(false);
   const [customMediaFeedback, setCustomMediaFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [callPhoneInput, setCallPhoneInput] = useState('');
@@ -996,16 +995,15 @@ export default function SettingsPage({
   async function handleSaveCustomCallMedia(e: FormEvent) {
     e.preventDefault();
     if (!token) return;
-    if (!customVoiceFile && !customVideoFile) {
-      setCustomMediaFeedback({ type: 'err', text: 'Select a voice/audio file or video file first.' });
+    if (!customVoiceFile) {
+      setCustomMediaFeedback({ type: 'err', text: 'Select an audio/voice file (or video to extract audio) first.' });
       return;
     }
     setSavingCustomCallMedia(true);
     setCustomMediaFeedback(null);
     try {
       const fd = new FormData();
-      if (customVoiceFile) fd.append('voice', customVoiceFile);
-      if (customVideoFile) fd.append('video', customVideoFile);
+      fd.append('voice', customVoiceFile);
       fd.append('enableCustomMode', 'true');
 
       const res = await fetch('/api/settings/call/custom-media', {
@@ -1019,10 +1017,9 @@ export default function SettingsPage({
       }
       const data = (await res.json()) as SettingsApiResponse & { antiCall?: BotSettingsState['antiCall'] };
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to save custom call media.');
+        throw new Error(data.error || 'Failed to save custom call audio.');
       }
       setCustomVoiceFile(null);
-      setCustomVideoFile(null);
       if (data.customCallMedia) {
         setCallState((prev) => ({
           ...prev,
@@ -1031,11 +1028,14 @@ export default function SettingsPage({
         }));
       }
       setBotSettings((prev) => ({ ...prev, antiCall: 'custom' }));
-      setCustomMediaFeedback({ type: 'ok', text: data.message || 'Custom call answer media saved.' });
+      setCustomMediaFeedback({
+        type: 'ok',
+        text: data.message || 'Custom answer audio saved to disk & Supabase for BOTH audio and video calls.',
+      });
     } catch (err) {
       setCustomMediaFeedback({
         type: 'err',
-        text: err instanceof Error ? err.message : 'Failed to save custom call media.',
+        text: err instanceof Error ? err.message : 'Failed to save custom call audio.',
       });
     } finally {
       setSavingCustomCallMedia(false);
@@ -1446,7 +1446,7 @@ export default function SettingsPage({
                   setBotSettings((prev) => ({
                     ...prev,
                     buttonMode: val,
-                    buttonStyle: val ? (prev.buttonStyle === '4' ? '2' : prev.buttonStyle) : '4',
+                    buttonStyle: val ? (prev.buttonStyle === '4' ? '1' : prev.buttonStyle) : '4',
                   }))
                 }
               />
@@ -1506,10 +1506,10 @@ export default function SettingsPage({
                   }}
                   className="w-full h-10 px-3 bg-[#0b1118] border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
                 >
-                  <option value="2">Selector List Menu (.bset 2)</option>
+                  <option value="1">Interactive Quick Buttons (.bset 1) — Default</option>
                   <option value="5">Rich Msg Menu Style / AIRich (.bset 5)</option>
-                  <option value="1">Interactive Quick Buttons (.bset 1)</option>
                   <option value="3">Bottom-Sheet Style (.bset 3)</option>
+                  <option value="2">Selector List Menu (.bset 2)</option>
                   <option value="4">Plain Text Only (.bset 4)</option>
                 </select>
               </div>
@@ -2379,7 +2379,7 @@ export default function SettingsPage({
           </div>
         )}
 
-        {/* Persistent Anti-Call Custom Answer Media (Voice + Video) */}
+        {/* Persistent Anti-Call Custom Answer Audio (Plays for BOTH Audio & Video Calls) */}
         <form
           onSubmit={handleSaveCustomCallMedia}
           className="bg-[#0b1118] border border-slate-800 rounded-xl p-4 space-y-4"
@@ -2387,10 +2387,10 @@ export default function SettingsPage({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">
-                Anti-Call Custom Answer Media (.anticall / .ccallmedia)
+                Anti-Call Custom Answer Audio (.anticall custom / .ccallmedia)
               </p>
               <p className="text-xs text-slate-400">
-                Saved files play automatically when Anti-Call is set to &quot;Answer with Custom Media&quot;.
+                Stops calls from ringing your device and plays this single saved audio automatically for BOTH incoming Audio &amp; Video calls (synced to Supabase).
               </p>
             </div>
             {callState.customCallMedia?.captureActive && (
@@ -2400,71 +2400,39 @@ export default function SettingsPage({
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-3 rounded-lg bg-[#121a24] border border-slate-800 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-200">
-                  Saved Audio Call Voice
-                </span>
-                {callState.customCallMedia?.hasVoice ? (
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-mono text-emerald-400 truncate max-w-[140px]">
-                      {callState.customCallMedia.voiceName}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={savingCustomCallMedia}
-                      onClick={() => handleClearCustomCallMedia('voice')}
-                      className="text-[11px] text-red-300 hover:text-red-200 underline"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                ) : (
-                  <span className="text-[11px] text-slate-500">Not set</span>
-                )}
-              </div>
-              <input
-                id="custom-call-voice"
-                type="file"
-                accept="audio/*"
-                onChange={(e) => setCustomVoiceFile(e.target.files?.[0] || null)}
-                className="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-700 file:text-xs file:font-medium file:bg-[#0b1118] file:text-slate-200 hover:file:bg-slate-800"
-              />
+          <div className="p-3 rounded-lg bg-[#121a24] border border-slate-800 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-slate-200">
+                Saved Custom Answer Audio (Audio &amp; Video Calls)
+              </span>
+              {callState.customCallMedia?.hasVoice ? (
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-mono text-emerald-400 truncate max-w-[220px]">
+                    {callState.customCallMedia.voiceName}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={savingCustomCallMedia}
+                    onClick={() => handleClearCustomCallMedia('all')}
+                    className="text-[11px] text-red-300 hover:text-red-200 underline"
+                  >
+                    Clear
+                  </button>
+                </div>
+              ) : (
+                <span className="text-[11px] text-slate-500">Not set</span>
+              )}
             </div>
-
-            <div className="p-3 rounded-lg bg-[#121a24] border border-slate-800 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-200">
-                  Saved Video Call MP4
-                </span>
-                {callState.customCallMedia?.hasVideo ? (
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-mono text-emerald-400 truncate max-w-[160px]">
-                      {callState.customCallMedia.videoName}{' '}
-                      {callState.customCallMedia.videoResolution ? `(${callState.customCallMedia.videoResolution})` : ''}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={savingCustomCallMedia}
-                      onClick={() => handleClearCustomCallMedia('video')}
-                      className="text-[11px] text-red-300 hover:text-red-200 underline"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                ) : (
-                  <span className="text-[11px] text-slate-500">Not set</span>
-                )}
-              </div>
-              <input
-                id="custom-call-video"
-                type="file"
-                accept="video/*"
-                onChange={(e) => setCustomVideoFile(e.target.files?.[0] || null)}
-                className="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-700 file:text-xs file:font-medium file:bg-[#0b1118] file:text-slate-200 hover:file:bg-slate-800"
-              />
-            </div>
+            <input
+              id="custom-call-voice"
+              type="file"
+              accept="audio/*,video/*"
+              onChange={(e) => setCustomVoiceFile(e.target.files?.[0] || null)}
+              className="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-700 file:text-xs file:font-medium file:bg-[#0b1118] file:text-slate-200 hover:file:bg-slate-800"
+            />
+            <p className="text-[11px] text-slate-500">
+              Upload any MP3, OGG, WAV, M4A voice note, or an MP4 video (audio track is extracted automatically).
+            </p>
           </div>
 
           {customMediaFeedback && (
@@ -2481,11 +2449,11 @@ export default function SettingsPage({
 
           <button
             type="submit"
-            disabled={savingCustomCallMedia || (!customVoiceFile && !customVideoFile)}
+            disabled={savingCustomCallMedia || !customVoiceFile}
             className="px-4 h-9 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-2"
           >
             {savingCustomCallMedia ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-            <span>Save Custom Answer Media &amp; Enable</span>
+            <span>Save Custom Audio &amp; Enable Custom Anti-Call</span>
           </button>
         </form>
       </div>

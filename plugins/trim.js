@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const os = require("os");
 const ffmpeg = require("fluent-ffmpeg");
-const { downloadContentFromMessage } = require("@udmodz0/baileys");
+const { downloadContentFromMessage } = require("baileys");
 const { Buffer } = require("buffer");
 const { getLang } = require('../lib/lang');
 

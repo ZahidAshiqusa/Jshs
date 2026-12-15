@@ -30,8 +30,8 @@ const simDatabase = require('./lib/simDatabase');
 const fullProfilePicService = require('./lib/fullProfilePicService');
 const settingsAuthService = require('./lib/settingsAuthService');
 const cronService = require('./lib/cronService');
-const { loadConfig, saveConfig } = require('./lib/config');
-const { jidNormalizedUser } = require('@udmodz0/baileys');
+const { loadConfig, saveConfig, restoreSessionSettingsFromSupabase } = require('./lib/config');
+const { jidNormalizedUser } = require('baileys');
 const { sendButtonMessage } = require('./lib/buttonHelper');
 const voipService = require('./lib/voipService');
 const { execSync } = require('child_process');
@@ -3254,6 +3254,10 @@ app.post('/api/settings/wipe-session', requireSettingsAuth, async (req, res) => 
 app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
     try {
         const cleanNumber = req.settingsNumber;
+        await Promise.all([
+            restoreSessionSettingsFromSupabase(cleanNumber).catch(() => null),
+            voipService.restoreCustomCallMediaFromSupabase(cleanNumber).catch(() => null),
+        ]);
         const cfg = loadConfig(cleanNumber);
         const autoReact = autoReactService.getAutoReactConfig(cleanNumber);
         const sock = getSocketForSettingsNumber(cleanNumber);
@@ -3323,7 +3327,7 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
 
         const resolvedButtonStyle = cfg.BUTTONMODE === 'off'
             ? '4'
-            : (['1', '2', '3', '4', '5'].includes(String(cfg.BUTTON_STYLE || '').trim()) ? String(cfg.BUTTON_STYLE).trim() : '2');
+            : (['1', '2', '3', '4', '5'].includes(String(cfg.BUTTON_STYLE || '').trim()) ? String(cfg.BUTTON_STYLE).trim() : '1');
 
         return res.json({
             success: true,
@@ -3427,7 +3431,7 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
             if (!enabled) {
                 cfg.BUTTON_STYLE = '4';
             } else if (!['1', '2', '3', '5'].includes(String(cfg.BUTTON_STYLE || ''))) {
-                cfg.BUTTON_STYLE = '2';
+                cfg.BUTTON_STYLE = '1';
             }
         }
 
@@ -3456,7 +3460,7 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
 
         const savedButtonStyle = cfg.BUTTONMODE === 'off'
             ? '4'
-            : (['1', '2', '3', '4', '5'].includes(String(cfg.BUTTON_STYLE || '').trim()) ? String(cfg.BUTTON_STYLE).trim() : '2');
+            : (['1', '2', '3', '4', '5'].includes(String(cfg.BUTTON_STYLE || '').trim()) ? String(cfg.BUTTON_STYLE).trim() : '1');
 
         return res.json({
             success: true,
@@ -3891,39 +3895,30 @@ app.post(
     upload.fields([
         { name: 'voice', maxCount: 1 },
         { name: 'video', maxCount: 1 },
+        { name: 'media', maxCount: 1 },
     ]),
     async (req, res) => {
         try {
             const cleanNumber = req.settingsNumber;
-            const voiceFile = req.files?.voice?.[0] || null;
+            const voiceFile = req.files?.voice?.[0] || req.files?.media?.[0] || null;
             const videoFile = req.files?.video?.[0] || null;
+            const chosenFile = voiceFile || videoFile;
 
-            if (!voiceFile && !videoFile) {
+            if (!chosenFile) {
                 return res.status(400).json({
                     success: false,
-                    error: 'Select a Voice/Audio file or a Video file to save for custom call answers.',
+                    error: 'Select an audio/voice note file (or video to extract audio) to save for custom anti-call answers.',
                 });
             }
 
-            let info = voipService.getCustomAnticallMediaInfo(cleanNumber);
-            if (voiceFile) {
-                info = await voipService.saveCustomAnticallMediaFile(
-                    cleanNumber,
-                    'voice',
-                    voiceFile.buffer,
-                    voiceFile.originalname,
-                    voiceFile.mimetype
-                );
-            }
-            if (videoFile) {
-                info = await voipService.saveCustomAnticallMediaFile(
-                    cleanNumber,
-                    'video',
-                    videoFile.buffer,
-                    videoFile.originalname,
-                    videoFile.mimetype
-                );
-            }
+            const kind = (!voiceFile && videoFile) ? 'video' : 'voice';
+            const info = await voipService.saveCustomAnticallMediaFile(
+                cleanNumber,
+                kind,
+                chosenFile.buffer,
+                chosenFile.originalname,
+                chosenFile.mimetype
+            );
 
             if (req.body?.enableCustomMode === 'true' || req.body?.enableCustomMode === true) {
                 const cfg = loadConfig(cleanNumber);
@@ -3935,12 +3930,12 @@ app.post(
                 success: true,
                 customCallMedia: info,
                 antiCall: voipService.getAnticallMode(cleanNumber),
-                message: 'Custom call answer media saved persistently.',
+                message: 'Custom answer audio saved to disk & Supabase for BOTH audio and video calls.',
             });
         } catch (err) {
             return res.status(400).json({
                 success: false,
-                error: err?.message || 'Failed to save custom call answer media.',
+                error: err?.message || 'Failed to save custom call answer audio.',
             });
         }
     }
@@ -3956,7 +3951,7 @@ app.delete('/api/settings/call/custom-media', requireSettingsAuth, (req, res) =>
         return res.json({
             success: true,
             customCallMedia: info,
-            message: `Cleared saved custom ${kind} media.`,
+            message: 'Cleared saved custom call answer audio.',
         });
     } catch (err) {
         return res.status(400).json({
@@ -4011,9 +4006,25 @@ process.nextTick(async () => {
     }
 
     if (process.env.SESSION_ID && process.env.SESSION_ID.trim()) {
-        console.log('[ZAID MD] Starting bot with configured SESSION_ID...');
         try {
-            require('./index.js');
+            const { startZaidMdBot, parseEncodedSessionId } = require('./index.js');
+            const parsed = parseEncodedSessionId(process.env.SESSION_ID.trim());
+            if (!parsed) {
+                console.log('[ZAID MD] SESSION_ID is not an encoded creds token — skipping standalone socket.');
+            } else {
+                const meDigits = String(parsed.creds?.me?.id || '').split(':')[0].split('@')[0].replace(/\D/g, '');
+                const activeNums = sessionManager?.getActiveSessions ? sessionManager.getActiveSessions() : [];
+                const alreadyManaged = Boolean(
+                    meDigits &&
+                    (activeNums.includes(meDigits) || sessionManager?.isSessionConnected?.(meDigits))
+                );
+                if (alreadyManaged) {
+                    console.log(`[ZAID MD] Session +${meDigits} already active via sessionManager — skipping duplicate SESSION_ID socket.`);
+                } else {
+                    console.log('[ZAID MD] Starting standalone bot with configured SESSION_ID...');
+                    await startZaidMdBot();
+                }
+            }
         } catch (err) {
             console.error('[ZAID MD] Failed to run index.js with SESSION_ID:', err.message);
         }

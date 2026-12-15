@@ -1,5 +1,5 @@
 // Migrated from commands/sticker-alt.js
-const { downloadContentFromMessage } = require('@udmodz0/baileys');
+const { downloadContentFromMessage } = require('baileys');
 const { exec } = require('child_process');
 const fs = require('fs');
 const { getLang } = require('../lib/lang');

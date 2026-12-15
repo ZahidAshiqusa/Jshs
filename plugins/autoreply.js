@@ -183,7 +183,7 @@ async function autoreplyCommand(sock, chatId, message, args, rawQuery) {
 
         if (imgMsg) {
             try {
-                const { downloadContentFromMessage } = require('@udmodz0/baileys');
+                const { downloadContentFromMessage } = require('baileys');
                 const stream = await downloadContentFromMessage(imgMsg, 'image');
                 let buf = Buffer.from([]);
                 for await (const chunk of stream) buf = Buffer.concat([buf, chunk]);

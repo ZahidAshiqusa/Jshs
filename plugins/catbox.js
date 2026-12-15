@@ -1,6 +1,6 @@
 // catbox.js — Upload media to catbox.moe
 
-const { downloadMediaMessage } = require('@udmodz0/baileys');
+const { downloadMediaMessage } = require('baileys');
 const FormData = require('form-data');
 const axios = require('axios');
 const { fromBuffer } = require('file-type');

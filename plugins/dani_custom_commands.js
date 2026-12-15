@@ -18,7 +18,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { downloadContentFromMessage } = require('@udmodz0/baileys');
+const { downloadContentFromMessage } = require('baileys');
 const { bot } = require('../lib/pluginLoader');
 const database = require('../lib/database');
 const { VAULT_DIR } = require('../lib/storagePaths');

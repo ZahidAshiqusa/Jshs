@@ -1,6 +1,6 @@
 // Migrated from commands/save.js
 
-const { downloadMediaMessage } = require("@udmodz0/baileys");
+const { downloadMediaMessage } = require("baileys");
 const { getLang } = require('../lib/lang');
 
 /**

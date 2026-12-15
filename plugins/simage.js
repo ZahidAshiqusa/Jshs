@@ -6,7 +6,7 @@ const fsPromises = require('fs/promises');
 const fse = require('fs-extra');
 const os = require('os');
 const path = require('path');
-const { downloadContentFromMessage } = require('@udmodz0/baileys');
+const { downloadContentFromMessage } = require('baileys');
 const { getLang } = require('../lib/lang');
 
 const tempDir = path.join(os.tmpdir(), 'dani_temp');

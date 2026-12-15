@@ -11,7 +11,7 @@ async function buttonmodeCommand(sock, chatId, message, args) {
 
     if (!arg || !['on', 'off', '1', '2', '3', '4', '5', 'rich'].includes(arg)) {
         const currentMode = cfg.BUTTONMODE === 'off' ? 'OFF ❌' : 'ON ✅';
-        const currentStyle = cfg.BUTTONMODE === 'off' ? '4' : (cfg.BUTTON_STYLE || '2');
+        const currentStyle = cfg.BUTTONMODE === 'off' ? '4' : (cfg.BUTTON_STYLE || '1');
         const styleName = currentStyle === '1'
             ? 'Interactive Buttons (.button1)'
             : (currentStyle === '3'
@@ -24,7 +24,7 @@ async function buttonmodeCommand(sock, chatId, message, args) {
             `Status: *${currentMode}*\n` +
             `Active Style: *${styleName}*\n\n` +
             `*Quick Commands:*\n` +
-            `• \`.button1\` — Interactive Tap Buttons\n` +
+            `• \`.button1\` — Interactive Tap Buttons (Default)\n` +
             `• \`.button2\` — Selector List Menu\n` +
             `• \`.button3\` — Bottom-Sheet New Style Buttons\n` +
             `• \`.button5\` — Rich Msg Menu Style (AIRich / menurich)\n` +
@@ -54,7 +54,7 @@ async function buttonmodeCommand(sock, chatId, message, args) {
     if (arg === 'on' || arg === 'off') {
         cfg.BUTTONMODE = arg;
         if (arg === 'off') cfg.BUTTON_STYLE = '4';
-        else if (cfg.BUTTON_STYLE === '4') cfg.BUTTON_STYLE = '2';
+        else if (cfg.BUTTON_STYLE === '4') cfg.BUTTON_STYLE = '1';
         saveConfig(cfg, sessionNumber);
         await sock.sendMessage(chatId, {
             text: arg === 'on' ? '✅ Button mode turned ON.' : '❌ Button mode turned OFF (Plain Text mode active).'

@@ -1,6 +1,6 @@
 // Migrated from commands/img-blur.js
 
-const { downloadMediaMessage } = require('@udmodz0/baileys');
+const { downloadMediaMessage } = require('baileys');
 const axios = require('axios');
 const sharp = require('sharp');
 const { getLang } = require('../lib/lang');

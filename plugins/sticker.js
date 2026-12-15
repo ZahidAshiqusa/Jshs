@@ -1,6 +1,6 @@
 // Migrated from commands/sticker.js
 
-const { downloadMediaMessage } = require('@udmodz0/baileys');
+const { downloadMediaMessage } = require('baileys');
 const { exec } = require('child_process');
 const fs = require('fs');
 const path = require('path');

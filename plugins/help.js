@@ -221,7 +221,7 @@ function buildInteractiveMenuCardText(pushname, prefix, totalCommands, styleLabe
         `📊 *COMMANDS COUNT:* ${totalCommands}`,
         `🎛️ *STYLE:* ${styleLabel}`,
         '',
-        `👇 *Use the Selector Buttons below to open any category (Owner, Calling, Download, Group, AI, Tools, etc.)*`,
+        `👇 *Tap any category button below (Owner, Calling, Download, Group, AI, Tools, etc.):*`,
         '',
         POWERED_CAPTION,
     ].join('\n');
@@ -248,7 +248,7 @@ function getCatTitle(key, sock) {
 
 function buildCategoryInteractiveButtons(key, prefix = '.') {
     const cmds = getCommandsByCategory(key);
-    const actionButtons = cmds.slice(0, 28).map((cmdStr) => {
+    const actionButtons = cmds.slice(0, 22).map((cmdStr) => {
         const rawFirst = cmdStr.split(/[\s,]+/)[0].trim();
         const idCmd = rawFirst.startsWith('@') || rawFirst.startsWith('.') ? rawFirst : `${prefix}${rawFirst}`;
         return {
@@ -266,7 +266,7 @@ function buildCategoryInteractiveButtons(key, prefix = '.') {
     }
     actionButtons.push({
         id: `${prefix}menu`,
-        text: '⬅️ Back to Main Menu',
+        text: '⬅️ Main Menu',
         description: 'Return to all categories',
     });
     return actionButtons;
@@ -345,7 +345,7 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
             try {
                 const opts = {
                     text: catText,
-                    compactText: `📂 *${catTitle}* — Select a command below:`,
+                    compactText: `📂 *${catTitle}* — Tap a command button below:`,
                     footer: POWERED_CAPTION,
                     buttons: catButtons,
                     menuTitle: 'Menu',
@@ -356,7 +356,7 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
                 await sendButtonMessage(sock, chatId, opts, { quoted: message });
                 return;
             } catch (err) {
-                console.warn('[HELP] Submenu interactive Menu fallback:', err.message);
+                console.warn('[HELP] Submenu interactive buttons fallback:', err.message);
             }
         }
 
@@ -421,15 +421,15 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
         return;
     }
 
-    // 3. Send Interactive Selector Buttons Menus (Rich Style 5 or Selector Style 1/2/3)
+    // 3. Send Interactive Tappable Category Buttons (Rich Style 5 or Interactive Buttons Style 1/3)
     const styleNames = {
-        '1': 'Buttons (.bset 1)',
+        '1': 'Interactive Buttons (.bset 1)',
         '2': 'Selector (.bset 2)',
         '3': 'Sheet (.bset 3)',
         '5': 'Rich AI Menu (.bset 5)',
     };
-    const styleLabel = styleNames[btnCfg.style] || 'Selector';
-    const selectorCardText = buildInteractiveMenuCardText(pushname, prefix, totalCommands, styleLabel);
+    const styleLabel = styleNames[btnCfg.style] || 'Interactive Buttons (.bset 1)';
+    const interactiveCardText = buildInteractiveMenuCardText(pushname, prefix, totalCommands, styleLabel);
 
     if (btnCfg.style === '5') {
         try {
@@ -440,11 +440,11 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
                     title: `${OWNER_NAME} • CONNECTED ✅`,
                     subtitle: `${pushname} | ${totalCommands} Commands`,
                     image: menuImage || undefined,
-                    bodyText: selectorCardText,
+                    bodyText: interactiveCardText,
                     menus: [
                         {
                             title: 'CATEGORIES',
-                            buttons: allCats.slice(0, 10).map((cat) => ({
+                            buttons: allCats.slice(0, 12).map((cat) => ({
                                 label: `${cat.emoji} ${cat.title.replace(/\s*\(Owner Only\)/i, '')}`,
                                 id: `${prefix}help ${cat.key}`,
                                 toast: `${cat.commands.length} commands`,
@@ -458,9 +458,21 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
             );
             return;
         } catch (richErr) {
-            console.warn('[HELP] Style 5 menurich fallback to Selector:', richErr.message);
+            console.warn('[HELP] Style 5 menurich fallback to Interactive Buttons:', richErr.message);
         }
     }
+
+    const categoryTapButtons = allCats.map((cat) => {
+        const cleanLabel = cat.title
+            .replace(/\s*MENU\s*/i, ' ')
+            .replace(/\s*\(Owner Only\)/i, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        return {
+            id: `${prefix}help ${cat.key}`,
+            text: `${cat.emoji} ${cleanLabel}`.slice(0, 24),
+        };
+    });
 
     const categoryRows = allCats.map((cat) => ({
         id: `${prefix}help ${cat.key}`,
@@ -481,35 +493,26 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
         });
     }
 
-    const menuButtons = btnCfg.style === '1'
-        ? [
-            { id: `${prefix}help owner`, text: '🔒 Owner Menu' },
-            { id: `${prefix}help calling`, text: '📞 Calling Menu' },
-            { id: `${prefix}help download`, text: '📥 Download Menu' },
-            { text: 'All Categories', sections },
-        ]
-        : undefined;
-
     try {
         await sendButtonMessage(
             sock,
             chatId,
             {
-                text: selectorCardText,
-                compactText: selectorCardText,
+                text: interactiveCardText,
+                compactText: interactiveCardText,
                 footer: POWERED_CAPTION,
                 title: `${OWNER_NAME} • CONNECTED ✅`,
                 subtitle: `${pushname} · ${totalCommands} Commands`,
                 menuTitle: 'Menu',
-                sectionTitle: 'Select Category Menu',
-                sections,
+                sectionTitle: 'Tap Category Button',
+                buttons: categoryTapButtons,
+                ...(btnCfg.style === '2' ? { sections } : {}),
                 _skipAutoCaption: true,
-                ...(menuButtons ? { buttons: menuButtons } : {}),
             },
             { quoted: message }
         );
     } catch (err) {
-        console.warn('[HELP] Selector buttons fallback:', err.message);
+        console.warn('[HELP] Interactive buttons fallback:', err.message);
     }
 }
 

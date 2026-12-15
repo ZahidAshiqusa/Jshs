@@ -1,7 +1,7 @@
 // Migrated from commands/tag.js
 
 const isAdmin = require('../lib/isAdmin');
-const { downloadContentFromMessage } = require('@udmodz0/baileys');
+const { downloadContentFromMessage } = require('baileys');
 const fs = require('fs');
 const path = require('path');
 

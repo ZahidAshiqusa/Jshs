@@ -1,7 +1,7 @@
 // Migrated from commands/tomp3.js
 
 const { toMp3 } = require("../lib/mp3converter");
-const { downloadContentFromMessage } = require("@udmodz0/baileys");
+const { downloadContentFromMessage } = require("baileys");
 const { Buffer } = require("buffer");
 const { getLang } = require('../lib/lang');
 

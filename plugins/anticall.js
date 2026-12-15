@@ -6,7 +6,7 @@ const voipService = require('../lib/voipService');
 
 async function sendPromptOrButtons(sock, chatId, payload, message) {
   try {
-    await sendButtonMessage(sock, chatId, payload, message);
+    await sendButtonMessage(sock, chatId, { ...payload, buttonStyle: '1' }, message);
   } catch (_) {
     await sock.sendMessage(chatId, { text: payload.text }, { quoted: message });
   }
@@ -16,7 +16,7 @@ bot(
   {
     command: ['anticall'],
     menuCommands: ['anticall'],
-    description: 'Configure Anti-Call (ON/OFF, Reject Calls, or Answer with Custom Media)',
+    description: 'Configure Anti-Call (ON/OFF, Reject Calls, or Answer with Single Custom Audio)',
     category: 'calling',
   },
   async (sock, chatId, message, args, _q, ctx) => {
@@ -29,7 +29,7 @@ bot(
     const rawArg = String(args[0] || '').trim().toLowerCase();
     const currentMode = voipService.getAnticallMode(sessionNumber);
 
-    // Step 1: No arg -> Ask ON / OFF via interactive selector buttons
+    // Step 1: No arg -> Ask ON / OFF via interactive tap buttons
     if (!rawArg) {
       await sendPromptOrButtons(
         sock,
@@ -37,14 +37,14 @@ bot(
         {
           text:
             `🛡️ *ZAID MD — Anti-Call Settings*\n\n` +
-            `📌 *Current Status:* ${currentMode === 'off' ? 'OFF ❌' : `ON ✅ (${currentMode.toUpperCase()})`}\n\n` +
-            `Choose an option below:`,
+            `📌 *Current Status:* ${currentMode === 'off' ? 'OFF ❌' : `ON ✅ (${currentMode.toUpperCase()})`}\n` +
+            `💾 _All Anti-Call & Custom Audio settings sync automatically to Supabase._\n\n` +
+            `Tap a button below:`,
           footer: 'POWERED BY ZAID ASHIQ',
-          menuTitle: 'Anti-Call',
-          sectionTitle: 'Toggle Anti-Call',
           buttons: [
-            { id: '.anticall on', text: '✅ Turn ON', description: 'Reject calls or answer with custom media' },
-            { id: '.anticall off', text: '❌ Turn OFF', description: 'Allow normal incoming calls' },
+            { id: '.anticall on', text: '✅ Turn ON' },
+            { id: '.anticall off', text: '❌ Turn OFF' },
+            { id: '.ccallmedia', text: '🎙️ Change Call Audio' },
           ],
         },
         message
@@ -52,7 +52,7 @@ bot(
       return;
     }
 
-    // Step 2: ON -> Ask Reject Calls vs Answer with Custom Media (+ Block option)
+    // Step 2: ON -> Ask Reject Calls vs Answer with Custom Audio (+ Block)
     if (rawArg === 'on') {
       await sendPromptOrButtons(
         sock,
@@ -62,12 +62,10 @@ bot(
             `📞 *Anti-Call ON — Select Behavior*\n\n` +
             `Choose what happens when someone calls your bot:`,
           footer: 'POWERED BY ZAID ASHIQ',
-          menuTitle: 'Select Mode',
-          sectionTitle: 'Anti-Call Action',
           buttons: [
-            { id: '.anticall reject', text: '📵 Reject Calls', description: 'Automatically reject all incoming calls' },
-            { id: '.anticall custom', text: '🎥 Answer with Custom Media', description: 'Play your saved Voice & Video in calls' },
-            { id: '.anticall block', text: '🚫 Block Callers', description: 'Reject and block unknown callers' },
+            { id: '.anticall reject', text: '📵 Reject All Calls' },
+            { id: '.anticall custom', text: '🎙️ Custom Audio Answer' },
+            { id: '.anticall block', text: '🚫 Reject & Block' },
           ],
         },
         message
@@ -79,7 +77,19 @@ bot(
       const cfg = loadConfig(sessionNumber);
       cfg.ANTICALL = 'off';
       saveConfig(cfg, sessionNumber);
-      await sock.sendMessage(chatId, { text: '❌ *Anti-Call turned OFF.* Normal incoming call mode resumed.' }, { quoted: message });
+      await sendPromptOrButtons(
+        sock,
+        chatId,
+        {
+          text: '❌ *Anti-Call turned OFF.* Normal incoming call mode resumed.',
+          footer: 'POWERED BY ZAID ASHIQ',
+          buttons: [
+            { id: '.anticall on', text: '✅ Turn ON Again' },
+            { id: '.call', text: '📞 Open Calling Menu' },
+          ],
+        },
+        message
+      );
       return;
     }
 
@@ -88,15 +98,21 @@ bot(
       const cfg = loadConfig(sessionNumber);
       cfg.ANTICALL = targetMode;
       saveConfig(cfg, sessionNumber);
-      await sock.sendMessage(
+      await sendPromptOrButtons(
+        sock,
         chatId,
         {
           text:
             targetMode === 'block'
-              ? '🚫 *Anti-Call set to BLOCK.* Incoming calls will be rejected and blocked.'
-              : '📵 *Anti-Call set to REJECT CALLS.* Incoming calls will be declined automatically.',
+              ? '🚫 *Anti-Call set to BLOCK.* Incoming calls will be forcibly rejected and blocked (no ring to owner).'
+              : '📵 *Anti-Call set to REJECT.* Incoming calls will be forcibly declined immediately (no ring to owner).',
+          footer: 'POWERED BY ZAID ASHIQ',
+          buttons: [
+            { id: '.anticall custom', text: '🎙️ Switch Custom Audio' },
+            { id: '.anticall off', text: '❌ Turn OFF' },
+          ],
         },
-        { quoted: message }
+        message
       );
       return;
     }
@@ -106,23 +122,25 @@ bot(
       cfg.ANTICALL = 'custom';
       saveConfig(cfg, sessionNumber);
 
+      await voipService.restoreCustomCallMediaFromSupabase(sessionNumber).catch(() => {});
       const mediaInfo = voipService.getCustomAnticallMediaInfo(sessionNumber);
-      if (mediaInfo.hasVoice && mediaInfo.hasVideo) {
+
+      if (mediaInfo.hasVoice) {
         await sendPromptOrButtons(
           sock,
           chatId,
           {
             text:
-              `✅ *Anti-Call: Answer with Custom Media Enabled!*\n\n` +
-              `🎙️ *Audio Calls:* ${mediaInfo.voiceName}\n` +
-              `🎥 *Video Calls:* ${mediaInfo.videoName} (${mediaInfo.videoResolution || 'Full HD'})\n\n` +
-              `Your saved files are ready. Type \`.ccallmedia\` anytime to replace them.`,
+              `✅ *Anti-Call: Custom Audio Answer Activated!*\n\n` +
+              `🎙️ *Saved Audio File:* ${mediaInfo.voiceName}\n` +
+              `📞 *Applies To:* BOTH Audio Calls & Video Calls\n` +
+              `🛡️ *Owner Protection:* Incoming calls are forcibly answered & stopped before ringing your phone!\n\n` +
+              `Type \`.ccallmedia\` anytime to replace this audio file.`,
             footer: 'POWERED BY ZAID ASHIQ',
-            menuTitle: 'Custom Media',
-            sectionTitle: 'Call Media Options',
             buttons: [
-              { id: '.ccallmedia', text: '🔄 Change Call Media', description: 'Open 2-min upload session' },
-              { id: '.anticall off', text: '❌ Turn Off Anti-Call', description: 'Disable auto-answer' },
+              { id: '.ccallmedia', text: '🔄 Change Call Audio' },
+              { id: '.anticall reject', text: '📵 Reject Calls' },
+              { id: '.anticall off', text: '❌ Turn OFF' },
             ],
           },
           message
@@ -131,26 +149,42 @@ bot(
       }
 
       voipService.startCustomCallMediaCaptureSession(sock, sessionNumber, chatId);
-      await sock.sendMessage(
+      await sendPromptOrButtons(
+        sock,
         chatId,
         {
           text:
-            `🎥 *Custom Call Media Capture Started (2 Minutes)*\n\n` +
-            `Please send:\n` +
-            `${mediaInfo.hasVoice ? '✅ Voice/Audio already saved' : '1️⃣ *1 Voice Note or Audio* (for Audio Calls)'}\n` +
-            `${mediaInfo.hasVideo ? '✅ Video already saved' : '2️⃣ *1 Video* (for Video Calls)'}\n\n` +
-            `📌 *Rules:* Only the *first* voice/audio and *first* video sent within 2 minutes will be captured and saved permanently. Extra files will not be fetched.\n` +
-            `You can also manage them anytime in Web \`/settings\`.`,
+            `🎙️ *Custom Call Audio Capture Started (2 Minutes)*\n\n` +
+            `Send *1 Voice Note, Audio file, or Video* right here in chat.\n\n` +
+            `📌 *How it works:*\n` +
+            `• One single audio file is saved permanently in Supabase & bot storage.\n` +
+            `• This same voice/audio plays automatically on *BOTH* incoming Audio Calls and Video Calls.\n` +
+            `• Incoming calls will NOT transfer or ring on your device.\n\n` +
+            `⏳ Send your audio/voice note within 2 minutes (or upload via Web \`/settings\`).`,
+          footer: 'POWERED BY ZAID ASHIQ',
+          buttons: [
+            { id: '.anticall reject', text: '📵 Reject Calls Instead' },
+            { id: '.anticall off', text: '❌ Cancel & Turn OFF' },
+          ],
         },
-        { quoted: message }
+        message
       );
       return;
     }
 
-    await sock.sendMessage(
+    await sendPromptOrButtons(
+      sock,
       chatId,
-      { text: '📌 Usage: `.anticall` (interactive menu) | `.anticall on` | `.anticall off` | `.anticall reject` | `.anticall custom` | `.anticall block`' },
-      { quoted: message }
+      {
+        text: '📌 Usage: `.anticall` (buttons) | `.anticall on` | `.anticall off` | `.anticall reject` | `.anticall custom` | `.anticall block`',
+        footer: 'POWERED BY ZAID ASHIQ',
+        buttons: [
+          { id: '.anticall on', text: '✅ Turn ON' },
+          { id: '.anticall custom', text: '🎙️ Custom Audio' },
+          { id: '.anticall reject', text: '📵 Reject Calls' },
+        ],
+      },
+      message
     );
   }
 );
@@ -159,7 +193,7 @@ bot(
   {
     command: ['ccallmedia', 'changecallmedia'],
     menuCommands: ['ccallmedia', 'changecallmedia'],
-    description: 'Start a 2-minute session to save/update Custom Call Answer Voice & Video',
+    description: 'Start a 2-minute session to save/update single Custom Call Answer Audio',
     category: 'calling',
   },
   async (sock, chatId, message, _args, _q, ctx) => {
@@ -171,18 +205,23 @@ bot(
     const sessionNumber = ctx.sessionNumber || sock?._sessionNumber || null;
     voipService.startCustomCallMediaCaptureSession(sock, sessionNumber, chatId);
 
-    await sock.sendMessage(
+    await sendPromptOrButtons(
+      sock,
       chatId,
       {
         text:
-          `🔄 *Change Custom Call Media — 2-Minute Session Open*\n\n` +
-          `Send right here in chat:\n` +
-          `1️⃣ *1 Voice Note or Audio* (for incoming Audio Calls)\n` +
-          `2️⃣ *1 Video* (for incoming Video Calls)\n\n` +
-          `⏳ *Session Duration:* 2 Minutes\n` +
-          `⚡ *Note:* Once you send the first voice and/or first video, both are saved permanently. Any additional media in this window is ignored.`,
+          `🔄 *Change Custom Call Audio — 2-Minute Session Open*\n\n` +
+          `Send *1 Voice Note, Audio file, or Video* right here in chat.\n` +
+          `• Automatically saved permanently to disk & Supabase.\n` +
+          `• Used for *BOTH* incoming Audio & Video calls when \`.anticall custom\` is active.\n\n` +
+          `⏳ *Session Duration:* 2 Minutes`,
+        footer: 'POWERED BY ZAID ASHIQ',
+        buttons: [
+          { id: '.anticall custom', text: '🎙️ Enable Custom Mode' },
+          { id: '.anticall off', text: '❌ Turn Off Anti-Call' },
+        ],
       },
-      { quoted: message }
+      message
     );
   }
 );

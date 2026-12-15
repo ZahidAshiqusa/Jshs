@@ -2,7 +2,7 @@
 
 const isOwner = require('../lib/isOwner');
 const isAdmin = require('../lib/isAdmin');
-const { downloadMediaMessage, prepareWAMessageMedia, generateWAMessageFromContent } = require('@udmodz0/baileys');
+const { downloadMediaMessage, prepareWAMessageMedia, generateWAMessageFromContent } = require('baileys');
 
 async function gstatusCommand(sock, chatId, senderId, query, message) {
     const text = (query || '').trim();
