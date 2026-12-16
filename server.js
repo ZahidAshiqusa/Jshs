@@ -1801,12 +1801,15 @@ app.delete('/api/variables/:key', (req, res) => {
 
 
 // ── 9. RAILWAY CLOUD DEPLOYMENT & PERSISTENT VOLUME HUB ─────────────────
-// Zero-downtime Railway Healthcheck Endpoint
+// Zero-downtime Railway Healthcheck Endpoint (bounded timeout so slow external DB never blocks probe)
 app.get('/api/health', async (req, res) => {
     const vol = getVolumeDiagnostics();
     const activeSockets = sessionManager ? sessionManager.getActiveSessions() : [];
     const cloudSync = sessionManager?.getCloudSyncStatus
-        ? await sessionManager.getCloudSyncStatus().catch(() => ({ configured: false }))
+        ? await Promise.race([
+            sessionManager.getCloudSyncStatus().catch(() => ({ configured: false })),
+            new Promise((resolve) => setTimeout(() => resolve({ configured: Boolean(process.env.DATABASE_URL || process.env.SUPABASE_DB_URL), mode: 'cached_probe' }), 800)),
+        ])
         : { configured: false };
     const simStats = simDatabase.getSimDatabaseStats();
     res.status(200).json({
@@ -1815,13 +1818,14 @@ app.get('/api/health', async (req, res) => {
         port: PORT,
         uptimeSeconds: Math.floor(process.uptime()),
         uptimeFormatted: getFormattedUptime(),
+        persistenceMode: vol.hasRailwayVolume ? 'supabase+volume' : 'supabase_cloud_only',
         volumeWritable: vol.isWritable,
         volumePath: vol.volumePath,
         sessionFoldersCount: vol.sessionFoldersCount,
         activeSessionsCount: activeSockets.length,
         autoLogoutDisabled: true,
         supabaseConfigured: Boolean(cloudSync.configured),
-        supabaseMode: cloudSync.mode || 'local_volume_only',
+        supabaseMode: cloudSync.mode || 'local_ephemeral',
         supabaseHost: cloudSync.dbHost || simStats.supabaseHost || '',
         simDatabaseConnected: Boolean(simStats.connected),
         timestamp: new Date().toISOString()
@@ -1884,7 +1888,8 @@ app.get('/api/railway/status', async (req, res) => {
             envDefaults: {
                 PORT: String(PORT),
                 NODE_ENV: 'production',
-                RAILWAY_VOLUME_MOUNT_PATH: '/app/data',
+                PERSISTENCE_MODE: 'supabase_cloud_only',
+                DATABASE_URL: process.env.DATABASE_URL ? '[CONFIGURED]' : '',
                 RAILWAY_BACKEND_URL: cfg.railwayBackendUrl || (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : ''),
                 CORS_ORIGIN: '*',
                 KEEP_ALIVE_INTERVAL_MS: String(Number(process.env.KEEP_ALIVE_INTERVAL_MS) || 45000),
@@ -1893,7 +1898,7 @@ app.get('/api/railway/status', async (req, res) => {
                 OWNER_NUMBER: BACKUP_DESTINATION_NUMBER,
                 PREFIX: cfg.prefix || '.',
                 COMMAND_MODE: cfg.commandMode || 'public',
-                SESSION_ID: activeSessionId,
+                AUTH_BOOT_MODE: 'web_pairing_and_supabase_rehydrate',
                 TIMEZONE: cfg.timezone || 'Asia/Karachi'
             },
             bridge: {
@@ -1903,7 +1908,8 @@ app.get('/api/railway/status', async (req, res) => {
                 keepAliveIntervalMs: Number(process.env.KEEP_ALIVE_INTERVAL_MS) || 45000
             },
             manifests: {
-                railwayAiStudioMd: safeReadFile('RailwayAiStudio.md'),
+                dockerignore: safeReadFile('.dockerignore'),
+                envExample: safeReadFile('.env.example'),
                 railwayJson: safeReadFile('railway.json'),
                 dockerfile: safeReadFile('Dockerfile'),
                 nixpacksToml: safeReadFile('nixpacks.toml'),
@@ -2148,6 +2154,8 @@ app.get('/api/railway/export-zip', (req, res) => {
         const rootDir = __dirname;
         const excludedTopDirs = new Set([
             'node_modules',
+            'dist',
+            'session',
             '.git',
             '.aistudio',
             'tmp',
@@ -2158,17 +2166,18 @@ app.get('/api/railway/export-zip', (req, res) => {
             const entries = fs.readdirSync(absDir, { withFileTypes: true });
             for (const entry of entries) {
                 if (!zipPrefix && excludedTopDirs.has(entry.name)) continue;
+                if (!zipPrefix && entry.name.startsWith('.env') && entry.name !== '.env.example') continue;
+                const relZipPath = zipPrefix ? `${zipPrefix}/${entry.name}` : entry.name;
+                if (relZipPath === 'data/sessions' || relZipPath === 'data/voip_custom_media' || relZipPath === 'data/vault') continue;
                 if (entry.name.endsWith('.db-shm') || entry.name.endsWith('.db-wal')) continue;
 
                 const fullPath = path.join(absDir, entry.name);
-                const relZipPath = zipPrefix ? `${zipPrefix}/${entry.name}` : entry.name;
 
                 if (entry.isDirectory()) {
                     addDirRecursive(fullPath, relZipPath);
                 } else if (entry.isFile()) {
                     try {
                         const stat = fs.statSync(fullPath);
-                        // Skip large binary APK inside source zip so the Railway bundle downloads fast
                         if (entry.name.endsWith('.apk') && stat.size > 5 * 1024 * 1024) continue;
                         zip.addFile(relZipPath, fs.readFileSync(fullPath));
                     } catch (_) {}
@@ -2180,7 +2189,7 @@ app.get('/api/railway/export-zip', (req, res) => {
         const zipBuffer = zip.toBuffer();
 
         res.setHeader('Content-Type', 'application/zip');
-        res.setHeader('Content-Disposition', 'attachment; filename="dani-md-railway-deploy.zip"');
+        res.setHeader('Content-Disposition', 'attachment; filename="zaid-md-railway-deploy.zip"');
         res.setHeader('Content-Length', zipBuffer.length);
         res.send(zipBuffer);
     } catch (err) {
@@ -4041,11 +4050,26 @@ cronService.startCronScheduler({
     localPort: PORT,
 });
 
-// Graceful shutdown
-process.on('SIGINT', () => {
+// Graceful shutdown (cleanly destroys VoIP CallManagers & HTTP server on Railway redeploy)
+async function shutdownGracefully(signal) {
+    console.log(`[ZAID MD] Received ${signal}, shutting down cleanly...`);
+    try {
+        const nums = sessionManager?.getActiveSessions ? sessionManager.getActiveSessions() : [];
+        for (const num of nums) {
+            const sock = sessionManager.getActiveSocket(num);
+            if (sock?._voipManager?.destroy) {
+                await sock._voipManager.destroy().catch(() => {});
+            }
+        }
+    } catch (_) {}
     server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 3000).unref();
+}
+
+process.on('SIGINT', () => {
+    shutdownGracefully('SIGINT').catch(() => process.exit(0));
 });
 
 process.on('SIGTERM', () => {
-    server.close(() => process.exit(0));
+    shutdownGracefully('SIGTERM').catch(() => process.exit(0));
 });

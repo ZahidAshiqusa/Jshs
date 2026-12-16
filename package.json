@@ -6,6 +6,9 @@
   "main": "server.js",
   "author": "ZAID LTD.",
   "license": "ISC",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "vite build && node server.js",
     "build": "vite build",
@@ -13,7 +16,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "postinstall": "node lib/patchBaileysNewsletter.js",
-    "lint": "tsc --noEmit && node -c server.js"
+    "lint": "tsc --noEmit && node -c server.js && node -c index.js && node -c lib/voipService.js && node -c lib/sessionManager.js && node -c lib/authState.js"
   },
   "dependencies": {
     "@adiwajshing/keyed-db": "^0.2.4",
