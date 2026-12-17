@@ -15,7 +15,6 @@
     "start": "vite build && node server.js",
     "preview": "vite preview",
     "clean": "rm -rf dist",
-    "postinstall": "node lib/patchBaileysNewsletter.js",
     "lint": "tsc --noEmit && node -c server.js && node -c index.js && node -c lib/voipService.js && node -c lib/sessionManager.js && node -c lib/authState.js"
   },
   "dependencies": {
