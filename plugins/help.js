@@ -9,7 +9,7 @@ const { pluginMap, bot } = require('../lib/pluginLoader');
 const { loadConfig } = require('../lib/config');
 const { readRandomBrandImage } = require('../lib/imagePicker');
 const { sendButtonMessage, getButtonConfig } = require('../lib/buttonHelper');
-const { sendRichMenu } = require('../lib/richMenuHelper');
+const { sendRichMenu, playTypewriterLoader } = require('../lib/richMenuHelper');
 const menuMediaService = require('../lib/menuMediaService');
 
 const MEDIA_BANNER_IMAGE = menuMediaService.DEFAULT_MENU_IMAGE_PATH;
@@ -470,30 +470,42 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
             ? buildCategoryDrawerSections(normalizedSub, catTitle, prefix)
             : undefined;
 
-        await sendButtonMessage(
-            sock,
-            chatId,
-            {
-                forceButtons: true,
-                singleMessage: true,
-                image: menuImage || undefined,
-                video: menuVideo || undefined,
-                preferVideo: preferSingleVideo,
-                mediaMode,
+        const cleanupCatLoader = btnCfg.style === '6'
+            ? await playTypewriterLoader(sock, chatId, {
                 title: `${catEmoji} ${catTitle}`,
-                subtitle: `${cmds.length} commands • ${CATEGORY_META[normalizedSub]?.prompt || catTitle}`,
-                text: compactCategoryPrompt,
-                compactText: compactCategoryPrompt,
-                footer: brand.poweredCaption,
-                buttons: catButtons,
-                ...(categorySections ? { sections: categorySections } : {}),
-                menuTitle: (btnCfg.style === '2' || btnCfg.style === '6') ? 'Open Commands' : 'Commands',
-                richMenuTitle: '✨ Open Commands',
-                sectionTitle: catTitle.slice(0, 24),
-                _skipAutoCaption: true,
-            },
-            { quoted: message }
-        );
+                subtitle: `Loading ${cmds.length} interactive commands…`,
+                kind: 'rich',
+                quoted: message,
+            })
+            : async () => {};
+        try {
+            await sendButtonMessage(
+                sock,
+                chatId,
+                {
+                    forceButtons: true,
+                    singleMessage: true,
+                    image: menuImage || undefined,
+                    video: menuVideo || undefined,
+                    preferVideo: preferSingleVideo,
+                    mediaMode,
+                    title: `${catEmoji} ${catTitle}`,
+                    subtitle: `${cmds.length} commands • ${CATEGORY_META[normalizedSub]?.prompt || catTitle}`,
+                    text: compactCategoryPrompt,
+                    compactText: compactCategoryPrompt,
+                    footer: brand.poweredCaption,
+                    buttons: catButtons,
+                    ...(categorySections ? { sections: categorySections } : {}),
+                    menuTitle: (btnCfg.style === '2' || btnCfg.style === '6') ? 'Open Commands' : 'Commands',
+                    richMenuTitle: '✨ Open Commands',
+                    sectionTitle: catTitle.slice(0, 24),
+                    _skipAutoCaption: true,
+                },
+                { quoted: message }
+            );
+        } finally {
+            await cleanupCatLoader();
+        }
         return;
     }
 
@@ -615,30 +627,42 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
     }
 
     // Style 1, 2, 3, 6 -> 1 single message
-    await sendButtonMessage(
-        sock,
-        chatId,
-        {
-            forceButtons: true,
-            singleMessage: true,
-            image: menuImage || undefined,
-            video: menuVideo || undefined,
-            preferVideo: preferSingleVideo,
-            mediaMode,
-            text: interactiveCardText,
-            compactText: interactiveCardText,
-            footer: brand.poweredCaption,
+    const cleanupMainLoader = btnCfg.style === '6'
+        ? await playTypewriterLoader(sock, chatId, {
             title: `${brand.botName} • Command Menu`,
-            subtitle: `${brand.ownerName} • ${allCats.length} Categories`,
-            menuTitle: (btnCfg.style === '2' || btnCfg.style === '6') ? 'Select Category' : 'Menu',
-            richMenuTitle: '✨ Browse Categories',
-            sectionTitle: 'Command Categories',
-            buttons: categoryTapButtons,
-            ...((btnCfg.style === '2' || btnCfg.style === '6') ? { sections } : {}),
-            _skipAutoCaption: true,
-        },
-        { quoted: message }
-    );
+            subtitle: `Loading ${allCats.length} categories (${totalCommands} commands)…`,
+            kind: 'rich',
+            quoted: message,
+        })
+        : async () => {};
+    try {
+        await sendButtonMessage(
+            sock,
+            chatId,
+            {
+                forceButtons: true,
+                singleMessage: true,
+                image: menuImage || undefined,
+                video: menuVideo || undefined,
+                preferVideo: preferSingleVideo,
+                mediaMode,
+                text: interactiveCardText,
+                compactText: interactiveCardText,
+                footer: brand.poweredCaption,
+                title: `${brand.botName} • Command Menu`,
+                subtitle: `${brand.ownerName} • ${allCats.length} Categories`,
+                menuTitle: (btnCfg.style === '2' || btnCfg.style === '6') ? 'Select Category' : 'Menu',
+                richMenuTitle: '✨ Browse Categories',
+                sectionTitle: 'Command Categories',
+                buttons: categoryTapButtons,
+                ...((btnCfg.style === '2' || btnCfg.style === '6') ? { sections } : {}),
+                _skipAutoCaption: true,
+            },
+            { quoted: message }
+        );
+    } finally {
+        await cleanupMainLoader();
+    }
 }
 
 bot(

@@ -12,7 +12,7 @@ const { bot } = require('../lib/pluginLoader');
 const { loadConfig } = require('../lib/config');
 const { getBotBranding } = require('../lib/brandingCaption');
 const menuMediaService = require('../lib/menuMediaService');
-const { sendRichMenu, sendRichSheet, formatTableBlock } = require('../lib/richMenuHelper');
+const { sendRichMenu, sendRichSheet, playTypewriterLoader, formatTableBlock } = require('../lib/richMenuHelper');
 const { getAllCategoriesWithCommands } = require('./help');
 
 function extractRawInput(message) {
@@ -309,28 +309,38 @@ bot(
         }
 
         const { sendButtonMessage } = require('../lib/buttonHelper');
-        await sendButtonMessage(
-            sock,
-            chatId,
-            {
-                forceStyle: '6',
-                forceButtons: true,
-                singleMessage: true,
-                image: preferVideo ? undefined : (menuImage || undefined),
-                video: preferVideo ? menuVideo : undefined,
-                preferVideo,
-                mediaMode: brand.menuMediaMode,
-                title: `💻 Code Sheet • ${lang.toUpperCase()}`,
-                subtitle: `${brand.botName} • Copyable Snippet`,
-                text: `\`\`\`${lang}\n${codeBody.slice(0, 1500)}\n\`\`\``,
-                compactText: `\`\`\`${lang}\n${codeBody.slice(0, 1500)}\n\`\`\``,
-                footer: brand.caption,
-                buttons: [
-                    { text: '📋 Copy Code', copy: codeBody.slice(0, 1500) },
-                ],
-                _skipAutoCaption: true,
-            },
-            { quoted: message }
-        );
+        const cleanupLoader = await playTypewriterLoader(sock, chatId, {
+            title: `Code Sheet • ${lang.toUpperCase()}`,
+            subtitle: 'Formatting copyable code snippet…',
+            kind: 'code',
+            quoted: message,
+        });
+        try {
+            await sendButtonMessage(
+                sock,
+                chatId,
+                {
+                    forceStyle: '6',
+                    forceButtons: true,
+                    singleMessage: true,
+                    image: preferVideo ? undefined : (menuImage || undefined),
+                    video: preferVideo ? menuVideo : undefined,
+                    preferVideo,
+                    mediaMode: brand.menuMediaMode,
+                    title: `💻 Code Sheet • ${lang.toUpperCase()}`,
+                    subtitle: `${brand.botName} • Copyable Snippet`,
+                    text: `\`\`\`${lang}\n${codeBody.slice(0, 1500)}\n\`\`\``,
+                    compactText: `\`\`\`${lang}\n${codeBody.slice(0, 1500)}\n\`\`\``,
+                    footer: brand.caption,
+                    buttons: [
+                        { text: '📋 Copy Code', copy: codeBody.slice(0, 1500) },
+                    ],
+                    _skipAutoCaption: true,
+                },
+                { quoted: message }
+            );
+        } finally {
+            await cleanupLoader();
+        }
     }
 );

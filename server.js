@@ -3386,6 +3386,7 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
                     : 'custom',
                 buttonMode: cfg.BUTTONMODE !== 'off',
                 buttonStyle: resolvedButtonStyle,
+                callAutoRecord: String(cfg.CALL_AUTO_RECORD ?? 'true').toLowerCase() !== 'false',
             },
             branding: {
                 botName: String(cfg.BOT_NAME || 'ZAID MD'),
@@ -3396,6 +3397,7 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
                 menuMediaMode: ['both', 'video', 'image'].includes(String(cfg.MENU_MEDIA_MODE || 'both').toLowerCase())
                     ? String(cfg.MENU_MEDIA_MODE).toLowerCase()
                     : 'both',
+                menuTypewriter: String(cfg.MENU_TYPEWRITER ?? 'true').toLowerCase() !== 'false',
             },
             menuMedia: menuMediaService.getMenuMediaInfo(cleanNumber),
             customCallMedia: voipService.getCustomAnticallMediaInfo(cleanNumber),
@@ -3519,6 +3521,12 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
             }
             cfg.MENU_MEDIA_MODE = mm;
         }
+        if (bInput.menuTypewriter !== undefined) {
+            cfg.MENU_TYPEWRITER = Boolean(bInput.menuTypewriter) ? 'true' : 'false';
+        }
+        if (body.callAutoRecord !== undefined) {
+            cfg.CALL_AUTO_RECORD = Boolean(body.callAutoRecord) ? 'true' : 'false';
+        }
 
         saveConfig(cfg, cleanNumber);
 
@@ -3559,6 +3567,7 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
                     : 'custom',
                 buttonMode: cfg.BUTTONMODE !== 'off',
                 buttonStyle: savedButtonStyle,
+                callAutoRecord: String(cfg.CALL_AUTO_RECORD ?? 'true').toLowerCase() !== 'false',
             },
             branding: {
                 botName: String(cfg.BOT_NAME || 'ZAID MD'),
@@ -3567,6 +3576,7 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
                 menuCaption: typeof cfg.MENU_CAPTION === 'string' ? cfg.MENU_CAPTION : '',
                 autoStatusMsg: String(cfg.AUTO_STATUS_MSG || 'Viewed By ZAID MD — Powered By ZAID LTD.'),
                 menuMediaMode: String(cfg.MENU_MEDIA_MODE || 'both'),
+                menuTypewriter: String(cfg.MENU_TYPEWRITER ?? 'true').toLowerCase() !== 'false',
             },
             menuMedia: menuMediaService.getMenuMediaInfo(cleanNumber),
             customCallMedia: voipService.getCustomAnticallMediaInfo(cleanNumber),
@@ -3941,7 +3951,7 @@ app.post('/api/settings/call/action', requireSettingsAuth, async (req, res) => {
         if (!action) {
             return res.status(400).json({ success: false, error: 'Call action is required.' });
         }
-        if (action !== 'set_incoming_mode' && (!sock || !sock.user?.id)) {
+        if (action !== 'set_incoming_mode' && action !== 'set_auto_record' && (!sock || !sock.user?.id)) {
             return res.status(400).json({
                 success: false,
                 error: 'Your WhatsApp bot is offline.',
@@ -3957,6 +3967,44 @@ app.post('/api/settings/call/action', requireSettingsAuth, async (req, res) => {
         return res.status(400).json({
             success: false,
             error: err?.message || 'Unable to execute call action.',
+        });
+    }
+});
+
+app.post('/api/settings/call/change-media', requireSettingsAuth, upload.single('media'), async (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        const sock = getSocketForSettingsNumber(cleanNumber);
+        if (!sock || !sock.user?.id) {
+            return res.status(400).json({
+                success: false,
+                error: 'Your WhatsApp bot is offline.',
+            });
+        }
+        const body = req.body || {};
+        const orientation = ['portrait', 'landscape', 'auto'].includes(String(body.orientation || '').toLowerCase())
+            ? String(body.orientation).toLowerCase()
+            : 'auto';
+        const mediaUrl = typeof body.mediaUrl === 'string' ? body.mediaUrl.trim() : '';
+
+        const snapshot = await voipService.swapActiveCallMedia(sock, cleanNumber, {
+            mediaBuffer: req.file?.buffer || null,
+            mediaFileName: req.file?.originalname || '',
+            mimeType: req.file?.mimetype || '',
+            mediaUrl,
+            orientation,
+        });
+
+        return res.json({
+            success: true,
+            connected: true,
+            ...snapshot,
+            message: 'Active call media swapped live without hanging up.',
+        });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err?.message || 'Failed to swap active call media.',
         });
     }
 });
@@ -4077,6 +4125,70 @@ app.delete('/api/settings/call/custom-media', requireSettingsAuth, async (req, r
         return res.status(400).json({
             success: false,
             error: err?.message || 'Failed to clear custom call media.',
+        });
+    }
+});
+
+// ── ANTI-CALL CUSTOM VIDEO / IMAGE LOOP PREVIEW, UPLOAD & RESET ──────────────
+app.get('/api/settings/call/anticall-visual', requireSettingsAuth, (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        const desc = voipService.getAnticallVisualPreviewDescriptor(cleanNumber);
+        if (!desc || !desc.filePath) {
+            return res.status(404).json({ success: false, error: 'Anti-call visual asset not found.' });
+        }
+        res.setHeader('Content-Type', desc.mimeType || (desc.kind === 'video' ? 'video/mp4' : 'image/jpeg'));
+        res.setHeader('Cache-Control', 'no-store');
+        return res.sendFile(desc.filePath, desc.kind === 'video' ? { acceptRanges: true } : undefined);
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            error: err?.message || 'Unable to preview anti-call custom visual.',
+        });
+    }
+});
+
+app.post('/api/settings/call/anticall-visual', requireSettingsAuth, upload.single('visual'), async (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        if (!req.file?.buffer) {
+            return res.status(400).json({
+                success: false,
+                error: 'Select a portrait image (JPG, PNG, WebP) or video (MP4, MOV, WebM) for incoming anti-call video calls.',
+            });
+        }
+        const info = await voipService.saveCustomAnticallVisualFile(
+            cleanNumber,
+            req.file.buffer,
+            req.file.originalname,
+            req.file.mimetype
+        );
+        return res.json({
+            success: true,
+            customCallMedia: info,
+            message: 'Anti-call Full HD custom video/image loop updated.',
+        });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err?.message || 'Failed to save anti-call custom visual.',
+        });
+    }
+});
+
+app.delete('/api/settings/call/anticall-visual', requireSettingsAuth, async (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        const info = await voipService.clearCustomAnticallVisual(cleanNumber);
+        return res.json({
+            success: true,
+            customCallMedia: info,
+            message: 'Anti-call visual reset back to the default Full HD portrait image.',
+        });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err?.message || 'Failed to reset anti-call visual.',
         });
     }
 });
@@ -4252,13 +4364,6 @@ const server = app.listen(PORT, HOST, () => {
     console.log(`[ZAID MD] 🪪 Database target: ${dbLabel}`);
     console.log(`[ZAID MD] 🚀 AppDeploy.ai MCP Studio active (${appDeployService.OFFICIAL_APPDEPLOY_URLS.mcpEndpoint})`);
     console.log(`[ZAID MD] ⚡ WhatsApp Automation Suite active with ${registeredCommandsCount} commands`);
-});
-
-server.on('error', (err) => {
-    console.error('[ZAID MD] HTTP server error:', err?.message || err);
-    if (err?.code === 'EADDRINUSE' || err?.code === 'EACCES') {
-        process.exit(1);
-    }
 });
 
 server.on('error', (err) => {

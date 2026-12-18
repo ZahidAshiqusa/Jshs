@@ -1,8 +1,25 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    color-scheme: dark;
+    --bg-canvas: #090e14;
+    --bg-surface: #101722;
+    --bg-surface-hover: #141d2b;
+    --bg-well: #0b111a;
+    --border-hairline: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.24);
+    --accent-emerald: #10b981;
+    --accent-emerald-hover: #059669;
+  }
+
+  html,
   body {
+    background-color: var(--bg-canvas);
+    color: #f1f5f9;
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   code,
@@ -11,4 +28,44 @@
     font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
     font-variant-numeric: tabular-nums;
   }
+
+  ::selection {
+    background: rgba(16, 185, 129, 0.28);
+    color: #ecfdf5;
+  }
+
+  /* Sleek dark scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #090e14;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.22);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.36);
+  }
+}
+
+.studio-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.studio-well {
+  background-color: var(--bg-well);
+  border: 1px solid var(--border-hairline);
+}
+
+.studio-backdrop {
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -15%, rgba(16, 185, 129, 0.11), transparent 70%),
+    linear-gradient(to bottom, #090e14, #090e14);
 }
