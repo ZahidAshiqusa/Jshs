@@ -1,4 +1,5 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
   Camera,
@@ -1435,82 +1436,112 @@ export default function SettingsPage({
   // ── LOGIN SCREEN ──
   if (!token) {
     return (
-      <div className="w-full max-w-md mx-auto py-8 sm:py-14">
-        <div className="studio-surface rounded-2xl p-6 sm:p-8 space-y-6">
-          <div className="space-y-2 border-b border-white/[0.08] pb-5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-              <Lock className="w-5 h-5" aria-hidden="true" />
+      <div className="w-full max-w-4xl mx-auto py-8 sm:py-14">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="studio-glass-card rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12"
+        >
+          {/* Architectural Obsidian Artwork Column */}
+          <div className="hidden md:flex md:col-span-5 relative bg-[#070b10] min-h-[460px] flex-col justify-end p-7 overflow-hidden">
+            <img
+              src="/src/assets/images/studio_login_backdrop_1797633227379.jpg"
+              alt=""
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover opacity-80"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#060a0e] via-[#060a0e]/45 to-transparent" />
+            <div className="relative space-y-2.5">
+              <p className="text-xs font-medium tracking-[0.06em] text-emerald-400">
+                Owner Console
+              </p>
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-white leading-tight">
+                Full control over calls, menus, and privacy.
+              </h2>
+              <p className="text-xs text-slate-300/85 leading-relaxed">
+                Manage dual image &amp; video menus, live mid-call swaps, and private self-DM recordings.
+              </p>
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-white pt-1">
-              Owner Studio Sign In
-            </h1>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Sign in with your linked WhatsApp number and Settings password to manage live calls, branding, recordings, and privacy.
-            </p>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="settings-phone" className="block text-xs font-medium uppercase tracking-wider text-slate-400">
-                WhatsApp Number
-              </label>
-              <div className="relative">
-                <Smartphone className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
-                <input
-                  id="settings-phone"
-                  type="tel"
-                  required
-                  value={loginPhone}
-                  onChange={(e) => setLoginPhone(e.target.value)}
-                  placeholder="03299931199 or +923299931199"
-                  className="w-full h-11 pl-10 pr-4 studio-well rounded-xl text-sm font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80 transition-colors"
-                />
+          {/* Frosted Sign-In Form */}
+          <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-6">
+            <div className="space-y-2 border-b border-white/[0.08] pb-5">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/12 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <Lock className="w-4 h-4" aria-hidden="true" />
               </div>
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-white pt-1">
+                Owner Studio Sign In
+              </h1>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Enter your linked WhatsApp number and Settings password to unlock your live dashboard.
+              </p>
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="settings-pass" className="block text-xs font-medium uppercase tracking-wider text-slate-400">
-                Settings Password
-              </label>
-              <div className="relative">
-                <input
-                  id="settings-pass"
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="Enter password (from .settings in DM)"
-                  className="w-full h-11 pl-3.5 pr-11 studio-well rounded-xl text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80 transition-colors"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((p) => !p)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="space-y-1.5">
+                <label htmlFor="settings-phone" className="block text-xs font-medium text-slate-300">
+                  WhatsApp Number
+                </label>
+                <div className="relative">
+                  <Smartphone className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                  <input
+                    id="settings-phone"
+                    type="tel"
+                    required
+                    value={loginPhone}
+                    onChange={(e) => setLoginPhone(e.target.value)}
+                    placeholder="03299931199 or +923299931199"
+                    className="w-full h-11 pl-10 pr-4 studio-well rounded-xl text-sm font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80 transition-colors"
+                  />
+                </div>
               </div>
-            </div>
 
-            {loginError && <Notice msg={{ type: 'err', text: loginError }} />}
+              <div className="space-y-1.5">
+                <label htmlFor="settings-pass" className="block text-xs font-medium text-slate-300">
+                  Settings Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="settings-pass"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="Enter password (from .settings in DM)"
+                    className="w-full h-11 pl-3.5 pr-11 studio-well rounded-xl text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80 transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((p) => !p)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
 
-            <button
-              type="submit"
-              disabled={loginLoading}
-              className="w-full h-11 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
-            >
-              {loginLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  <span>Verifying...</span>
-                </>
-              ) : (
-                <span>Unlock Owner Studio</span>
-              )}
-            </button>
-          </form>
-        </div>
+              {loginError && <Notice msg={{ type: 'err', text: loginError }} />}
+
+              <button
+                type="submit"
+                disabled={loginLoading}
+                className="w-full h-11 studio-btn-primary disabled:opacity-60 text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 whitespace-nowrap"
+              >
+                {loginLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Verifying...</span>
+                  </>
+                ) : (
+                  <span>Unlock Owner Studio</span>
+                )}
+              </button>
+            </form>
+          </div>
+        </motion.div>
       </div>
     );
   }
@@ -1541,6 +1572,7 @@ export default function SettingsPage({
             <img
               src={profile.avatarUrl}
               alt={profile.name || 'Owner'}
+              referrerPolicy="no-referrer"
               className="w-11 h-11 rounded-xl object-cover border border-white/[0.12] shrink-0"
             />
           ) : (
@@ -1549,7 +1581,7 @@ export default function SettingsPage({
             </div>
           )}
           <div className="min-w-0 space-y-0.5">
-            <h1 className="text-base sm:text-lg font-semibold text-white truncate">
+            <h1 className="font-display text-lg sm:text-xl font-semibold text-white truncate tracking-tight">
               {profile.name || branding.botName}
             </h1>
             <p className="text-xs text-slate-400 font-mono truncate">
@@ -1570,7 +1602,7 @@ export default function SettingsPage({
               fetchCallState();
             }}
             disabled={loadingState}
-            className="h-9 px-3 studio-well hover:bg-[#141d2b] text-xs font-medium text-slate-200 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="h-9 px-3 studio-well hover:border-white/[0.22] text-xs font-medium text-slate-200 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingState ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>Sync</span>
@@ -1602,14 +1634,21 @@ export default function SettingsPage({
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`h-9 px-3.5 rounded-xl text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap border ${
+                className={`relative isolate h-9 px-3.5 rounded-xl text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap border ${
                   active
-                    ? 'bg-emerald-600/20 border-emerald-500/60 text-emerald-300'
-                    : 'bg-[#101722] border-white/[0.08] text-slate-400 hover:text-slate-100'
+                    ? 'border-emerald-500/50 text-emerald-200'
+                    : 'bg-[#0c121a]/80 border-white/[0.08] text-slate-400 hover:text-slate-100'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{item.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="studio-mobile-tab"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 rounded-xl bg-emerald-500/16 pointer-events-none"
+                  />
+                )}
+                <Icon className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                <span className="relative z-10">{item.label}</span>
               </button>
             );
           })}
@@ -1618,7 +1657,7 @@ export default function SettingsPage({
 
       {/* Desktop Sidebar + Active Workspace Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="hidden lg:block lg:col-span-3 space-y-2 lg:sticky lg:top-24">
+        <aside className="hidden lg:block lg:col-span-3 space-y-3 lg:sticky lg:top-24">
           <nav className="studio-surface rounded-2xl p-2 space-y-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -1628,17 +1667,22 @@ export default function SettingsPage({
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full text-left px-3.5 py-3 rounded-xl transition-colors flex items-start gap-3 border ${
-                    active
-                      ? 'bg-emerald-500/12 border-emerald-500/35 text-white'
-                      : 'bg-transparent border-transparent text-slate-400 hover:bg-[#141d2b] hover:text-slate-100'
+                  className={`relative isolate w-full text-left px-3.5 py-3 rounded-xl transition-colors flex items-start gap-3 ${
+                    active ? 'text-white' : 'text-slate-400 hover:text-slate-100'
                   }`}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="studio-desktop-tab"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-xl bg-emerald-500/14 border border-emerald-500/35 pointer-events-none"
+                    />
+                  )}
                   <Icon
-                    className={`w-4 h-4 mt-0.5 shrink-0 ${active ? 'text-emerald-400' : 'text-slate-500'}`}
+                    className={`relative z-10 w-4 h-4 mt-0.5 shrink-0 transition-colors ${active ? 'text-emerald-400' : 'text-slate-500'}`}
                     aria-hidden="true"
                   />
-                  <div className="min-w-0">
+                  <div className="relative z-10 min-w-0">
                     <p className="text-sm font-medium leading-tight">{item.label}</p>
                     <p className="text-[11px] text-slate-500 mt-0.5 truncate">{item.desc}</p>
                   </div>
@@ -1649,7 +1693,7 @@ export default function SettingsPage({
 
           {/* Compact Recording & Animation Summary */}
           <div className="studio-surface rounded-2xl p-4 space-y-3 text-xs">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <p className="text-[11px] font-medium text-slate-400 border-b border-white/[0.06] pb-2">
               Active Automation
             </p>
             <div className="flex items-center justify-between text-slate-300">
@@ -1673,9 +1717,18 @@ export default function SettingsPage({
 
         {/* Workspace Content */}
         <div className="lg:col-span-9 space-y-6">
+          <AnimatePresence mode="wait">
           {/* ══════════ WORKSPACE 1: OVERVIEW & BOT ══════════ */}
           {activeTab === 'overview' && (
-            <form onSubmit={handleSaveBotSettings} className="space-y-6">
+            <motion.form
+              key="tab-overview"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              onSubmit={handleSaveBotSettings}
+              className="space-y-6"
+            >
               <div className="studio-surface rounded-2xl p-5 sm:p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                   <div className="space-y-0.5">
@@ -1875,12 +1928,19 @@ export default function SettingsPage({
                   </div>
                 </div>
               </div>
-            </form>
+            </motion.form>
           )}
 
           {/* ══════════ WORKSPACE 2: BRANDING & MENU MEDIA ══════════ */}
           {activeTab === 'branding' && (
-            <div className="space-y-6">
+            <motion.div
+              key="tab-branding"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
               <form onSubmit={handleSaveBranding} className="studio-surface rounded-2xl p-5 sm:p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                   <div className="space-y-0.5">
@@ -2039,7 +2099,7 @@ export default function SettingsPage({
                       </span>
                     </div>
                     <div className="aspect-video rounded-lg overflow-hidden bg-[#070b10] border border-white/[0.06]">
-                      <img src={menuImageSrc} alt="Menu cover preview" className="w-full h-full object-cover" />
+                      <img src={menuImageSrc} alt="Menu cover preview" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <input
@@ -2142,15 +2202,22 @@ export default function SettingsPage({
 
                 <Notice msg={menuMediaMessage} />
               </div>
-            </div>
+            </motion.div>
           )}
 
           {/* ══════════ WORKSPACE 3: LIVE CALL STUDIO ══════════ */}
           {activeTab === 'calls' && (
-            <div className="space-y-6">
+            <motion.div
+              key="tab-calls"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
               {/* Active Call Deck + Live Media Changer */}
               {activeCall && (
-                <div className="studio-surface rounded-2xl p-5 sm:p-6 space-y-5 border border-emerald-500/35">
+                <div className="studio-glass-card rounded-2xl p-5 sm:p-6 space-y-5 border border-emerald-500/35">
                   <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
                     <div className="space-y-1">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
@@ -2251,12 +2318,12 @@ export default function SettingsPage({
                     </button>
                   </div>
 
-                  {/* Audio Level Bar */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] text-slate-400">
-                      <span>Caller Voice Level</span>
+                  {/* Live Caller Voice Visualizer + Speaker Control */}
+                  <div className="studio-well rounded-xl p-3.5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
+                      <span className="font-medium text-slate-300">Caller Voice Monitor</span>
                       <div className="flex items-center gap-3">
-                        <span className="font-mono">{peerAudioLevel}%</span>
+                        <span className="font-mono text-emerald-400">{peerAudioLevel}%</span>
                         <input
                           type="range"
                           min={0}
@@ -2264,16 +2331,24 @@ export default function SettingsPage({
                           step={0.05}
                           value={speakerVolume}
                           onChange={(e) => setSpeakerVolume(Number(e.target.value))}
-                          className="w-24 accent-emerald-500"
+                          className="w-24 studio-range"
                           aria-label="Speaker volume"
                         />
                       </div>
                     </div>
-                    <div className="h-1.5 w-full studio-well rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-emerald-500 transition-all duration-100"
-                        style={{ width: `${peerAudioLevel}%` }}
-                      />
+                    <div className="flex items-end gap-1 h-7" aria-hidden="true">
+                      {[0.38, 0.72, 0.56, 0.94, 0.8, 1, 0.68, 0.88, 0.52, 0.96, 0.74, 0.48, 0.84, 0.62, 0.9, 0.44].map(
+                        (weight, idx) => {
+                          const scale = Math.max(0.14, (peerAudioLevel / 100) * weight);
+                          return (
+                            <span
+                              key={idx}
+                              className="flex-1 h-full rounded-sm bg-emerald-500/85 origin-bottom transition-transform duration-100"
+                              style={{ transform: `scaleY(${scale.toFixed(2)})` }}
+                            />
+                          );
+                        }
+                      )}
                     </div>
                     {!audioUnlocked && (
                       <button
@@ -2287,8 +2362,13 @@ export default function SettingsPage({
                   </div>
 
                   {/* Mid-Call Live Media Changer Drawer */}
+                  <AnimatePresence>
                   {swapDrawerOpen && (
-                    <form
+                    <motion.form
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                       onSubmit={handleSwapMediaLive}
                       className="studio-well rounded-xl p-4 space-y-3 border border-emerald-500/30"
                     >
@@ -2373,8 +2453,9 @@ export default function SettingsPage({
                         </div>
                       )}
                       <Notice msg={swapFeedback} />
-                    </form>
+                    </motion.form>
                   )}
+                  </AnimatePresence>
                 </div>
               )}
 
@@ -2639,6 +2720,7 @@ export default function SettingsPage({
                         <img
                           src={anticallVisualSrc}
                           alt="Anti-call full HD portrait preview"
+                          referrerPolicy="no-referrer"
                           className="w-full h-full object-cover"
                         />
                       )}
@@ -2736,12 +2818,19 @@ export default function SettingsPage({
                   </div>
                 )}
               </div>
-            </div>
+            </motion.div>
           )}
 
           {/* ══════════ WORKSPACE 4: PRIVACY & ACCOUNT ══════════ */}
           {activeTab === 'privacy' && (
-            <div className="space-y-6">
+            <motion.div
+              key="tab-privacy"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
               {/* Profile Info & Avatar */}
               <div className="studio-surface rounded-2xl p-5 sm:p-6 space-y-5">
                 <h2 className="text-base font-semibold text-white border-b border-white/[0.08] pb-4">
@@ -2986,8 +3075,9 @@ export default function SettingsPage({
                   <Notice msg={wipeMessage} />
                 </div>
               </div>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>
       </div>
     </div>
