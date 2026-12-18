@@ -79,6 +79,15 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [linkedNumber, connected]);
 
+  async function readJsonSafe<T>(res: Response): Promise<T> {
+    const raw = await res.text();
+    try {
+      return (raw ? JSON.parse(raw) : {}) as T;
+    } catch {
+      return { error: raw && !raw.trim().startsWith('<') ? raw.slice(0, 180) : `Server error (${res.status})` } as T;
+    }
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -103,7 +112,7 @@ export default function App() {
         body: JSON.stringify({ phoneNumber: phoneNumber.trim() }),
       });
 
-      const data = (await res.json()) as PairResponse;
+      const data = await readJsonSafe<PairResponse>(res);
       if (!res.ok || data.error) {
         throw new Error(data.error || 'Could not generate pairing code.');
       }
@@ -145,7 +154,7 @@ export default function App() {
         body: JSON.stringify({ phoneNumber: candidate }),
       });
 
-      const data = (await res.json()) as LogoutSessionResponse;
+      const data = await readJsonSafe<LogoutSessionResponse>(res);
       if (!res.ok || data.error) {
         throw new Error(data.error || 'Failed to log out and wipe session.');
       }

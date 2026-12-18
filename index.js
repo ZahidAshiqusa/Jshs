@@ -15,10 +15,24 @@ const {
     default: makeWASocket,
     DisconnectReason,
     fetchLatestBaileysVersion,
+    DEFAULT_CONNECTION_CONFIG,
     makeCacheableSignalKeyStore,
     Browsers,
     delay,
 } = require('baileys');
+
+async function getSafeWaVersion() {
+    try {
+        const res = await Promise.race([
+            fetchLatestBaileysVersion(),
+            delay(5000).then(() => { throw new Error('version timeout'); }),
+        ]);
+        if (Array.isArray(res?.version) && res.version.length === 3) {
+            return res.version;
+        }
+    } catch (_) {}
+    return DEFAULT_CONNECTION_CONFIG?.version || [2, 3000, 1058448691];
+}
 
 const settings = require('./settings');
 const { patchSocket } = require('./lib/messageQueue');
@@ -114,7 +128,7 @@ async function startZaidMdBot() {
         }
 
         const { state, saveCreds } = await getAuthState(sessionDir, cleanOwner);
-        const { version } = await fetchLatestBaileysVersion();
+        const version = await getSafeWaVersion();
 
         const sock = makeWASocket({
             version,
@@ -128,6 +142,9 @@ async function startZaidMdBot() {
             },
         });
 
+        sock.ws?.on?.('error', (wsErr) => {
+            console.warn('[ZAID MD] WebSocket error guarded:', wsErr?.message || wsErr);
+        });
         sock._sessionNumber = cleanOwner;
         patchSocket(sock, cleanOwner);
         global.zaidMdSocket = sock;
@@ -223,6 +240,12 @@ async function startZaidMdBot() {
 }
 
 if (require.main === module) {
+    process.on('uncaughtException', (err) => {
+        console.error('[ZAID MD] Uncaught exception guarded:', err?.stack || err?.message || err);
+    });
+    process.on('unhandledRejection', (reason) => {
+        console.error('[ZAID MD] Unhandled rejection guarded:', reason?.stack || reason?.message || reason);
+    });
     startZaidMdBot().catch((err) => {
         console.error('[ZAID MD] Startup error:', err.message);
     });

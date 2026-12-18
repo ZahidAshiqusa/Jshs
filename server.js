@@ -83,6 +83,18 @@ console.error = (...args) => {
     try { logEvent('[ERROR] ' + args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ')); } catch (_) {}
 };
 
+if (!process.__zaidCrashGuardsAttached) {
+    process.__zaidCrashGuardsAttached = true;
+    process.on('uncaughtException', (err) => {
+        const detail = err?.stack || err?.message || String(err);
+        console.error('[ZAID MD] Uncaught exception guarded:', detail);
+    });
+    process.on('unhandledRejection', (reason) => {
+        const detail = reason?.stack || reason?.message || String(reason);
+        console.error('[ZAID MD] Unhandled promise rejection guarded:', detail);
+    });
+}
+
 // CORS Middleware (Strict origin enforcement on /api/settings/* routes)
 app.use((req, res, next) => {
     const isSettingsApi = req.path.startsWith('/api/settings');
@@ -439,7 +451,9 @@ const handlePairingRequest = async (req, res) => {
         const result = await sessionManager.generatePairingCode(cleanNumber);
 
         if (req.user) {
-            database.linkUserSession(req.user.id, cleanNumber, null);
+            try {
+                database.linkUserSession(req.user.id, cleanNumber, null);
+            } catch (_) {}
         }
 
         if (result && typeof result === 'object' && result.alreadyConnected) {
@@ -457,8 +471,12 @@ const handlePairingRequest = async (req, res) => {
         const rawCode = formattedCode.replace(/[^A-Z0-9]/gi, '').toUpperCase();
         res.json({ success: true, code: formattedCode, rawCode, cleanNumber });
     } catch (err) {
-        console.error(`[pair] Pairing failed for +${cleanNumber}:`, err.message);
-        res.status(500).json({ error: err.message || 'Failed to generate pairing code' });
+        const errMsg = err?.message || 'Failed to generate pairing code';
+        console.error(`[pair] Pairing failed for +${cleanNumber}:`, errMsg);
+        const statusCode = /rate-limit|429|too many/i.test(errMsg)
+            ? 429
+            : (/valid.*number|country code/i.test(errMsg) ? 400 : 500);
+        res.status(statusCode).json({ error: errMsg });
     }
 };
 
@@ -3982,6 +4000,20 @@ app.get('/download/apk', (req, res) => {
     }
 });
 
+// JSON 404 & Error middleware for /api/* routes so callers never receive HTML error pages
+app.use('/api', (req, res) => {
+    res.status(404).json({ error: `API route not found: ${req.method} ${req.originalUrl}` });
+});
+
+app.use((err, req, res, _next) => {
+    console.error('[server] Express error:', err?.stack || err?.message || err);
+    if (res.headersSent) return;
+    if (req.path.startsWith('/api')) {
+        return res.status(err?.status || 500).json({ error: err?.message || 'Internal server error' });
+    }
+    res.status(err?.status || 500).send('Internal server error');
+});
+
 // SPA fallback
 app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname, 'dist/index.html'));
@@ -3996,6 +4028,13 @@ const server = app.listen(PORT, HOST, () => {
     console.log(`[ZAID MD] 🪪 Database target: ${dbLabel}`);
     console.log(`[ZAID MD] 🚀 AppDeploy.ai MCP Studio active (${appDeployService.OFFICIAL_APPDEPLOY_URLS.mcpEndpoint})`);
     console.log(`[ZAID MD] ⚡ WhatsApp Automation Suite active with ${registeredCommandsCount} commands`);
+});
+
+server.on('error', (err) => {
+    console.error('[ZAID MD] HTTP server error:', err?.message || err);
+    if (err?.code === 'EADDRINUSE' || err?.code === 'EACCES') {
+        process.exit(1);
+    }
 });
 
 // Background initialization
