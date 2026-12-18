@@ -10,6 +10,7 @@ const STYLE_LABELS = {
     '3': 'Classic Reply Buttons (.button3)',
     '4': 'Plain Text Only (.button4 / off)',
     '5': 'Rich Swipeable Carousel (.button5)',
+    '6': 'Rich Message Buttons (.button6 / .richbtn)',
 };
 
 async function buttonmodeCommand(sock, chatId, message, args) {
@@ -17,7 +18,7 @@ async function buttonmodeCommand(sock, chatId, message, args) {
     const cfg = loadConfig(sessionNumber);
     const arg = String(args[0] || '').toLowerCase().trim();
 
-    if (!arg || !['on', 'off', '1', '2', '3', '4', '5', 'rich'].includes(arg)) {
+    if (!arg || !['on', 'off', '1', '2', '3', '4', '5', '6', 'rich', 'richbtn'].includes(arg)) {
         const currentMode = cfg.BUTTONMODE === 'off' ? 'OFF ❌' : 'ON ✅';
         const currentStyle = cfg.BUTTONMODE === 'off' ? '4' : (cfg.BUTTON_STYLE || '1');
         const styleName = STYLE_LABELS[currentStyle] || STYLE_LABELS['1'];
@@ -31,7 +32,8 @@ async function buttonmodeCommand(sock, chatId, message, args) {
             `• \`.button3\` — Classic Legacy Reply Buttons\n` +
             `• \`.button4\` / \`.buttonmode off\` — Plain Text Only\n` +
             `• \`.button5\` / \`.richmenu\` — Swipeable Rich Carousel\n` +
-            `• \`.bset\` — Interactive 1-5 Style Picker`;
+            `• \`.button6\` / \`.richbtn\` — Rich Message Buttons\n` +
+            `• \`.bset\` — Interactive 1-6 Style Picker`;
 
         const compactText =
             `Status: *${currentMode}*\n` +
@@ -52,6 +54,7 @@ async function buttonmodeCommand(sock, chatId, message, args) {
                     { id: '.button2', text: '2️⃣ List Drawer', description: 'Native WhatsApp sectioned menu drawer' },
                     { id: '.button3', text: '3️⃣ Classic Reply', description: 'Legacy 3-pill reply buttons' },
                     { id: '.button5', text: '5️⃣ Rich Carousel', description: 'Swipeable multi-card rich carousel' },
+                    { id: '.button6', text: '6️⃣ Rich Buttons', description: 'Media card banner with rich interactive buttons' },
                     { id: '.button4', text: '4️⃣ Plain Text', description: 'Plain text without interactive widgets' },
                 ],
             }, { quoted: message });
@@ -64,7 +67,7 @@ async function buttonmodeCommand(sock, chatId, message, args) {
     if (arg === 'on' || arg === 'off') {
         cfg.BUTTONMODE = arg;
         if (arg === 'off') cfg.BUTTON_STYLE = '4';
-        else if (!['1', '2', '3', '5'].includes(String(cfg.BUTTON_STYLE || ''))) cfg.BUTTON_STYLE = '1';
+        else if (!['1', '2', '3', '5', '6'].includes(String(cfg.BUTTON_STYLE || ''))) cfg.BUTTON_STYLE = '1';
         saveConfig(cfg, sessionNumber);
         if (arg === 'off') {
             await sock.sendMessage(chatId, {
@@ -101,8 +104,8 @@ async function buttonmodeCommand(sock, chatId, message, args) {
         return;
     }
 
-    const mappedArg = arg === 'rich' ? '5' : arg;
-    if (['1', '2', '3', '5'].includes(mappedArg)) {
+    const mappedArg = arg === 'rich' ? '5' : (arg === 'richbtn' ? '6' : arg);
+    if (['1', '2', '3', '5', '6'].includes(mappedArg)) {
         cfg.BUTTONMODE = 'on';
         cfg.BUTTON_STYLE = mappedArg;
         saveConfig(cfg, sessionNumber);
@@ -126,9 +129,9 @@ async function buttonmodeCommand(sock, chatId, message, args) {
 }
 
 bot({
-    command: ['buttonmode', 'button1', 'button2', 'button3', 'button4', 'button5', 'richmenu'],
-    menuCommands: ['buttonmode', 'button1', 'button2', 'button3', 'button4', 'button5', 'richmenu'],
-    description: 'Configure global menu & interactive button styles (1-5)',
+    command: ['buttonmode', 'button1', 'button2', 'button3', 'button4', 'button5', 'button6', 'richmenu', 'richbtn'],
+    menuCommands: ['buttonmode', 'button1', 'button2', 'button3', 'button4', 'button5', 'button6', 'richmenu', 'richbtn'],
+    description: 'Configure global menu & interactive button styles (1-6)',
     category: 'owner',
 }, async (sock, chatId, message, args, _query, ctx) => {
     const raw = String(
@@ -143,5 +146,6 @@ bot({
     else if (/^[.!#/@]?\s*button3\b/.test(raw)) styleArg = ['3'];
     else if (/^[.!#/@]?\s*button4\b/.test(raw)) styleArg = ['4'];
     else if (/^[.!#/@]?\s*(?:button5|richmenu)\b/.test(raw)) styleArg = ['5'];
+    else if (/^[.!#/@]?\s*(?:button6|richbtn)\b/.test(raw)) styleArg = ['6'];
     await buttonmodeCommand(sock, chatId, message, styleArg);
 });

@@ -6,16 +6,31 @@ const { getLang } = require('../lib/lang');
 const fs = require('fs');
 const path = require('path');
 const { pluginMap, bot } = require('../lib/pluginLoader');
+const { loadConfig } = require('../lib/config');
 const { readRandomBrandImage } = require('../lib/imagePicker');
 const { sendButtonMessage, getButtonConfig } = require('../lib/buttonHelper');
 const { sendRichMenu } = require('../lib/richMenuHelper');
+const menuMediaService = require('../lib/menuMediaService');
 
-const OWNER_NAME = 'ZAID LTD.';
-const BOT_NAME = settings.botName || 'ZAID MD';
-const POWERED_CAPTION = 'POWERED BY ZAID ASHIQ';
+const MEDIA_BANNER_IMAGE = menuMediaService.DEFAULT_MENU_IMAGE_PATH;
+const MEDIA_BANNER_VIDEO = menuMediaService.DEFAULT_MENU_VIDEO_PATH;
 
-const MEDIA_BANNER_IMAGE = path.resolve(__dirname, '../public/assets/aistudio/IMG-20261214-WA1696_7fb65aad.jpg');
-const MEDIA_BANNER_VIDEO = path.resolve(__dirname, '../public/assets/aistudio/VID-20261214-WA0018_4814feea.mp4');
+function getSessionBranding(sockOrSessionNumber = null) {
+    const cleanNum = typeof sockOrSessionNumber === 'string'
+        ? (sockOrSessionNumber.replace(/\D/g, '') || null)
+        : (sockOrSessionNumber?._sessionNumber || null);
+    const cfg = loadConfig(cleanNum);
+    return {
+        sessionNumber: cleanNum,
+        botName: String(cfg?.BOT_NAME || settings.botName || 'ZAID MD').trim() || 'ZAID MD',
+        ownerName: String(cfg?.BOT_OWNER || 'ZAID LTD.').trim() || 'ZAID LTD.',
+        poweredCaption: String(cfg?.CAPTION || 'Powered By ZAID LTD.').trim() || 'Powered By ZAID LTD.',
+        menuCaption: typeof cfg?.MENU_CAPTION === 'string' ? cfg.MENU_CAPTION.trim() : '',
+        mediaMode: ['both', 'video', 'image'].includes(String(cfg?.MENU_MEDIA_MODE || 'both').toLowerCase())
+            ? String(cfg.MENU_MEDIA_MODE).toLowerCase()
+            : 'both',
+    };
+}
 
 function toBoldSans(input) {
     return String(input || '').replace(/[A-Za-z0-9]/g, (ch) => {
@@ -170,9 +185,10 @@ function formatCyberBox(title, commands, prefix = '.') {
     return lines.join('\n');
 }
 
-function getCyberBanner(pushname, totalCommands = 0) {
+function getCyberBanner(pushname, totalCommands = 0, branding = null) {
+    const brand = branding || getSessionBranding(null);
     const lines = [
-        `*${OWNER_NAME}*`,
+        `*${brand.ownerName}*`,
         `CONNECTED ✅`,
         ``,
         `👤 *USER NAME:* ${pushname || 'User'}`,
@@ -180,40 +196,45 @@ function getCyberBanner(pushname, totalCommands = 0) {
     if (totalCommands > 0) {
         lines.push(`📊 *COMMANDS:* ${totalCommands}`);
     }
+    if (brand.menuCaption) {
+        lines.push(`💬 ${brand.menuCaption}`);
+    }
     lines.push(`🔐 _Note: Owner & Calling commands require owner privileges._`);
     return lines.join('\n');
 }
 
-function getCyberFooter() {
-    return `${POWERED_CAPTION}`;
+function getCyberFooter(branding = null) {
+    const brand = branding || getSessionBranding(null);
+    return `${brand.poweredCaption}`;
 }
 
-function buildMainCyberMenuText(pushname, prefix, totalCommands = null) {
+function buildMainCyberMenuText(pushname, prefix, totalCommands = null, branding = null) {
     const cats = getAllCategoriesWithCommands();
     const counted = totalCommands !== null
         ? totalCommands
         : cats.reduce((acc, c) => acc + c.commands.length, 0);
 
     const sections = [
-        getCyberBanner(pushname, counted),
+        getCyberBanner(pushname, counted, branding),
     ];
 
     for (const cat of cats) {
         sections.push(formatCyberBox(`${cat.emoji} ${cat.title}`, cat.commands, prefix));
     }
 
-    sections.push(getCyberFooter());
+    sections.push(getCyberFooter(branding));
     return sections.join('\n\n');
 }
 
-function buildInteractiveMenuCardText() {
-    return `Select a category below to browse commands.`;
+function buildInteractiveMenuCardText(branding = null) {
+    const customIntro = branding?.menuCaption;
+    return customIntro || 'Select a category below to browse commands.';
 }
 
 function getCategoryCompactPrompt(key, catTitle, count, style = '1') {
     const meta = CATEGORY_META[key];
     const desc = meta?.prompt || `Browse ${catTitle.toLowerCase()} commands.`;
-    const hint = style === '2'
+    const hint = (style === '2' || style === '6')
         ? 'Tap *Open Commands* below to select a command.'
         : style === '5'
             ? 'Swipe cards below to run a command.'
@@ -316,26 +337,17 @@ function buildCategoryDrawerSections(key, catTitle, prefix = '.') {
     return sections;
 }
 
-function readMenuImageBuffer() {
-    if (fs.existsSync(MEDIA_BANNER_IMAGE)) {
-        try {
-            return fs.readFileSync(MEDIA_BANNER_IMAGE);
-        } catch (_) {}
-    }
-    return readRandomBrandImage();
+function readMenuImageBuffer(sessionNumber = null) {
+    return menuMediaService.getMenuImageBuffer(sessionNumber) || readRandomBrandImage();
 }
 
-function readMenuVideoBuffer() {
-    if (fs.existsSync(MEDIA_BANNER_VIDEO)) {
-        try {
-            return fs.readFileSync(MEDIA_BANNER_VIDEO);
-        } catch (_) {}
-    }
-    return null;
+function readMenuVideoBuffer(sessionNumber = null) {
+    return menuMediaService.getMenuVideoBuffer(sessionNumber);
 }
 
-async function sendSinglePlainMenu(sock, chatId, text, quotedMsg, { preferVideo = false } = {}) {
-    const videoBuffer = preferVideo ? readMenuVideoBuffer() : null;
+async function sendSinglePlainMenu(sock, chatId, text, quotedMsg, { preferVideo = false, sessionNumber = null } = {}) {
+    const targetSession = sessionNumber || sock?._sessionNumber || null;
+    const videoBuffer = preferVideo ? readMenuVideoBuffer(targetSession) : null;
     if (videoBuffer) {
         try {
             await sock.sendMessage(
@@ -353,7 +365,7 @@ async function sendSinglePlainMenu(sock, chatId, text, quotedMsg, { preferVideo 
         } catch (_) {}
     }
 
-    const imageBuffer = readMenuImageBuffer();
+    const imageBuffer = readMenuImageBuffer(targetSession);
     if (imageBuffer) {
         try {
             await sock.sendMessage(
@@ -382,11 +394,17 @@ async function sendSinglePlainMenu(sock, chatId, text, quotedMsg, { preferVideo 
 }
 
 async function helpCommand(sock, chatId, message, _, subCategory) {
-    const menuImage = readMenuImageBuffer();
+    const sessionNum = sock?._sessionNumber || null;
+    await menuMediaService.restoreCustomMenuMediaFromSupabase(sessionNum).catch(() => {});
+    const brand = getSessionBranding(sock);
+    const menuImage = readMenuImageBuffer(sessionNum);
+    const menuVideo = readMenuVideoBuffer(sessionNum);
+    const mediaMode = brand.mediaMode; // 'both' | 'video' | 'image'
+    const preferSingleVideo = mediaMode === 'video' && Boolean(menuVideo);
     const prefix = extractMessagePrefix(message);
     const pushname = extractPushname(message, chatId);
     const normalizedSub = String(subCategory || '').toLowerCase().replace(/menu$/, '').trim();
-    const btnCfg = getButtonConfig(sock?._sessionNumber || null);
+    const btnCfg = getButtonConfig(sessionNum);
 
     // ── 1. Subcategory Menu (.help calling / .ownermenu / etc.) -> Single Message Only ──
     if (normalizedSub && (CATEGORY_META[normalizedSub] || getCommandsByCategory(normalizedSub).length > 0)) {
@@ -398,16 +416,19 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
 
         const catTitle = getCatTitle(normalizedSub, sock) || `${normalizedSub.toUpperCase()} MENU`;
 
-        // Plain Text mode (Style 4 / OFF) -> 1 single plain-text/image menu message with full cyber-box
+        // Plain Text mode (Style 4 / OFF) -> 1 single plain-text/media menu message with full cyber-box
         if (!btnCfg.enabled || btnCfg.style === '4') {
             const catText = [
-                getCyberBanner(pushname, cmds.length),
+                getCyberBanner(pushname, cmds.length, brand),
                 '',
                 formatCyberBox(`${CATEGORY_META[normalizedSub]?.emoji || '📂'} ${catTitle}`, cmds, prefix),
                 '',
-                POWERED_CAPTION,
+                brand.poweredCaption,
             ].join('\n');
-            await sendSinglePlainMenu(sock, chatId, catText, message, { preferVideo: false });
+            await sendSinglePlainMenu(sock, chatId, catText, message, {
+                preferVideo: preferSingleVideo,
+                sessionNumber: sessionNum,
+            });
             return;
         }
 
@@ -416,6 +437,7 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
 
         if (btnCfg.style === '5') {
             const carouselButtons = buildCategoryInteractiveButtons(normalizedSub, prefix, 24);
+            const includeVideoInCarousel = Boolean(menuVideo) && mediaMode !== 'image';
             await sendRichMenu(
                 sock,
                 chatId,
@@ -424,6 +446,8 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
                     subtitle: compactCategoryPrompt,
                     bodyText: compactCategoryPrompt,
                     image: menuImage || undefined,
+                    video: includeVideoInCarousel ? menuVideo : undefined,
+                    mediaMode,
                     menus: [
                         {
                             title: catTitle.slice(0, 24),
@@ -434,7 +458,7 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
                             })),
                         },
                     ],
-                    footer: POWERED_CAPTION,
+                    footer: brand.poweredCaption,
                 },
                 { quoted: message }
             );
@@ -442,7 +466,7 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
         }
 
         const catButtons = buildCategoryInteractiveButtons(normalizedSub, prefix, 10);
-        const categorySections = btnCfg.style === '2'
+        const categorySections = (btnCfg.style === '2' || btnCfg.style === '6')
             ? buildCategoryDrawerSections(normalizedSub, catTitle, prefix)
             : undefined;
 
@@ -453,13 +477,18 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
                 forceButtons: true,
                 singleMessage: true,
                 image: menuImage || undefined,
+                video: menuVideo || undefined,
+                preferVideo: preferSingleVideo,
+                mediaMode,
                 title: `${catEmoji} ${catTitle}`,
+                subtitle: `${cmds.length} commands • ${CATEGORY_META[normalizedSub]?.prompt || catTitle}`,
                 text: compactCategoryPrompt,
                 compactText: compactCategoryPrompt,
-                footer: POWERED_CAPTION,
+                footer: brand.poweredCaption,
                 buttons: catButtons,
                 ...(categorySections ? { sections: categorySections } : {}),
-                menuTitle: btnCfg.style === '2' ? 'Open Commands' : 'Commands',
+                menuTitle: (btnCfg.style === '2' || btnCfg.style === '6') ? 'Open Commands' : 'Commands',
+                richMenuTitle: '✨ Open Commands',
                 sectionTitle: catTitle.slice(0, 24),
                 _skipAutoCaption: true,
             },
@@ -474,12 +503,15 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
 
     // Style 4 / Button Mode OFF -> Strictly ONE Plain-Text Categorized Menu message (never dual-dispatched)
     if (!btnCfg.enabled || btnCfg.style === '4') {
-        const fullMenuText = buildMainCyberMenuText(pushname, prefix, totalCommands);
-        await sendSinglePlainMenu(sock, chatId, fullMenuText, message, { preferVideo: true });
+        const fullMenuText = buildMainCyberMenuText(pushname, prefix, totalCommands, brand);
+        await sendSinglePlainMenu(sock, chatId, fullMenuText, message, {
+            preferVideo: mediaMode !== 'image' && Boolean(menuVideo),
+            sessionNumber: sessionNum,
+        });
         return;
     }
 
-    const interactiveCardText = buildInteractiveMenuCardText();
+    const interactiveCardText = buildInteractiveMenuCardText(brand);
 
     const categoryTapButtons = allCats.slice(0, 10).map((cat) => {
         const cleanLabel = cat.title
@@ -512,35 +544,77 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
         });
     }
 
-    // Style 5: Rich Multi-Card Swipeable Carousel (1 single interactive carouselMessage)
+    // Style 5: Rich Multi-Card Swipeable Carousel (1 single interactive carouselMessage showcasing Video + Image!)
     if (btnCfg.style === '5') {
+        const mediaInfo = menuMediaService.getMenuMediaInfo(sessionNum);
+        const includeLeadVideo = Boolean(menuVideo) && mediaMode !== 'image';
+        const cards = [];
+
+        if (includeLeadVideo) {
+            cards.push({
+                title: `${brand.botName} • Featured`,
+                subtitle: `${brand.ownerName} • ${totalCommands} Commands`,
+                video: menuVideo,
+                body: interactiveCardText,
+                footer: brand.poweredCaption,
+                buttons: allCats.slice(0, 3).map((cat) => ({
+                    id: `${prefix}help ${cat.key}`,
+                    text: `${cat.emoji} ${cat.title.replace(/\s*MENU\s*/i, '').replace(/\s*\(Owner Only\)/i, '').trim()}`.slice(0, 24),
+                })),
+            });
+        }
+
+        const catSliceStart = includeLeadVideo ? 3 : 0;
+        const remainingCats = allCats.slice(catSliceStart);
+        for (let i = 0; i < remainingCats.length && cards.length < 9; i += 3) {
+            const slice = remainingCats.slice(i, i + 3);
+            cards.push({
+                title: cards.length === 0 ? `${brand.botName} • Command Menu` : `${brand.botName} • Categories`,
+                subtitle: `${allCats.length} Categories • ${totalCommands} Commands`,
+                image: menuImage || undefined,
+                body: slice.map((c) => `• *${c.emoji} ${c.title.replace(/\s*\(Owner Only\)/i, '')}* (${c.commands.length})`).join('\n'),
+                footer: brand.poweredCaption,
+                buttons: slice.map((cat) => ({
+                    id: `${prefix}help ${cat.key}`,
+                    text: `${cat.emoji} ${cat.title.replace(/\s*MENU\s*/i, '').replace(/\s*\(Owner Only\)/i, '').trim()}`.slice(0, 24),
+                })),
+            });
+        }
+
+        if (cards.length < 10) {
+            cards.push({
+                title: '✨ Meta Rich Sheets',
+                subtitle: 'Image, Video, Table & Code',
+                image: menuImage || undefined,
+                body: `Open full Meta showcase (${mediaInfo.hasCustomVideo || mediaInfo.hasDefaultVideo ? 'Video + Image' : 'Image'}) or formatted code/data sheets.`,
+                footer: brand.poweredCaption,
+                buttons: [
+                    { id: `${prefix}metamenu`, text: '✨ Meta Showcase' },
+                    { id: `${prefix}richsheet`, text: '📊 Rich Sheet' },
+                    { id: `${prefix}codesheet`, text: '💻 Code Sheet' },
+                ],
+            });
+        }
+
         await sendRichMenu(
             sock,
             chatId,
             {
-                title: `${BOT_NAME} • Command Menu`,
+                title: `${brand.botName} • Command Menu`,
                 subtitle: interactiveCardText,
                 image: menuImage || undefined,
+                video: includeLeadVideo ? menuVideo : undefined,
+                mediaMode,
                 bodyText: interactiveCardText,
-                menus: [
-                    {
-                        title: 'BOT CATEGORIES',
-                        buttons: allCats.slice(0, 15).map((cat) => ({
-                            label: `${cat.emoji} ${cat.title.replace(/\s*\(Owner Only\)/i, '')}`,
-                            id: `${prefix}help ${cat.key}`,
-                            toast: `${cat.commands.length} commands`,
-                        })),
-                    },
-                ],
-                suggestItems: [`${prefix}callingmenu`, `${prefix}anticall`],
-                footer: POWERED_CAPTION,
+                cards,
+                footer: brand.poweredCaption,
             },
             { quoted: message }
         );
         return;
     }
 
-    // Style 1 (Native Flow), Style 2 (Sectioned List Drawer), Style 3 (Classic Reply Buttons) -> 1 single message
+    // Style 1, 2, 3, 6 -> 1 single message
     await sendButtonMessage(
         sock,
         chatId,
@@ -548,14 +622,19 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
             forceButtons: true,
             singleMessage: true,
             image: menuImage || undefined,
+            video: menuVideo || undefined,
+            preferVideo: preferSingleVideo,
+            mediaMode,
             text: interactiveCardText,
             compactText: interactiveCardText,
-            footer: POWERED_CAPTION,
-            title: `${BOT_NAME} • Command Menu`,
-            menuTitle: btnCfg.style === '2' ? 'Select Category' : 'Menu',
+            footer: brand.poweredCaption,
+            title: `${brand.botName} • Command Menu`,
+            subtitle: `${brand.ownerName} • ${allCats.length} Categories`,
+            menuTitle: (btnCfg.style === '2' || btnCfg.style === '6') ? 'Select Category' : 'Menu',
+            richMenuTitle: '✨ Browse Categories',
             sectionTitle: 'Command Categories',
             buttons: categoryTapButtons,
-            ...(btnCfg.style === '2' ? { sections } : {}),
+            ...((btnCfg.style === '2' || btnCfg.style === '6') ? { sections } : {}),
             _skipAutoCaption: true,
         },
         { quoted: message }
@@ -566,7 +645,7 @@ bot(
     {
         command: ['help', 'menu', 'bot', 'list', 'allmenu'],
         menuCommands: ['menu', 'help'],
-        description: 'Show ZAID LTD. command menu in your single active button/text style',
+        description: 'Show bot command menu in your single active button/text style',
         category: 'general',
     },
     async (sock, chatId, message, args) => {
@@ -613,6 +692,7 @@ bot(
 
 module.exports = {
     toBoldSans,
+    getSessionBranding,
     buildMainCyberMenuText,
     buildInteractiveMenuCardText,
     formatCyberBox,
@@ -623,5 +703,4 @@ module.exports = {
     helpCommand,
     MEDIA_BANNER_IMAGE,
     MEDIA_BANNER_VIDEO,
-    POWERED_CAPTION,
 };

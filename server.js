@@ -34,6 +34,7 @@ const { loadConfig, saveConfig, restoreSessionSettingsFromSupabase } = require('
 const { jidNormalizedUser } = require('baileys');
 const { sendButtonMessage } = require('./lib/buttonHelper');
 const voipService = require('./lib/voipService');
+const menuMediaService = require('./lib/menuMediaService');
 const { execSync } = require('child_process');
 
 const distDir = path.join(__dirname, 'dist');
@@ -3296,6 +3297,7 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
         await Promise.all([
             restoreSessionSettingsFromSupabase(cleanNumber).catch(() => null),
             voipService.restoreCustomCallMediaFromSupabase(cleanNumber).catch(() => null),
+            menuMediaService.restoreCustomMenuMediaFromSupabase(cleanNumber).catch(() => null),
         ]);
         await voipService.ensurePreloadedCustomCallAudioSeeded(cleanNumber, { forceActivate: true }).catch(() => null);
         const cfg = loadConfig(cleanNumber);
@@ -3367,7 +3369,7 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
 
         const resolvedButtonStyle = cfg.BUTTONMODE === 'off'
             ? '4'
-            : (['1', '2', '3', '4', '5'].includes(String(cfg.BUTTON_STYLE || '').trim()) ? String(cfg.BUTTON_STYLE).trim() : '1');
+            : (['1', '2', '3', '4', '5', '6'].includes(String(cfg.BUTTON_STYLE || '').trim()) ? String(cfg.BUTTON_STYLE).trim() : '1');
 
         return res.json({
             success: true,
@@ -3385,6 +3387,17 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
                 buttonMode: cfg.BUTTONMODE !== 'off',
                 buttonStyle: resolvedButtonStyle,
             },
+            branding: {
+                botName: String(cfg.BOT_NAME || 'ZAID MD'),
+                ownerName: String(cfg.BOT_OWNER || 'ZAID LTD.'),
+                caption: String(cfg.CAPTION || 'Powered By ZAID LTD.'),
+                menuCaption: typeof cfg.MENU_CAPTION === 'string' ? cfg.MENU_CAPTION : '',
+                autoStatusMsg: String(cfg.AUTO_STATUS_MSG || 'Viewed By ZAID MD — Powered By ZAID LTD.'),
+                menuMediaMode: ['both', 'video', 'image'].includes(String(cfg.MENU_MEDIA_MODE || 'both').toLowerCase())
+                    ? String(cfg.MENU_MEDIA_MODE).toLowerCase()
+                    : 'both',
+            },
+            menuMedia: menuMediaService.getMenuMediaInfo(cleanNumber),
             customCallMedia: voipService.getCustomAnticallMediaInfo(cleanNumber),
             autoReact: {
                 statusReact: Boolean(autoReact.statusReact),
@@ -3460,8 +3473,8 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
         }
         if (body.buttonStyle !== undefined) {
             const style = String(body.buttonStyle).trim();
-            if (!['1', '2', '3', '4', '5'].includes(style)) {
-                return res.status(400).json({ success: false, error: 'Invalid menu button style (expected 1-5).' });
+            if (!['1', '2', '3', '4', '5', '6'].includes(style)) {
+                return res.status(400).json({ success: false, error: 'Invalid menu button style (expected 1-6).' });
             }
             cfg.BUTTON_STYLE = style;
             cfg.BUTTONMODE = style === '4' ? 'off' : 'on';
@@ -3470,9 +3483,41 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
             cfg.BUTTONMODE = enabled ? 'on' : 'off';
             if (!enabled) {
                 cfg.BUTTON_STYLE = '4';
-            } else if (!['1', '2', '3', '5'].includes(String(cfg.BUTTON_STYLE || ''))) {
+            } else if (!['1', '2', '3', '5', '6'].includes(String(cfg.BUTTON_STYLE || ''))) {
                 cfg.BUTTON_STYLE = '1';
             }
+        }
+
+        const bInput = (body.branding && typeof body.branding === 'object') ? body.branding : body;
+        if (bInput.botName !== undefined) {
+            const val = String(bInput.botName).trim().slice(0, 48);
+            if (!val) {
+                return res.status(400).json({ success: false, error: 'Bot Name cannot be empty.' });
+            }
+            cfg.BOT_NAME = val;
+        }
+        if (bInput.ownerName !== undefined) {
+            const val = String(bInput.ownerName).trim().slice(0, 48);
+            if (!val) {
+                return res.status(400).json({ success: false, error: 'Owner / Brand Title cannot be empty.' });
+            }
+            cfg.BOT_OWNER = val;
+        }
+        if (bInput.caption !== undefined) {
+            cfg.CAPTION = String(bInput.caption).trim().slice(0, 140) || `Powered By ${cfg.BOT_OWNER || 'ZAID LTD.'}`;
+        }
+        if (bInput.menuCaption !== undefined) {
+            cfg.MENU_CAPTION = String(bInput.menuCaption).trim().slice(0, 280);
+        }
+        if (bInput.autoStatusMsg !== undefined) {
+            cfg.AUTO_STATUS_MSG = String(bInput.autoStatusMsg).trim().slice(0, 200) || `Viewed By ${cfg.BOT_NAME || 'ZAID MD'}`;
+        }
+        if (bInput.menuMediaMode !== undefined) {
+            const mm = String(bInput.menuMediaMode).toLowerCase().trim();
+            if (!['both', 'video', 'image'].includes(mm)) {
+                return res.status(400).json({ success: false, error: 'Menu Media Mode must be both, video, or image.' });
+            }
+            cfg.MENU_MEDIA_MODE = mm;
         }
 
         saveConfig(cfg, cleanNumber);
@@ -3500,7 +3545,7 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
 
         const savedButtonStyle = cfg.BUTTONMODE === 'off'
             ? '4'
-            : (['1', '2', '3', '4', '5'].includes(String(cfg.BUTTON_STYLE || '').trim()) ? String(cfg.BUTTON_STYLE).trim() : '1');
+            : (['1', '2', '3', '4', '5', '6'].includes(String(cfg.BUTTON_STYLE || '').trim()) ? String(cfg.BUTTON_STYLE).trim() : '1');
 
         return res.json({
             success: true,
@@ -3515,6 +3560,15 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
                 buttonMode: cfg.BUTTONMODE !== 'off',
                 buttonStyle: savedButtonStyle,
             },
+            branding: {
+                botName: String(cfg.BOT_NAME || 'ZAID MD'),
+                ownerName: String(cfg.BOT_OWNER || 'ZAID LTD.'),
+                caption: String(cfg.CAPTION || 'Powered By ZAID LTD.'),
+                menuCaption: typeof cfg.MENU_CAPTION === 'string' ? cfg.MENU_CAPTION : '',
+                autoStatusMsg: String(cfg.AUTO_STATUS_MSG || 'Viewed By ZAID MD — Powered By ZAID LTD.'),
+                menuMediaMode: String(cfg.MENU_MEDIA_MODE || 'both'),
+            },
+            menuMedia: menuMediaService.getMenuMediaInfo(cleanNumber),
             customCallMedia: voipService.getCustomAnticallMediaInfo(cleanNumber),
             autoReact: {
                 statusReact: Boolean(updatedAutoReact.statusReact),
@@ -4023,6 +4077,137 @@ app.delete('/api/settings/call/custom-media', requireSettingsAuth, async (req, r
         return res.status(400).json({
             success: false,
             error: err?.message || 'Failed to clear custom call media.',
+        });
+    }
+});
+
+// ── MENU BRANDING MEDIA STUDIO (CUSTOM IMAGE + VIDEO PREVIEW / UPLOAD / RESET) ─
+app.get('/api/settings/menu-media/image', requireSettingsAuth, async (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        await menuMediaService.restoreCustomMenuMediaFromSupabase(cleanNumber).catch(() => {});
+        const desc = menuMediaService.getMenuImageDescriptor(cleanNumber);
+        if (!desc || !desc.filePath) {
+            return res.status(404).json({ success: false, error: 'Menu image not found.' });
+        }
+        res.setHeader('Content-Type', desc.mimeType || 'image/jpeg');
+        res.setHeader('Cache-Control', 'no-store');
+        return res.sendFile(desc.filePath);
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err?.message || 'Unable to load menu image.' });
+    }
+});
+
+app.get('/api/settings/menu-media/video', requireSettingsAuth, async (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        await menuMediaService.restoreCustomMenuMediaFromSupabase(cleanNumber).catch(() => {});
+        const desc = menuMediaService.getMenuVideoDescriptor(cleanNumber);
+        if (!desc || !desc.filePath) {
+            return res.status(404).json({ success: false, error: 'Menu video not found.' });
+        }
+        res.setHeader('Content-Type', desc.mimeType || 'video/mp4');
+        res.setHeader('Cache-Control', 'no-store');
+        return res.sendFile(desc.filePath, { acceptRanges: true });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err?.message || 'Unable to stream menu video.' });
+    }
+});
+
+app.post(
+    '/api/settings/menu-media',
+    requireSettingsAuth,
+    upload.fields([
+        { name: 'image', maxCount: 1 },
+        { name: 'video', maxCount: 1 },
+        { name: 'file', maxCount: 1 },
+    ]),
+    async (req, res) => {
+        try {
+            const cleanNumber = req.settingsNumber;
+            const imageFile = req.files?.image?.[0] || null;
+            const videoFile = req.files?.video?.[0] || null;
+            const genericFile = req.files?.file?.[0] || null;
+
+            const savedKinds = [];
+            let info = menuMediaService.getMenuMediaInfo(cleanNumber);
+
+            if (imageFile) {
+                info = await menuMediaService.saveCustomMenuMediaFile(
+                    cleanNumber,
+                    'image',
+                    imageFile.buffer,
+                    imageFile.originalname,
+                    imageFile.mimetype
+                );
+                savedKinds.push('Image');
+            }
+
+            if (videoFile) {
+                info = await menuMediaService.saveCustomMenuMediaFile(
+                    cleanNumber,
+                    'video',
+                    videoFile.buffer,
+                    videoFile.originalname,
+                    videoFile.mimetype
+                );
+                savedKinds.push('Video');
+            }
+
+            if (genericFile && !imageFile && !videoFile) {
+                const requestedKind = String(req.body?.kind || '').toLowerCase();
+                const inferredKind = requestedKind === 'video' || String(genericFile.mimetype || '').startsWith('video/')
+                    ? 'video'
+                    : 'image';
+                info = await menuMediaService.saveCustomMenuMediaFile(
+                    cleanNumber,
+                    inferredKind,
+                    genericFile.buffer,
+                    genericFile.originalname,
+                    genericFile.mimetype
+                );
+                savedKinds.push(inferredKind === 'video' ? 'Video' : 'Image');
+            }
+
+            if (savedKinds.length === 0) {
+                return res.status(400).json({
+                    success: false,
+                    error: 'Select a Menu Cover Image or Menu Header Video to upload.',
+                });
+            }
+
+            return res.json({
+                success: true,
+                menuMedia: info,
+                message: `Menu ${savedKinds.join(' & ')} updated successfully.`,
+            });
+        } catch (err) {
+            return res.status(400).json({
+                success: false,
+                error: err?.message || 'Failed to upload menu media.',
+            });
+        }
+    }
+);
+
+app.delete('/api/settings/menu-media', requireSettingsAuth, async (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        const kind = ['image', 'video', 'all'].includes(String(req.query?.kind || 'all').toLowerCase())
+            ? String(req.query?.kind || 'all').toLowerCase()
+            : 'all';
+        const info = await menuMediaService.clearCustomMenuMedia(cleanNumber, kind);
+        return res.json({
+            success: true,
+            menuMedia: info,
+            message: kind === 'all'
+                ? 'Reset Menu Image & Video back to defaults.'
+                : `Reset Menu ${kind === 'video' ? 'Video' : 'Image'} back to default.`,
+        });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err?.message || 'Failed to reset menu media.',
         });
     }
 });

@@ -20,6 +20,7 @@ const STYLE_LABELS = {
     '3': 'Classic Reply Buttons (.button3)',
     '4': 'Plain Text Only (.button4)',
     '5': 'Rich Swipeable Carousel (.button5)',
+    '6': 'Rich Message Buttons (.button6)',
 };
 
 async function applyButtonStyleSelection(sock, chatId, message, arg) {
@@ -70,22 +71,23 @@ async function bsetCommand(sock, chatId, message, args) {
     const cfg = loadConfig(sessionNumber);
     const arg = String(args[0] || '').trim();
 
-    if (!['1', '2', '3', '4', '5'].includes(arg)) {
+    if (!['1', '2', '3', '4', '5', '6'].includes(arg)) {
         const currentStyle = cfg.BUTTONMODE === 'off' ? '4' : (cfg.BUTTON_STYLE || '1');
         const text =
             `⚙️ *MENU & BUTTON STYLE SETTINGS*\n\n` +
             `Active Style: *${STYLE_LABELS[currentStyle] || STYLE_LABELS['1']}*\n\n` +
-            `Select an option or reply with *1*, *2*, *3*, *4*, or *5*:\n` +
+            `Select an option or reply with *1*–*6*:\n` +
             `*1.* ${STYLE_LABELS['1']}\n` +
             `*2.* ${STYLE_LABELS['2']}\n` +
             `*3.* ${STYLE_LABELS['3']}\n` +
             `*4.* ${STYLE_LABELS['4']}\n` +
-            `*5.* ${STYLE_LABELS['5']}\n\n` +
+            `*5.* ${STYLE_LABELS['5']}\n` +
+            `*6.* ${STYLE_LABELS['6']}\n\n` +
             `_Applies globally to .menu and all interactive bot commands._`;
 
         const compactText =
             `Active Style: *${STYLE_LABELS[currentStyle] || STYLE_LABELS['1']}*\n` +
-            `_Choose a layout below (or reply 1–5)._`;
+            `_Choose a layout below (or reply 1–6)._`;
 
         let sentMsg;
         if (cfg.BUTTONMODE !== 'off' && currentStyle !== '4') {
@@ -95,13 +97,14 @@ async function bsetCommand(sock, chatId, message, args) {
                 compactText,
                 footer: 'Powered By ZAID LTD.',
                 menuTitle: 'Choose Style',
-                sectionTitle: 'Button Layouts (1-5)',
+                sectionTitle: 'Button Layouts (1-6)',
                 singleMessage: true,
                 buttons: [
                     { id: '.bset 1', text: '1️⃣ Native Flow', description: 'Modern interactive tap cards' },
                     { id: '.bset 2', text: '2️⃣ List Drawer', description: 'Native WhatsApp sectioned menu drawer' },
                     { id: '.bset 3', text: '3️⃣ Classic Reply', description: 'Legacy 3-pill reply buttons' },
                     { id: '.bset 5', text: '5️⃣ Rich Carousel', description: 'Swipeable multi-card rich carousel' },
+                    { id: '.bset 6', text: '6️⃣ Rich Buttons', description: 'Media card banner with rich interactive buttons' },
                     { id: '.bset 4', text: '4️⃣ Plain Text', description: 'Clean text menu without buttons' },
                 ],
             }, { quoted: message });
@@ -121,13 +124,13 @@ async function bsetCommand(sock, chatId, message, args) {
 }
 
 /**
- * Intercept plain numeric replies ("1"-"5") sent right after .bset prompt or quoting it.
+ * Intercept plain numeric replies ("1"-"6") sent right after .bset prompt or quoting it.
  */
 async function handlePendingBsetReply(sock, chatId, message) {
     if (!sock || !chatId || !message?.message) return false;
     const m = message.message.ephemeralMessage?.message || message.message;
     const text = String(m.conversation || m.extendedTextMessage?.text || '').trim();
-    if (!/^[1-5]$/.test(text)) return false;
+    if (!/^[1-6]$/.test(text)) return false;
 
     const key = getBsetKey(sock, chatId);
     const pending = pendingBsetPrompts.get(key);
@@ -149,7 +152,7 @@ async function handlePendingBsetReply(sock, chatId, message) {
 bot({
     command: ['bset', 'bsettings', 'buttonset'],
     menuCommands: ['bset'],
-    description: 'Configure global menu & button styles (1-5)',
+    description: 'Configure global menu & button styles (1-6)',
     category: 'general',
 }, async (sock, chatId, message, args) => {
     await bsetCommand(sock, chatId, message, args);

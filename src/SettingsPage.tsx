@@ -6,6 +6,7 @@ import {
   Copy,
   Eye,
   EyeOff,
+  Image as ImageIcon,
   Loader2,
   Lock,
   LogOut,
@@ -18,10 +19,12 @@ import {
   PhoneOff,
   Radio,
   RefreshCw,
+  RotateCcw,
   Save,
   Shield,
   Sliders,
   Smartphone,
+  Sparkles,
   Trash2,
   Upload,
   User,
@@ -37,7 +40,7 @@ interface BotSettingsState {
   commandMode: 'public' | 'private';
   antiCall: 'decline' | 'block' | 'custom' | 'off';
   buttonMode: boolean;
-  buttonStyle: '1' | '2' | '3' | '4' | '5';
+  buttonStyle: '1' | '2' | '3' | '4' | '5' | '6';
 }
 
 interface AutoReactState {
@@ -100,6 +103,37 @@ interface CustomCallMediaInfo {
   captureVideoReceived: boolean;
 }
 
+interface BrandingState {
+  botName: string;
+  ownerName: string;
+  caption: string;
+  menuCaption: string;
+  autoStatusMsg: string;
+  menuMediaMode: 'both' | 'video' | 'image';
+}
+
+interface MenuMediaInfo {
+  hasCustomImage: boolean;
+  imageName: string | null;
+  imageMime: string;
+  imageSize: number;
+  hasDefaultImage: boolean;
+  defaultImageName: string;
+  defaultImageSize: number;
+  hasCustomVideo: boolean;
+  videoName: string | null;
+  videoMime: string;
+  videoSize: number;
+  hasDefaultVideo: boolean;
+  defaultVideoName: string;
+  defaultVideoSize: number;
+  mediaMode: 'both' | 'video' | 'image';
+  updatedAt: number | null;
+  syncedToSupabase?: boolean;
+  supabaseConfigured?: boolean;
+  supabaseError?: string | null;
+}
+
 interface SettingsApiResponse {
   success?: boolean;
   error?: string;
@@ -108,6 +142,8 @@ interface SettingsApiResponse {
   connected?: boolean;
   profile?: ProfileState;
   botSettings?: BotSettingsState;
+  branding?: BrandingState;
+  menuMedia?: MenuMediaInfo;
   customCallMedia?: CustomCallMediaInfo;
   autoReact?: AutoReactState;
   privacy?: PrivacyState;
@@ -324,6 +360,43 @@ export default function SettingsPage({
   const [audioUnlocked, setAudioUnlocked] = useState(true);
   const [micActive, setMicActive] = useState(false);
 
+  // Branding & Menu Media Studio state
+  const [branding, setBranding] = useState<BrandingState>({
+    botName: 'ZAID MD',
+    ownerName: 'ZAID LTD.',
+    caption: 'Powered By ZAID LTD.',
+    menuCaption: '',
+    autoStatusMsg: 'Viewed By ZAID MD — Powered By ZAID LTD.',
+    menuMediaMode: 'both',
+  });
+  const [savingBranding, setSavingBranding] = useState(false);
+  const [brandingMessage, setBrandingMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [menuMedia, setMenuMedia] = useState<MenuMediaInfo>({
+    hasCustomImage: false,
+    imageName: null,
+    imageMime: 'image/jpeg',
+    imageSize: 0,
+    hasDefaultImage: true,
+    defaultImageName: 'default-menu.jpg',
+    defaultImageSize: 0,
+    hasCustomVideo: false,
+    videoName: null,
+    videoMime: 'video/mp4',
+    videoSize: 0,
+    hasDefaultVideo: true,
+    defaultVideoName: 'default-menu.mp4',
+    defaultVideoSize: 0,
+    mediaMode: 'both',
+    updatedAt: null,
+  });
+  const [menuMediaVersion, setMenuMediaVersion] = useState<number>(1);
+  const [menuImageFile, setMenuImageFile] = useState<File | null>(null);
+  const [menuImagePreviewUrl, setMenuImagePreviewUrl] = useState<string | null>(null);
+  const [menuVideoFile, setMenuVideoFile] = useState<File | null>(null);
+  const [menuVideoPreviewUrl, setMenuVideoPreviewUrl] = useState<string | null>(null);
+  const [uploadingMenuMedia, setUploadingMenuMedia] = useState(false);
+  const [menuMediaMessage, setMenuMediaMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
   const playCtxRef = useRef<AudioContext | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
   const nextPlayTimeRef = useRef<number>(0);
@@ -334,6 +407,8 @@ export default function SettingsPage({
   const micCtxRef = useRef<AudioContext | null>(null);
   const micProcRef = useRef<ScriptProcessorNode | null>(null);
   const customVoiceInputRef = useRef<HTMLInputElement | null>(null);
+  const menuImageInputRef = useRef<HTMLInputElement | null>(null);
+  const menuVideoInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     listenEnabledRef.current = listenEnabled;
@@ -526,6 +601,11 @@ export default function SettingsPage({
         setProfileAboutInput(data.profile.about || '');
       }
       if (data.botSettings) setBotSettings(data.botSettings);
+      if (data.branding) setBranding(data.branding);
+      if (data.menuMedia) {
+        setMenuMedia(data.menuMedia);
+        setMenuMediaVersion((v) => v + 1);
+      }
       if (data.customCallMedia) {
         setCallState((prev) => ({ ...prev, customCallMedia: data.customCallMedia }));
       }
@@ -613,13 +693,15 @@ export default function SettingsPage({
   useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (menuImagePreviewUrl) URL.revokeObjectURL(menuImagePreviewUrl);
+      if (menuVideoPreviewUrl) URL.revokeObjectURL(menuVideoPreviewUrl);
       if (levelDecayRef.current) window.clearTimeout(levelDecayRef.current);
       if (playCtxRef.current) {
         playCtxRef.current.close().catch(() => {});
       }
       stopMicCapture(false);
     };
-  }, [previewUrl, stopMicCapture]);
+  }, [previewUrl, menuImagePreviewUrl, menuVideoPreviewUrl, stopMicCapture]);
 
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
@@ -694,6 +776,159 @@ export default function SettingsPage({
       setBotMessage({ type: 'err', text: err instanceof Error ? err.message : 'Save failed.' });
     } finally {
       setSavingBot(false);
+    }
+  }
+
+  function formatMediaBytes(bytes: number) {
+    if (!bytes || bytes <= 0) return 'Default';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  async function handleSaveBranding(e: FormEvent) {
+    e.preventDefault();
+    if (!token) return;
+    setSavingBranding(true);
+    setBrandingMessage(null);
+    try {
+      const res = await fetch('/api/settings/config', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ branding }),
+      });
+      if (res.status === 401) {
+        onLogout();
+        return;
+      }
+      const data = (await res.json()) as SettingsApiResponse;
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to save branding & captions.');
+      }
+      if (data.branding) setBranding(data.branding);
+      if (data.menuMedia) setMenuMedia(data.menuMedia);
+      setBrandingMessage({ type: 'ok', text: 'Branding, menu captions, and media display mode saved.' });
+    } catch (err) {
+      setBrandingMessage({ type: 'err', text: err instanceof Error ? err.message : 'Save failed.' });
+    } finally {
+      setSavingBranding(false);
+    }
+  }
+
+  function handleMenuImageFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] || null;
+    if (menuImagePreviewUrl) URL.revokeObjectURL(menuImagePreviewUrl);
+    setMenuImageFile(file);
+    setMenuImagePreviewUrl(file ? URL.createObjectURL(file) : null);
+    setMenuMediaMessage(null);
+  }
+
+  function handleMenuVideoFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] || null;
+    if (menuVideoPreviewUrl) URL.revokeObjectURL(menuVideoPreviewUrl);
+    setMenuVideoFile(file);
+    setMenuVideoPreviewUrl(file ? URL.createObjectURL(file) : null);
+    setMenuMediaMessage(null);
+  }
+
+  async function handleUploadMenuMedia(e: FormEvent) {
+    e.preventDefault();
+    if (!token) return;
+    if (!menuImageFile && !menuVideoFile) {
+      setMenuMediaMessage({ type: 'err', text: 'Select a Menu Cover Image or Menu Header Video first.' });
+      return;
+    }
+    setUploadingMenuMedia(true);
+    setMenuMediaMessage(null);
+    try {
+      const fd = new FormData();
+      if (menuImageFile) fd.append('image', menuImageFile);
+      if (menuVideoFile) fd.append('video', menuVideoFile);
+
+      const res = await fetch('/api/settings/menu-media', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+      });
+      if (res.status === 401) {
+        onLogout();
+        return;
+      }
+      const data = (await res.json()) as SettingsApiResponse;
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to upload menu media.');
+      }
+      if (data.menuMedia) setMenuMedia(data.menuMedia);
+      setMenuMediaVersion((v) => v + 1);
+      setMenuImageFile(null);
+      setMenuVideoFile(null);
+      if (menuImagePreviewUrl) {
+        URL.revokeObjectURL(menuImagePreviewUrl);
+        setMenuImagePreviewUrl(null);
+      }
+      if (menuVideoPreviewUrl) {
+        URL.revokeObjectURL(menuVideoPreviewUrl);
+        setMenuVideoPreviewUrl(null);
+      }
+      if (menuImageInputRef.current) menuImageInputRef.current.value = '';
+      if (menuVideoInputRef.current) menuVideoInputRef.current.value = '';
+      setMenuMediaMessage({ type: 'ok', text: data.message || 'Menu media saved.' });
+    } catch (err) {
+      setMenuMediaMessage({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Menu media upload failed.',
+      });
+    } finally {
+      setUploadingMenuMedia(false);
+    }
+  }
+
+  async function handleResetMenuMedia(kind: 'image' | 'video' | 'all') {
+    if (!token) return;
+    setUploadingMenuMedia(true);
+    setMenuMediaMessage(null);
+    try {
+      const res = await fetch(`/api/settings/menu-media?kind=${encodeURIComponent(kind)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.status === 401) {
+        onLogout();
+        return;
+      }
+      const data = (await res.json()) as SettingsApiResponse;
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to reset menu media.');
+      }
+      if (data.menuMedia) setMenuMedia(data.menuMedia);
+      setMenuMediaVersion((v) => v + 1);
+      if (kind === 'image' || kind === 'all') {
+        setMenuImageFile(null);
+        if (menuImagePreviewUrl) {
+          URL.revokeObjectURL(menuImagePreviewUrl);
+          setMenuImagePreviewUrl(null);
+        }
+        if (menuImageInputRef.current) menuImageInputRef.current.value = '';
+      }
+      if (kind === 'video' || kind === 'all') {
+        setMenuVideoFile(null);
+        if (menuVideoPreviewUrl) {
+          URL.revokeObjectURL(menuVideoPreviewUrl);
+          setMenuVideoPreviewUrl(null);
+        }
+        if (menuVideoInputRef.current) menuVideoInputRef.current.value = '';
+      }
+      setMenuMediaMessage({ type: 'ok', text: data.message || 'Reset to default menu media.' });
+    } catch (err) {
+      setMenuMediaMessage({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Reset failed.',
+      });
+    } finally {
+      setUploadingMenuMedia(false);
     }
   }
 
@@ -1521,6 +1756,7 @@ export default function SettingsPage({
                   <option value="2">Sectioned List Drawer (.bset 2)</option>
                   <option value="3">Classic Legacy Reply Buttons (.bset 3)</option>
                   <option value="5">Rich Swipeable Carousel (.bset 5)</option>
+                  <option value="6">Rich Message Buttons (.bset 6)</option>
                   <option value="4">Plain Text Only (.bset 4)</option>
                 </select>
               </div>
@@ -1961,6 +2197,315 @@ export default function SettingsPage({
             <span>Apply Privacy to WhatsApp</span>
           </button>
         </form>
+      </div>
+
+      {/* Full Bot Branding, Captions & Dual Menu Media Studio (Image + Video) */}
+      <div className="bg-[#121a24] border border-slate-800 rounded-xl p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div className="flex items-center gap-2.5">
+            <Sparkles className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+            <div>
+              <h2 className="text-base font-semibold text-white">Bot Branding &amp; Menu Media Studio</h2>
+              <p className="text-xs text-slate-400">
+                Customize bot identity, menu captions, auto-status reply, and upload both a Menu Image and Menu Video for Rich Carousel (.bset 5) and Meta Sheets (.metamenu).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left: Identity & Captions Form */}
+          <form onSubmit={handleSaveBranding} className="lg:col-span-5 space-y-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label htmlFor="brand-bot-name" className="block text-xs font-medium text-slate-300">
+                  Bot Name
+                </label>
+                <input
+                  id="brand-bot-name"
+                  type="text"
+                  maxLength={48}
+                  value={branding.botName}
+                  onChange={(e) => setBranding((prev) => ({ ...prev, botName: e.target.value }))}
+                  placeholder="ZAID MD"
+                  className="w-full h-10 px-3 bg-[#0b1118] border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="brand-owner-name" className="block text-xs font-medium text-slate-300">
+                  Owner / Brand Title
+                </label>
+                <input
+                  id="brand-owner-name"
+                  type="text"
+                  maxLength={48}
+                  value={branding.ownerName}
+                  onChange={(e) => setBranding((prev) => ({ ...prev, ownerName: e.target.value }))}
+                  placeholder="ZAID LTD."
+                  className="w-full h-10 px-3 bg-[#0b1118] border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="brand-footer-caption" className="block text-xs font-medium text-slate-300">
+                Footer &amp; Auto-Media Caption
+              </label>
+              <input
+                id="brand-footer-caption"
+                type="text"
+                maxLength={140}
+                value={branding.caption}
+                onChange={(e) => setBranding((prev) => ({ ...prev, caption: e.target.value }))}
+                placeholder="Powered By ZAID LTD."
+                className="w-full h-10 px-3 bg-[#0b1118] border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="brand-menu-caption" className="block text-xs font-medium text-slate-300">
+                Menu Intro Caption (Optional)
+              </label>
+              <textarea
+                id="brand-menu-caption"
+                rows={2}
+                maxLength={280}
+                value={branding.menuCaption}
+                onChange={(e) => setBranding((prev) => ({ ...prev, menuCaption: e.target.value }))}
+                placeholder="Select a category below to browse commands."
+                className="w-full p-2.5 bg-[#0b1118] border border-slate-700 rounded-lg text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500 resize-none"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="brand-status-msg" className="block text-xs font-medium text-slate-300">
+                Auto-Status Reply Text
+              </label>
+              <input
+                id="brand-status-msg"
+                type="text"
+                maxLength={200}
+                value={branding.autoStatusMsg}
+                onChange={(e) => setBranding((prev) => ({ ...prev, autoStatusMsg: e.target.value }))}
+                placeholder="Viewed By ZAID MD — Powered By ZAID LTD."
+                className="w-full h-10 px-3 bg-[#0b1118] border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="brand-media-mode" className="block text-xs font-medium text-slate-300">
+                Menu Media Display Mode
+              </label>
+              <select
+                id="brand-media-mode"
+                value={branding.menuMediaMode}
+                onChange={(e) =>
+                  setBranding((prev) => ({
+                    ...prev,
+                    menuMediaMode: e.target.value as BrandingState['menuMediaMode'],
+                  }))
+                }
+                className="w-full h-10 px-3 bg-[#0b1118] border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500"
+              >
+                <option value="both">Auto (Show Both Video &amp; Image in Carousel)</option>
+                <option value="video">Prefer Menu Header Video in Single Menus</option>
+                <option value="image">Prefer Menu Cover Image Only</option>
+              </select>
+            </div>
+
+            {brandingMessage && (
+              <div
+                className={`p-3 rounded-lg text-xs border ${
+                  brandingMessage.type === 'ok'
+                    ? 'bg-emerald-950/40 border-emerald-700/60 text-emerald-200'
+                    : 'bg-red-950/40 border-red-800/70 text-red-200'
+                }`}
+              >
+                {brandingMessage.text}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={savingBranding}
+              className="w-full h-10 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
+            >
+              {savingBranding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              <span>Save Branding &amp; Captions</span>
+            </button>
+          </form>
+
+          {/* Right: Dual Menu Cover Image + Menu Header Video Studio */}
+          <form onSubmit={handleUploadMenuMedia} className="lg:col-span-7 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Slot 1: Menu Cover Image */}
+              <div className="bg-[#0b1118] border border-slate-800 rounded-xl p-3.5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <ImageIcon className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                    <span className="text-xs font-semibold text-white truncate">Menu Cover Image</span>
+                  </div>
+                  <span className="text-[11px] font-mono tabular-nums text-slate-400 shrink-0">
+                    {menuMedia.hasCustomImage ? formatMediaBytes(menuMedia.imageSize) : 'Default'}
+                  </span>
+                </div>
+
+                <div className="aspect-[16/10] w-full rounded-lg bg-[#121a24] border border-slate-800 overflow-hidden flex items-center justify-center">
+                  {menuImagePreviewUrl ? (
+                    <img
+                      src={menuImagePreviewUrl}
+                      alt="Selected Menu Cover Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : token ? (
+                    <img
+                      key={`menu-img-${menuMediaVersion}`}
+                      src={`/api/settings/menu-media/image?token=${encodeURIComponent(token)}&v=${menuMediaVersion}`}
+                      alt="Active Menu Cover"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : null}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <span className="truncate font-mono">
+                    {menuMedia.hasCustomImage ? menuMedia.imageName : menuMedia.defaultImageName}
+                  </span>
+                  {menuMedia.hasCustomImage && (
+                    <button
+                      type="button"
+                      disabled={uploadingMenuMedia}
+                      onClick={() => handleResetMenuMedia('image')}
+                      className="text-slate-300 hover:text-white underline inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
+                    >
+                      <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                      <span>Reset</span>
+                    </button>
+                  )}
+                </div>
+
+                <input
+                  ref={menuImageInputRef}
+                  id="menu-cover-image-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleMenuImageFileChange}
+                  className="block w-full text-xs text-slate-300 file:mr-2.5 file:py-1.5 file:px-2.5 file:rounded-lg file:border file:border-slate-700 file:text-xs file:font-medium file:bg-[#121a24] file:text-slate-200 hover:file:bg-slate-800"
+                />
+              </div>
+
+              {/* Slot 2: Menu Header Video */}
+              <div className="bg-[#0b1118] border border-slate-800 rounded-xl p-3.5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Video className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                    <span className="text-xs font-semibold text-white truncate">Menu Header Video</span>
+                  </div>
+                  <span className="text-[11px] font-mono tabular-nums text-slate-400 shrink-0">
+                    {menuMedia.hasCustomVideo ? formatMediaBytes(menuMedia.videoSize) : 'Default'}
+                  </span>
+                </div>
+
+                <div className="aspect-[16/10] w-full rounded-lg bg-[#121a24] border border-slate-800 overflow-hidden flex items-center justify-center">
+                  {menuVideoPreviewUrl ? (
+                    <video
+                      src={menuVideoPreviewUrl}
+                      controls
+                      muted
+                      loop
+                      playsInline
+                      className="w-full h-full object-cover"
+                    />
+                  ) : token && (menuMedia.hasCustomVideo || menuMedia.hasDefaultVideo) ? (
+                    <video
+                      key={`menu-vid-${menuMediaVersion}`}
+                      src={`/api/settings/menu-media/video?token=${encodeURIComponent(token)}&v=${menuMediaVersion}`}
+                      controls
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="px-4 text-center space-y-1.5">
+                      <Video className="w-6 h-6 text-slate-600 mx-auto" aria-hidden="true" />
+                      <p className="text-[11px] text-slate-500">
+                        Upload an MP4 video below to enable Video + Image Rich Carousels.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <span className="truncate font-mono">
+                    {menuMedia.hasCustomVideo ? menuMedia.videoName : menuMedia.defaultVideoName}
+                  </span>
+                  {menuMedia.hasCustomVideo && (
+                    <button
+                      type="button"
+                      disabled={uploadingMenuMedia}
+                      onClick={() => handleResetMenuMedia('video')}
+                      className="text-slate-300 hover:text-white underline inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
+                    >
+                      <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                      <span>Reset</span>
+                    </button>
+                  )}
+                </div>
+
+                <input
+                  ref={menuVideoInputRef}
+                  id="menu-header-video-input"
+                  type="file"
+                  accept="video/mp4,video/quicktime,video/webm"
+                  onChange={handleMenuVideoFileChange}
+                  className="block w-full text-xs text-slate-300 file:mr-2.5 file:py-1.5 file:px-2.5 file:rounded-lg file:border file:border-slate-700 file:text-xs file:font-medium file:bg-[#121a24] file:text-slate-200 hover:file:bg-slate-800"
+                />
+              </div>
+            </div>
+
+            {menuMediaMessage && (
+              <div
+                className={`p-3 rounded-lg text-xs border ${
+                  menuMediaMessage.type === 'ok'
+                    ? 'bg-emerald-950/40 border-emerald-700/60 text-emerald-200'
+                    : 'bg-red-950/40 border-red-800/70 text-red-200'
+                }`}
+              >
+                {menuMediaMessage.text}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[11px] text-slate-400">
+                Style 5 Carousel &amp; <span className="font-mono text-slate-200">.metamenu</span> show both Video &amp; Image together in one swipeable message.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                {(menuMedia.hasCustomImage || menuMedia.hasCustomVideo) && (
+                  <button
+                    type="button"
+                    disabled={uploadingMenuMedia}
+                    onClick={() => handleResetMenuMedia('all')}
+                    className="px-3 h-9 text-xs font-medium bg-[#0b1118] hover:bg-slate-800 border border-slate-700 disabled:opacity-50 text-slate-300 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Reset All</span>
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={uploadingMenuMedia || (!menuImageFile && !menuVideoFile)}
+                  className="px-4 h-9 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                >
+                  {uploadingMenuMedia ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                  <span>Save Menu Image &amp; Video</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
 
       {/* Live Call Studio (Custom Calls + Real-Time Peer Voice + 9:16 HD Video) */}
