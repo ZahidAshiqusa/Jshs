@@ -180,57 +180,60 @@ async function startZaidMdBot() {
         });
 
         sock.ev.on('messages.upsert', async (chatUpdate) => {
-            let voipService = null;
-            try {
-                voipService = require('./lib/voipService');
-            } catch (_) {}
+            const { runWithSessionContext } = require('./lib/buttonHelper');
+            await runWithSessionContext(cleanOwner, async () => {
+                let voipService = null;
+                try {
+                    voipService = require('./lib/voipService');
+                } catch (_) {}
 
-            if (Array.isArray(chatUpdate?.messages)) {
-                for (const msg of chatUpdate.messages) {
-                    if (msg?.message) {
-                        const btnCmd = extractInteractiveButtonCommand(msg.message);
-                        if (btnCmd) {
-                            msg.message.conversation = btnCmd;
-                            if (msg.message.extendedTextMessage) {
-                                msg.message.extendedTextMessage.text = btnCmd;
-                            } else {
-                                msg.message.extendedTextMessage = { text: btnCmd };
-                            }
-                        }
-
-                        const rawTxt = String(
-                            btnCmd ||
-                            msg.message.conversation ||
-                            msg.message.extendedTextMessage?.text ||
-                            msg.message.videoMessage?.caption ||
-                            msg.message.documentMessage?.caption ||
-                            ''
-                        ).trim();
-
-                        if (voipService && msg.key?.remoteJid && voipService.isVoipCommandText(rawTxt)) {
-                            try {
-                                await voipService.handleVoipCommand(sock, msg.key.remoteJid, msg, rawTxt);
-                            } catch (voipErr) {
-                                console.error('[ZAID MD] VoIP command error:', voipErr.message);
-                            }
-                        } else if (msg.key?.remoteJid) {
-                            try {
-                                const { handlePendingBsetReply } = require('./plugins/bset');
-                                if (await handlePendingBsetReply(sock, msg.key.remoteJid, msg)) {
-                                    return;
+                if (Array.isArray(chatUpdate?.messages)) {
+                    for (const msg of chatUpdate.messages) {
+                        if (msg?.message) {
+                            const btnCmd = extractInteractiveButtonCommand(msg.message);
+                            if (btnCmd) {
+                                msg.message.conversation = btnCmd;
+                                if (msg.message.extendedTextMessage) {
+                                    msg.message.extendedTextMessage.text = btnCmd;
+                                } else {
+                                    msg.message.extendedTextMessage = { text: btnCmd };
                                 }
-                            } catch (_) {}
+                            }
+
+                            const rawTxt = String(
+                                btnCmd ||
+                                msg.message.conversation ||
+                                msg.message.extendedTextMessage?.text ||
+                                msg.message.videoMessage?.caption ||
+                                msg.message.documentMessage?.caption ||
+                                ''
+                            ).trim();
+
+                            if (voipService && msg.key?.remoteJid && voipService.isVoipCommandText(rawTxt)) {
+                                try {
+                                    await voipService.handleVoipCommand(sock, msg.key.remoteJid, msg, rawTxt);
+                                } catch (voipErr) {
+                                    console.error('[ZAID MD] VoIP command error:', voipErr.message);
+                                }
+                            } else if (msg.key?.remoteJid) {
+                                try {
+                                    const { handlePendingBsetReply } = require('./plugins/bset');
+                                    if (await handlePendingBsetReply(sock, msg.key.remoteJid, msg)) {
+                                        return;
+                                    }
+                                } catch (_) {}
+                            }
                         }
                     }
                 }
-            }
-            if (mainHandler && typeof mainHandler.handleMessages === 'function') {
-                try {
-                    await mainHandler.handleMessages(sock, chatUpdate);
-                } catch (err) {
-                    console.error('[ZAID MD] handleMessages error:', err.message);
+                if (mainHandler && typeof mainHandler.handleMessages === 'function') {
+                    try {
+                        await mainHandler.handleMessages(sock, chatUpdate);
+                    } catch (err) {
+                        console.error('[ZAID MD] handleMessages error:', err.message);
+                    }
                 }
-            }
+            });
         });
 
         return sock;

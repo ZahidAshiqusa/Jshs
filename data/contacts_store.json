@@ -1,7 +1,25 @@
 {
-  "total": 2724,
-  "updatedAt": "2026-12-14T08:48:32.838Z",
+  "total": 3040,
+  "updatedAt": "2026-12-18T10:42:15.332Z",
   "contacts": [
+    {
+      "number": "93783604781",
+      "jid": "93783604781@s.whatsapp.net",
+      "name": "‌",
+      "notify": "‌",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923143540673",
+      "jid": "923143540673@s.whatsapp.net",
+      "name": "‎ \n\n\n\n\n\n\n\n\n\n\n\nPROFESSOR🙂",
+      "notify": "‎ \n\n\n\n\n\n\n\n\n\n\n\nPROFESSOR🙂",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343620
+    },
     {
       "number": "917052473994",
       "jid": "917052473994@s.whatsapp.net",
@@ -46,6 +64,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923245429872",
+      "jid": "923245429872@s.whatsapp.net",
+      "name": "---√[haider]{ali}-^√🩷---",
+      "notify": "---√[haider]{ali}-^√🩷---",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923229346606",
@@ -174,6 +201,33 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923086291922",
+      "jid": "923086291922@s.whatsapp.net",
+      "name": ".",
+      "notify": ".",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923463859499",
+      "jid": "923463859499@s.whatsapp.net",
+      "name": ".",
+      "notify": ".",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923476316386",
+      "jid": "923476316386@s.whatsapp.net",
+      "name": ".",
+      "notify": ".",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "240222643824",
       "jid": "240222643824@s.whatsapp.net",
       "name": ".  I  L  U  S  T  E   .",
@@ -181,6 +235,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923316261914",
+      "jid": "923316261914@s.whatsapp.net",
+      "name": ". your sk",
+      "notify": ". your sk",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "94741472190",
@@ -246,6 +309,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923012789422",
+      "jid": "923012789422@s.whatsapp.net",
+      "name": "...",
+      "notify": "...",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "94763799876",
       "jid": "94763799876@s.whatsapp.net",
       "name": ".....",
@@ -264,6 +336,15 @@
       "updatedAt": 1796982593522
     },
     {
+      "number": "923249472034",
+      "jid": "923249472034@s.whatsapp.net",
+      "name": ".....",
+      "notify": ".....",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "905313300567",
       "jid": "905313300567@s.whatsapp.net",
       "name": "......",
@@ -271,6 +352,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923283619143",
+      "jid": "923283619143@s.whatsapp.net",
+      "name": "..7👑",
+      "notify": "..7👑",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "50940751534",
@@ -307,6 +397,24 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620609
+    },
+    {
+      "number": "923420188399",
+      "jid": "923420188399@s.whatsapp.net",
+      "name": ".a",
+      "notify": ".a",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923558153786",
+      "jid": "923558153786@s.whatsapp.net",
+      "name": ".baki",
+      "notify": ".baki",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923332037929",
@@ -370,6 +478,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923473746364",
+      "jid": "923473746364@s.whatsapp.net",
+      "name": "꧁༒☬باغی☠جٹ☠︎ برادری☬༒꧂",
+      "notify": "꧁༒☬باغی☠جٹ☠︎ برادری☬༒꧂",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923104826256",
@@ -451,6 +568,24 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923361830916",
+      "jid": "923361830916@s.whatsapp.net",
+      "name": "\"Mian G\"",
+      "notify": "\"Mian G\"",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
+      "number": "923259430512",
+      "jid": "923259430512@s.whatsapp.net",
+      "name": "\"سایۂ خدائے ذوالجلال\"",
+      "notify": "\"سایۂ خدائے ذوالجلال\"",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923711905701",
@@ -858,6 +993,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923283732232",
+      "jid": "923283732232@s.whatsapp.net",
+      "name": "*⎯꯭̽ ๏̚Ꮿⴄᷱ᪳𝛆̽꧊ꝛ̴ׅ⎯꯭̽✩*💓🚩",
+      "notify": "*⎯꯭̽ ๏̚Ꮿⴄᷱ᪳𝛆̽꧊ꝛ̴ׅ⎯꯭̽✩*💓🚩",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923035325734",
       "jid": "923035325734@s.whatsapp.net",
       "name": "*❥𝙈𝙖𝙡𝙖𝙣𝙜 𝙏𝙇𝙋 ♥︎☆^*🕊️",
@@ -865,6 +1009,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923498233116",
+      "jid": "923498233116@s.whatsapp.net",
+      "name": "*Malik Saeed king*",
+      "notify": "*Malik Saeed king*",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923274977655",
@@ -883,6 +1036,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923422096763",
+      "jid": "923422096763@s.whatsapp.net",
+      "name": "*꯭̽͟ 𓆰⟵̠̽𝐀𝐇᭄𝐌i",
+      "notify": "*꯭̽͟ 𓆰⟵̠̽𝐀𝐇᭄𝐌i",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923155303521",
@@ -930,6 +1092,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923454085101",
+      "jid": "923454085101@s.whatsapp.net",
+      "name": "•Ṡ𝒑ⲉc𝙞ā𝙡💕you",
+      "notify": "•Ṡ𝒑ⲉc𝙞ā𝙡💕you",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "27652953078",
       "jid": "27652953078@s.whatsapp.net",
       "name": "`@leo",
@@ -937,6 +1108,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699559
+    },
+    {
+      "number": "923290357128",
+      "jid": "923290357128@s.whatsapp.net",
+      "name": "`•𝕼𝖚𝖎𝖊𝖙𝕾𝖙𝖔𝖗𝖒•`",
+      "notify": "`•𝕼𝖚𝖎𝖊𝖙𝕾𝖙𝖔𝖗𝖒•`",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "50943738073",
@@ -955,6 +1135,24 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620609
+    },
+    {
+      "number": "923455376663",
+      "jid": "923455376663@s.whatsapp.net",
+      "name": "ꜛ⤸🇲ᴜ͢ʜᴀ͢ᴍ̽ᴍᴀ͢ᴅ֟ 🇮ʟ̬ʏ͢ᴀ͢s̬",
+      "notify": "ꜛ⤸🇲ᴜ͢ʜᴀ͢ᴍ̽ᴍᴀ͢ᴅ֟ 🇮ʟ̬ʏ͢ᴀ͢s̬",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923296350188",
+      "jid": "923296350188@s.whatsapp.net",
+      "name": "→⁠_⁠→ ᏗᏝᎧᏁᏋ ᏰᎧᎩ ←⁠_⁠←",
+      "notify": "→⁠_⁠→ ᏗᏝᎧᏁᏋ ᏰᎧᎩ ←⁠_⁠←",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "13135550002",
@@ -1209,6 +1407,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923114285641",
+      "jid": "923114285641@s.whatsapp.net",
+      "name": "~•𝐓𝐚𝐥𝐡𝐚 𝐑𝐚𝐣𝐩𝐮𝐭•~",
+      "notify": "~•𝐓𝐚𝐥𝐡𝐚 𝐑𝐚𝐣𝐩𝐮𝐭•~",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923710574179",
       "jid": "923710574179@s.whatsapp.net",
       "name": "~░▒▓█►─═  Anas ═─◄",
@@ -1263,6 +1470,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923025561708",
+      "jid": "923025561708@s.whatsapp.net",
+      "name": "~Sami",
+      "notify": "~Sami",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923020965624",
       "jid": "923020965624@s.whatsapp.net",
       "name": "~Z",
@@ -1279,6 +1495,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923294539776",
+      "jid": "923294539776@s.whatsapp.net",
+      "name": "⎯꯭᪳ •𓆩𝑫𝛯𝛭𝛩𝜨 Ꮤ𝛩Ꮮᖴ ꭗʈ -𝆭͢𓆪•\n\n\n\n\n\n\n\n\n\n𓆩𝛴𝐺𝛩𝐽𝛪𝑆𝛵 𝛪𝛱𝑆𝛪𝐷𝛴𓆪",
+      "notify": "⎯꯭᪳ •𓆩𝑫𝛯𝛭𝛩𝜨 Ꮤ𝛩Ꮮᖴ ꭗʈ -𝆭͢𓆪•\n\n\n\n\n\n\n\n\n\n𓆩𝛴𝐺𝛩𝐽𝛪𝑆𝛵 𝛪𝛱𝑆𝛪𝐷𝛴𓆪",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923317583619",
@@ -1342,6 +1567,24 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923447292641",
+      "jid": "923447292641@s.whatsapp.net",
+      "name": "♟️",
+      "notify": "♟️",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923332731702",
+      "jid": "923332731702@s.whatsapp.net",
+      "name": "♠",
+      "notify": "♠",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923091142159",
@@ -1470,6 +1713,15 @@
       "updatedAt": 1797067699559
     },
     {
+      "number": "923000899469",
+      "jid": "923000899469@s.whatsapp.net",
+      "name": "✌️",
+      "notify": "✌️",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923042635115",
       "jid": "923042635115@s.whatsapp.net",
       "name": "✌️Azad✌️",
@@ -1515,6 +1767,15 @@
       "updatedAt": 1797067698775
     },
     {
+      "number": "2349037160510",
+      "jid": "2349037160510@s.whatsapp.net",
+      "name": "✨🧊",
+      "notify": "✨🧊",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "2349150729110",
       "jid": "2349150729110@s.whatsapp.net",
       "name": "✨shadow prince✨",
@@ -1549,6 +1810,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923147919019",
+      "jid": "923147919019@s.whatsapp.net",
+      "name": "❣️🌹AS🌹❣️",
+      "notify": "❣️🌹AS🌹❣️",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923430324102",
@@ -1677,6 +1947,15 @@
       "updatedAt": 1796980620609
     },
     {
+      "number": "923326257313",
+      "jid": "923326257313@s.whatsapp.net",
+      "name": "⠀  ︎ ︎⠀ ⠀  ︎ ︎⠀",
+      "notify": "⠀  ︎ ︎⠀ ⠀  ︎ ︎⠀",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "918860123702",
       "jid": "918860123702@s.whatsapp.net",
       "name": "𝆺𝅥⃝🧸 ⃪ͥ͢ ᷟ𝐒ɑ֟͜ƞ፝͡𝛛𝛆֟𝛆p🌷.⃟‌",
@@ -1758,6 +2037,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923014900908",
+      "jid": "923014900908@s.whatsapp.net",
+      "name": "🎃",
+      "notify": "🎃",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "263789336330",
       "jid": "263789336330@s.whatsapp.net",
       "name": "🎭♧$ĶĒŇĞ ĐØŇ♧🎭",
@@ -1774,6 +2062,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923041808307",
+      "jid": "923041808307@s.whatsapp.net",
+      "name": "🏴👑ڈوگر💯🚩",
+      "notify": "🏴👑ڈوگر💯🚩",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "94764973545",
@@ -1884,6 +2181,24 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923704312300",
+      "jid": "923704312300@s.whatsapp.net",
+      "name": "💔💔💔",
+      "notify": "💔💔💔",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
+      "number": "923249403787",
+      "jid": "923249403787@s.whatsapp.net",
+      "name": "💕",
+      "notify": "💕",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923451908063",
       "jid": "923451908063@s.whatsapp.net",
       "name": "💕⃝🕊️ 𝗖𝘂𝘁𝗲 𝗕𝗼𝘆 💕⃝🕊️",
@@ -1891,6 +2206,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923320439762",
+      "jid": "923320439762@s.whatsapp.net",
+      "name": "💖 ꧁༒☬𝓐𝓱𝓶𝓮𝓭 𝓚𝓲𝓝𝓖☬༒꧂ 💖",
+      "notify": "💖 ꧁༒☬𝓐𝓱𝓶𝓮𝓭 𝓚𝓲𝓝𝓖☬༒꧂ 💖",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "25377512838",
@@ -1936,6 +2260,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923339254229",
+      "jid": "923339254229@s.whatsapp.net",
+      "name": "💞",
+      "notify": "💞",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923011417941",
@@ -2154,6 +2487,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923107634366",
+      "jid": "923107634366@s.whatsapp.net",
+      "name": "🖤",
+      "notify": "🖤",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923088443119",
       "jid": "923088443119@s.whatsapp.net",
       "name": "🖤 love is pain 💔",
@@ -2172,6 +2514,15 @@
       "updatedAt": 1796980620609
     },
     {
+      "number": "923132591417",
+      "jid": "923132591417@s.whatsapp.net",
+      "name": "🖤⃟✰ Tᴀʟʜᴀ ✰⃟🖤",
+      "notify": "🖤⃟✰ Tᴀʟʜᴀ ✰⃟🖤",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923190343450",
       "jid": "923190343450@s.whatsapp.net",
       "name": "🤍",
@@ -2179,6 +2530,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699556
+    },
+    {
+      "number": "923206760224",
+      "jid": "923206760224@s.whatsapp.net",
+      "name": "🤍",
+      "notify": "🤍",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923159796302",
@@ -2226,6 +2586,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "918427372303",
+      "jid": "918427372303@s.whatsapp.net",
+      "name": "🤫",
+      "notify": "🤫",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923135956241",
       "jid": "923135956241@s.whatsapp.net",
       "name": "🤲🏻👈🏻آنلائن قرآن آکیڈمی 👉🏻",
@@ -2233,6 +2602,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923404460318",
+      "jid": "923404460318@s.whatsapp.net",
+      "name": "🤳👈,, Sultan,,😍🖤",
+      "notify": "🤳👈,, Sultan,,😍🖤",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923260277242",
@@ -2289,6 +2667,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923298505775",
+      "jid": "923298505775@s.whatsapp.net",
+      "name": "🥰ㅤH A n Z ل Aㅤꨄ",
+      "notify": "🥰ㅤH A n Z ل Aㅤꨄ",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923027759855",
       "jid": "923027759855@s.whatsapp.net",
       "name": "🥷🫵🥷Diljale Malik 🥷🫵🥷",
@@ -2323,6 +2710,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923203690506",
+      "jid": "923203690506@s.whatsapp.net",
+      "name": "🦇",
+      "notify": "🦇",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923426124359",
@@ -2368,6 +2764,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923154944288",
+      "jid": "923154944288@s.whatsapp.net",
+      "name": "🫀 My Last Hope ♾️❤️",
+      "notify": "🫀 My Last Hope ♾️❤️",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923437758142",
@@ -2449,6 +2854,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923337261686",
+      "jid": "923337261686@s.whatsapp.net",
+      "name": "😈 DEFAULT BROKEN 😈",
+      "notify": "😈 DEFAULT BROKEN 😈",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923365031832",
@@ -2604,6 +3018,15 @@
       "updatedAt": 1797067699556
     },
     {
+      "number": "923705608285",
+      "jid": "923705608285@s.whatsapp.net",
+      "name": "🝐꯭ ★᭄ⱶ֟ؖ۬꧊𝛂͜𝛅𝛅𝛂͍𝆭𝝶 ♡⃟ٖٜٖ🍷",
+      "notify": "🝐꯭ ★᭄ⱶ֟ؖ۬꧊𝛂͜𝛅𝛅𝛂͍𝆭𝝶 ♡⃟ٖٜٖ🍷",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923038446036",
       "jid": "923038446036@s.whatsapp.net",
       "name": "$$$",
@@ -2649,6 +3072,15 @@
       "updatedAt": 1797067698778
     },
     {
+      "number": "923282716761",
+      "jid": "923282716761@s.whatsapp.net",
+      "name": "03282716761",
+      "notify": "03282716761",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "93705907754",
       "jid": "93705907754@s.whatsapp.net",
       "name": "0705907754",
@@ -2656,6 +3088,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923248092053",
+      "jid": "923248092053@s.whatsapp.net",
+      "name": "123",
+      "notify": "123",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "22784669598",
@@ -2692,6 +3133,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698791
+    },
+    {
+      "number": "2348060368895",
+      "jid": "2348060368895@s.whatsapp.net",
+      "name": "2348060368895",
+      "notify": "",
+      "verifiedName": "",
+      "source": "contacts.upsert",
+      "updatedAt": 1797589332884
     },
     {
       "number": "2348069061107",
@@ -2910,6 +3360,24 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923425798745",
+      "jid": "923425798745@s.whatsapp.net",
+      "name": "A",
+      "notify": "A",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923169194870",
+      "jid": "923169194870@s.whatsapp.net",
+      "name": "A",
+      "notify": "A",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "94765653441",
       "jid": "94765653441@s.whatsapp.net",
       "name": "𝙰\n  \n\n\n\n\n\n\n\n\n\n \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n𝚣",
@@ -2962,6 +3430,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923161195916",
+      "jid": "923161195916@s.whatsapp.net",
+      "name": "A.....….................S",
+      "notify": "A.....….................S",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923005203237",
@@ -3045,6 +3522,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923098750377",
+      "jid": "923098750377@s.whatsapp.net",
+      "name": "AB FORCE X",
+      "notify": "AB FORCE X",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923061822213",
       "jid": "923061822213@s.whatsapp.net",
       "name": "Abaid Ur Rehman (Star Mobiles)",
@@ -3099,6 +3585,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923112095139",
+      "jid": "923112095139@s.whatsapp.net",
+      "name": "Abdul Basit",
+      "notify": "Abdul Basit",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923719032176",
       "jid": "923719032176@s.whatsapp.net",
       "name": "Abdul Basit 😇✌🏻",
@@ -3115,6 +3610,24 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698776
+    },
+    {
+      "number": "923258502841",
+      "jid": "923258502841@s.whatsapp.net",
+      "name": "Abdul Haseeb",
+      "notify": "Abdul Haseeb",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923278308470",
+      "jid": "923278308470@s.whatsapp.net",
+      "name": "Abdul Jaleel🤍",
+      "notify": "Abdul Jaleel🤍",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923085778896",
@@ -3225,6 +3738,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923101040539",
+      "jid": "923101040539@s.whatsapp.net",
+      "name": "Abdullah",
+      "notify": "Abdullah",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923207308621",
       "jid": "923207308621@s.whatsapp.net",
       "name": "Abdullah 🥰",
@@ -3261,6 +3783,15 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923023224029",
+      "jid": "923023224029@s.whatsapp.net",
+      "name": "Abdullah Muhammad AmjadKz",
+      "notify": "Abdullah Muhammad AmjadKz",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923136043433",
       "jid": "923136043433@s.whatsapp.net",
       "name": "ABDULLAH SHABBIR",
@@ -3288,6 +3819,15 @@
       "updatedAt": 1796982593524
     },
     {
+      "number": "923135965970",
+      "jid": "923135965970@s.whatsapp.net",
+      "name": "abdullahkhan03705965",
+      "notify": "abdullahkhan03705965",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923442542662",
       "jid": "923442542662@s.whatsapp.net",
       "name": "Abdullahqureshi",
@@ -3295,6 +3835,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923083344832",
+      "jid": "923083344832@s.whatsapp.net",
+      "name": "abdulmananking852",
+      "notify": "abdulmananking852",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923408492722",
@@ -3567,6 +4116,15 @@
       "updatedAt": 1796982593522
     },
     {
+      "number": "923026871796",
+      "jid": "923026871796@s.whatsapp.net",
+      "name": "Adeel Rajput",
+      "notify": "Adeel Rajput",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "94760246725",
       "jid": "94760246725@s.whatsapp.net",
       "name": "Adeesha Gawrawa",
@@ -3655,6 +4213,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923281299367",
+      "jid": "923281299367@s.whatsapp.net",
+      "name": "Adnan Baloch",
+      "notify": "Adnan Baloch",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923001105111",
@@ -3790,6 +4357,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923045081816",
+      "jid": "923045081816@s.whatsapp.net",
+      "name": "Ah Mustafa",
+      "notify": "Ah Mustafa",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923070639521",
@@ -3990,6 +4566,15 @@
       "updatedAt": 1797067698786
     },
     {
+      "number": "923401466866",
+      "jid": "923401466866@s.whatsapp.net",
+      "name": "Ahmad Warraich",
+      "notify": "Ahmad Warraich",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923007852333",
       "jid": "923007852333@s.whatsapp.net",
       "name": "Ahmad yaar",
@@ -4006,6 +4591,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923243795531",
+      "jid": "923243795531@s.whatsapp.net",
+      "name": "Ahmed",
+      "notify": "Ahmed",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923174222505",
@@ -4494,6 +5088,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923238891474",
+      "jid": "923238891474@s.whatsapp.net",
+      "name": "Ali",
+      "notify": "Ali",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923260690311",
       "jid": "923260690311@s.whatsapp.net",
       "name": "ALI",
@@ -4501,6 +5104,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923205663156",
+      "jid": "923205663156@s.whatsapp.net",
+      "name": "ALI  RAJPUT",
+      "notify": "ALI  RAJPUT",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923058818590",
@@ -4681,6 +5293,24 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699556
+    },
+    {
+      "number": "923207229182",
+      "jid": "923207229182@s.whatsapp.net",
+      "name": "Ali Raza",
+      "notify": "Ali Raza",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923266465271",
+      "jid": "923266465271@s.whatsapp.net",
+      "name": "Ali Raza",
+      "notify": "Ali Raza",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923431700363",
@@ -4996,6 +5626,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923415483183",
+      "jid": "923415483183@s.whatsapp.net",
+      "name": "Allah",
+      "notify": "Allah",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923014791186",
@@ -5322,6 +5961,15 @@
       "updatedAt": 1796982593524
     },
     {
+      "number": "923433174793",
+      "jid": "923433174793@s.whatsapp.net",
+      "name": "Amir Box",
+      "notify": "Amir Box",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923487656474",
       "jid": "923487656474@s.whatsapp.net",
       "name": "Amir Cheema",
@@ -5338,6 +5986,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698775
+    },
+    {
+      "number": "923261854162",
+      "jid": "923261854162@s.whatsapp.net",
+      "name": "Amir Khokhar 🥰",
+      "notify": "Amir Khokhar 🥰",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923270690872",
@@ -5448,6 +6105,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923701028731",
+      "jid": "923701028731@s.whatsapp.net",
+      "name": "AMRIT SHADWANI",
+      "notify": "AMRIT SHADWANI",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923173946020",
       "jid": "923173946020@s.whatsapp.net",
       "name": "Ana",
@@ -5556,6 +6222,15 @@
       "updatedAt": 1796982593524
     },
     {
+      "number": "923259938547",
+      "jid": "923259938547@s.whatsapp.net",
+      "name": "Anonymous💀",
+      "notify": "Anonymous💀",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923023725031",
       "jid": "923023725031@s.whatsapp.net",
       "name": "ANORIZ_0001",
@@ -5583,6 +6258,15 @@
       "updatedAt": 1796982593524
     },
     {
+      "number": "923269734740",
+      "jid": "923269734740@s.whatsapp.net",
+      "name": "Ansari",
+      "notify": "Ansari",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923049348385",
       "jid": "923049348385@s.whatsapp.net",
       "name": "ANSARI 🙌🏻",
@@ -5590,6 +6274,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923086574367",
+      "jid": "923086574367@s.whatsapp.net",
+      "name": "AnSaRii Ho Yar",
+      "notify": "AnSaRii Ho Yar",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923060164030",
@@ -5655,6 +6348,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923157675730",
+      "jid": "923157675730@s.whatsapp.net",
+      "name": "𝗔𝗥 𝗗𝗜𝗚𝗜𝗧𝗔𝗟 𝗦𝗧𝗢𝗥𝗘",
+      "notify": "𝗔𝗥 𝗗𝗜𝗚𝗜𝗧𝗔𝗟 𝗦𝗧𝗢𝗥𝗘",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923250318074",
       "jid": "923250318074@s.whatsapp.net",
       "name": "Araslan",
@@ -5682,6 +6384,24 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923287619913",
+      "jid": "923287619913@s.whatsapp.net",
+      "name": "Arbaz",
+      "notify": "Arbaz",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923357538581",
+      "jid": "923357538581@s.whatsapp.net",
+      "name": "Arbaz",
+      "notify": "Arbaz",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923211288554",
       "jid": "923211288554@s.whatsapp.net",
       "name": "arbazmac50",
@@ -5707,6 +6427,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620609
+    },
+    {
+      "number": "923069627633",
+      "jid": "923069627633@s.whatsapp.net",
+      "name": "Arham",
+      "notify": "Arham",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923706447109",
@@ -5770,6 +6499,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698789
+    },
+    {
+      "number": "923047175090",
+      "jid": "923047175090@s.whatsapp.net",
+      "name": "Arshad SHAH 👨🏻‍🎓🎓",
+      "notify": "Arshad SHAH 👨🏻‍🎓🎓",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923017672553",
@@ -6033,6 +6771,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923227469138",
+      "jid": "923227469138@s.whatsapp.net",
+      "name": "asadharal302",
+      "notify": "asadharal302",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923405363433",
       "jid": "923405363433@s.whatsapp.net",
       "name": "asadrazvi547",
@@ -6085,6 +6832,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923347454559",
+      "jid": "923347454559@s.whatsapp.net",
+      "name": "Asghar230",
+      "notify": "Asghar230",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923434452886",
@@ -6231,6 +6987,15 @@
       "updatedAt": 1797067698779
     },
     {
+      "number": "923011387785",
+      "jid": "923011387785@s.whatsapp.net",
+      "name": "Asif Sail",
+      "notify": "Asif Sail",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923016327451",
       "jid": "923016327451@s.whatsapp.net",
       "name": "Asif Tasty",
@@ -6292,6 +7057,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923103777034",
+      "jid": "923103777034@s.whatsapp.net",
+      "name": "Assam Qureshi",
+      "notify": "Assam Qureshi",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923053227210",
@@ -6438,6 +7212,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923040488788",
+      "jid": "923040488788@s.whatsapp.net",
+      "name": "𝔸𝕨𝕒𝕚𝕤 𝕏 ℍ𝔸ℂ𝕂𝔼ℝ",
+      "notify": "𝔸𝕨𝕒𝕚𝕤 𝕏 ℍ𝔸ℂ𝕂𝔼ℝ",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923013066817",
       "jid": "923013066817@s.whatsapp.net",
       "name": "Awais.gill",
@@ -6562,6 +7345,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620609
+    },
+    {
+      "number": "923409862740",
+      "jid": "923409862740@s.whatsapp.net",
+      "name": "Ayub",
+      "notify": "Ayub",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343620
     },
     {
       "number": "923007903452",
@@ -6744,6 +7536,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923005831006",
+      "jid": "923005831006@s.whatsapp.net",
+      "name": "bacha gul jewellers",
+      "notify": "bacha gul jewellers",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923272811820",
       "jid": "923272811820@s.whatsapp.net",
       "name": "BaD_B0Y_____",
@@ -6751,6 +7552,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923229250608",
+      "jid": "923229250608@s.whatsapp.net",
+      "name": "Badar Ali.    😍👈🥰",
+      "notify": "Badar Ali.    😍👈🥰",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923186656715",
@@ -6798,6 +7608,15 @@
       "updatedAt": 1797067698785
     },
     {
+      "number": "996778783890",
+      "jid": "996778783890@s.whatsapp.net",
+      "name": "baju baru",
+      "notify": "baju baru",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923261918202",
       "jid": "923261918202@s.whatsapp.net",
       "name": "Bajwa",
@@ -6805,6 +7624,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698793
+    },
+    {
+      "number": "923200276941",
+      "jid": "923200276941@s.whatsapp.net",
+      "name": "Bakhtawar Khan",
+      "notify": "Bakhtawar Khan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923202627148",
@@ -7374,6 +8202,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923351308977",
+      "jid": "923351308977@s.whatsapp.net",
+      "name": "Business",
+      "notify": "Business",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923333894336",
       "jid": "923333894336@s.whatsapp.net",
       "name": "businessman",
@@ -7453,6 +8290,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923028443687",
+      "jid": "923028443687@s.whatsapp.net",
+      "name": "Caprio~",
+      "notify": "Caprio~",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923014924162",
@@ -7563,6 +8409,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923455555107",
+      "jid": "923455555107@s.whatsapp.net",
+      "name": "Ch Ali Raza",
+      "notify": "Ch Ali Raza",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923028865876",
       "jid": "923028865876@s.whatsapp.net",
       "name": "Ch AReEbA",
@@ -7588,6 +8443,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699556
+    },
+    {
+      "number": "923064715925",
+      "jid": "923064715925@s.whatsapp.net",
+      "name": "Ch Farooq000786",
+      "notify": "Ch Farooq000786",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923007742700",
@@ -7687,6 +8551,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620609
+    },
+    {
+      "number": "923017787729",
+      "jid": "923017787729@s.whatsapp.net",
+      "name": "CHAND",
+      "notify": "CHAND",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923426282983",
@@ -8049,6 +8922,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923141546052",
+      "jid": "923141546052@s.whatsapp.net",
+      "name": "CYBERNET",
+      "notify": "CYBERNET",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "94740027418",
       "jid": "94740027418@s.whatsapp.net",
       "name": "CYͥBͣEͫR LOKU KAWIYA🎓⃟⚖️",
@@ -8155,6 +9037,24 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923038171213",
+      "jid": "923038171213@s.whatsapp.net",
+      "name": "Dani",
+      "notify": "Dani",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923171652998",
+      "jid": "923171652998@s.whatsapp.net",
+      "name": "Dani",
+      "notify": "Dani",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923130646451",
@@ -8301,6 +9201,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923074441608",
+      "jid": "923074441608@s.whatsapp.net",
+      "name": "𝐃𝐚𝐫𝐤𝐢𝟕𝟕𝟕𝐱",
+      "notify": "𝐃𝐚𝐫𝐤𝐢𝟕𝟕𝟕𝐱",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923016599229",
       "jid": "923016599229@s.whatsapp.net",
       "name": "Darzi near salon",
@@ -8317,6 +9226,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "94752223222",
+      "jid": "94752223222@s.whatsapp.net",
+      "name": "Dasun Nilupul",
+      "notify": "Dasun Nilupul",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923476893143",
@@ -8398,6 +9316,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698780
+    },
+    {
+      "number": "923474722750",
+      "jid": "923474722750@s.whatsapp.net",
+      "name": "𝕯𝕰𝕾𝕿𝕽𝕺𝖄𝕰𝕽_𝖃 😈",
+      "notify": "𝕯𝕰𝕾𝕿𝕽𝕺𝖄𝕰𝕽_𝖃 😈",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "233509977126",
@@ -8544,6 +9471,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923418546751",
+      "jid": "923418546751@s.whatsapp.net",
+      "name": "Dost Ho",
+      "notify": "Dost Ho",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923007545836",
       "jid": "923007545836@s.whatsapp.net",
       "name": "DR",
@@ -8596,6 +9532,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923245180338",
+      "jid": "923245180338@s.whatsapp.net",
+      "name": "𝗗𝗥 ʝυɳα𝗶ԃ💉🧪💊🩺💉",
+      "notify": "𝗗𝗥 ʝυɳα𝗶ԃ💉🧪💊🩺💉",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923057361325",
@@ -8697,6 +9642,15 @@
       "updatedAt": 1797067698784
     },
     {
+      "number": "923217618648",
+      "jid": "923217618648@s.whatsapp.net",
+      "name": "duniya faani log harami 😜",
+      "notify": "duniya faani log harami 😜",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "18297930860",
       "jid": "18297930860@s.whatsapp.net",
       "name": "Eby Josep",
@@ -8715,6 +9669,15 @@
       "updatedAt": 1796982593522
     },
     {
+      "number": "923061215702",
+      "jid": "923061215702@s.whatsapp.net",
+      "name": "education",
+      "notify": "education",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923432411353",
       "jid": "923432411353@s.whatsapp.net",
       "name": "Education",
@@ -8731,6 +9694,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923215089057",
+      "jid": "923215089057@s.whatsapp.net",
+      "name": "Eduvia Services",
+      "notify": "Eduvia Services",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923093491935",
@@ -8877,6 +9849,24 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923288610629",
+      "jid": "923288610629@s.whatsapp.net",
+      "name": "Eren Yeager",
+      "notify": "Eren Yeager",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923118087616",
+      "jid": "923118087616@s.whatsapp.net",
+      "name": "Errors",
+      "notify": "Errors",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "94762950783",
       "jid": "94762950783@s.whatsapp.net",
       "name": "esandu sethmin",
@@ -9003,6 +9993,15 @@
       "updatedAt": 1797067698778
     },
     {
+      "number": "923074796067",
+      "jid": "923074796067@s.whatsapp.net",
+      "name": "Faisal Imran",
+      "notify": "Faisal Imran",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923116464095",
       "jid": "923116464095@s.whatsapp.net",
       "name": "faisalbabu2032",
@@ -9028,6 +10027,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923183037090",
+      "jid": "923183037090@s.whatsapp.net",
+      "name": "Faiz Shaikh",
+      "notify": "Faiz Shaikh",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923214004810",
@@ -9057,6 +10065,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923065504568",
+      "jid": "923065504568@s.whatsapp.net",
+      "name": "Faizan",
+      "notify": "Faizan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923266198964",
       "jid": "923266198964@s.whatsapp.net",
       "name": "Faizan 🇵🇸",
@@ -9073,6 +10090,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923222817609",
+      "jid": "923222817609@s.whatsapp.net",
+      "name": "FAIZAN NASEER",
+      "notify": "FAIZAN NASEER",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923071017170",
@@ -9361,6 +10387,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593523
+    },
+    {
+      "number": "923003933026",
+      "jid": "923003933026@s.whatsapp.net",
+      "name": "Fiaz Khan",
+      "notify": "Fiaz Khan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923147504639",
@@ -9984,6 +11019,15 @@
       "updatedAt": 1797067698783
     },
     {
+      "number": "254799072626",
+      "jid": "254799072626@s.whatsapp.net",
+      "name": "Gifted 879",
+      "notify": "",
+      "verifiedName": "",
+      "source": "contacts.upsert",
+      "updatedAt": 1797589332963
+    },
+    {
       "number": "254758816080",
       "jid": "254758816080@s.whatsapp.net",
       "name": "Gifted 88",
@@ -10119,6 +11163,15 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923281303828",
+      "jid": "923281303828@s.whatsapp.net",
+      "name": "H",
+      "notify": "H",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923002975376",
       "jid": "923002975376@s.whatsapp.net",
       "name": "H ahmad n",
@@ -10189,6 +11242,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923133667430",
+      "jid": "923133667430@s.whatsapp.net",
+      "name": "H1 depart",
+      "notify": "H1 depart",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923218738226",
@@ -10452,6 +11514,15 @@
       "updatedAt": 1797067698786
     },
     {
+      "number": "923277250629",
+      "jid": "923277250629@s.whatsapp.net",
+      "name": "haiderbahi900",
+      "notify": "haiderbahi900",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923017920423",
       "jid": "923017920423@s.whatsapp.net",
       "name": "Haji Baksh",
@@ -10459,6 +11530,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698779
+    },
+    {
+      "number": "923134654501",
+      "jid": "923134654501@s.whatsapp.net",
+      "name": "Haji Essa Khan Safi 🫀🫀",
+      "notify": "Haji Essa Khan Safi 🫀🫀",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923032660475",
@@ -10486,6 +11566,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698781
+    },
+    {
+      "number": "923121760669",
+      "jid": "923121760669@s.whatsapp.net",
+      "name": "Hammad",
+      "notify": "Hammad",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923495191519",
@@ -10542,6 +11631,15 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923170022154",
+      "jid": "923170022154@s.whatsapp.net",
+      "name": "Hamza",
+      "notify": "Hamza",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923005253056",
       "jid": "923005253056@s.whatsapp.net",
       "name": "Hamza Blood",
@@ -10549,6 +11647,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593522
+    },
+    {
+      "number": "923471910169",
+      "jid": "923471910169@s.whatsapp.net",
+      "name": "Hamza Khan",
+      "notify": "Hamza Khan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923405875469",
@@ -10576,6 +11683,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923039148940",
+      "jid": "923039148940@s.whatsapp.net",
+      "name": "Hanif khan",
+      "notify": "Hanif khan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923150520828",
@@ -10630,6 +11746,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698788
+    },
+    {
+      "number": "923135214539",
+      "jid": "923135214539@s.whatsapp.net",
+      "name": "HAROON MSD",
+      "notify": "HAROON MSD",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923420030706",
@@ -10783,6 +11908,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923206712276",
+      "jid": "923206712276@s.whatsapp.net",
+      "name": "Hassam",
+      "notify": "Hassam",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923187204814",
@@ -10974,6 +12108,24 @@
       "updatedAt": 1797067699559
     },
     {
+      "number": "923704534020",
+      "jid": "923704534020@s.whatsapp.net",
+      "name": "hmm",
+      "notify": "hmm",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923186160768",
+      "jid": "923186160768@s.whatsapp.net",
+      "name": "Honey Tech",
+      "notify": "Honey Tech",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923007850341",
       "jid": "923007850341@s.whatsapp.net",
       "name": "Hospital Work",
@@ -11055,6 +12207,15 @@
       "updatedAt": 1797067698787
     },
     {
+      "number": "923707469132",
+      "jid": "923707469132@s.whatsapp.net",
+      "name": "Husnain",
+      "notify": "Husnain",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923134091129",
       "jid": "923134091129@s.whatsapp.net",
       "name": "Husnain Bhatti",
@@ -11100,6 +12261,33 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923222152990",
+      "jid": "923222152990@s.whatsapp.net",
+      "name": "Hussain",
+      "notify": "Hussain",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923194233286",
+      "jid": "923194233286@s.whatsapp.net",
+      "name": "Hussain Ahmed",
+      "notify": "Hussain Ahmed",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923273470071",
+      "jid": "923273470071@s.whatsapp.net",
+      "name": "Hussain Shah",
+      "notify": "Hussain Shah",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923708274945",
       "jid": "923708274945@s.whatsapp.net",
       "name": "HXMMXD RXJPUT⚜️",
@@ -11116,6 +12304,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923485015178",
+      "jid": "923485015178@s.whatsapp.net",
+      "name": "ʜᴀɪᴅᴇʀ ᴀʟɪ",
+      "notify": "ʜᴀɪᴅᴇʀ ᴀʟɪ",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923457450893",
@@ -11197,6 +12394,24 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620608
+    },
+    {
+      "number": "923244286656",
+      "jid": "923244286656@s.whatsapp.net",
+      "name": "iBn E Adam",
+      "notify": "iBn E Adam",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923185767482",
+      "jid": "923185767482@s.whatsapp.net",
+      "name": "Ibrar Hussain",
+      "notify": "Ibrar Hussain",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923072337186",
@@ -11332,6 +12547,24 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923704866369",
+      "jid": "923704866369@s.whatsapp.net",
+      "name": "ikram",
+      "notify": "ikram",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
+      "number": "923175714019",
+      "jid": "923175714019@s.whatsapp.net",
+      "name": "Ikram🥰",
+      "notify": "Ikram🥰",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "2349044432965",
@@ -11505,6 +12738,15 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923329470222",
+      "jid": "923329470222@s.whatsapp.net",
+      "name": "INAM ULLAH Khan",
+      "notify": "INAM ULLAH Khan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923122876751",
       "jid": "923122876751@s.whatsapp.net",
       "name": "inayatroonjah",
@@ -11602,6 +12844,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620609
+    },
+    {
+      "number": "923102255531",
+      "jid": "923102255531@s.whatsapp.net",
+      "name": "Irfan Ali",
+      "notify": "Irfan Ali",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923038919311",
@@ -11811,6 +13062,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923702840846",
+      "jid": "923702840846@s.whatsapp.net",
+      "name": "it's Riaz",
+      "notify": "it's Riaz",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923061958265",
       "jid": "923061958265@s.whatsapp.net",
       "name": "Itachi Uchia",
@@ -11883,6 +13143,15 @@
       "updatedAt": 1796980620609
     },
     {
+      "number": "923557191400",
+      "jid": "923557191400@s.whatsapp.net",
+      "name": "itzbaloch147",
+      "notify": "itzbaloch147",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343620
+    },
+    {
       "number": "393508614885",
       "jid": "393508614885@s.whatsapp.net",
       "name": "Izzat  Ullah",
@@ -11946,6 +13215,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923180588991",
+      "jid": "923180588991@s.whatsapp.net",
+      "name": "Jalal Khan",
+      "notify": "Jalal Khan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923008878395",
       "jid": "923008878395@s.whatsapp.net",
       "name": "Jalal Sb",
@@ -11980,6 +13258,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593523
+    },
+    {
+      "number": "923353599471",
+      "jid": "923353599471@s.whatsapp.net",
+      "name": "jameellangove842",
+      "notify": "jameellangove842",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923067462398",
@@ -12117,6 +13404,15 @@
       "updatedAt": 1797067698788
     },
     {
+      "number": "923107839404",
+      "jid": "923107839404@s.whatsapp.net",
+      "name": "Jawad",
+      "notify": "Jawad",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923283100456",
       "jid": "923283100456@s.whatsapp.net",
       "name": "Jawad Charli",
@@ -12234,6 +13530,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923067749119",
+      "jid": "923067749119@s.whatsapp.net",
+      "name": "JOHAR ~SAJJAD~💕~💕~H~💕~💕~💕",
+      "notify": "JOHAR ~SAJJAD~💕~💕~H~💕~💕~💕",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923076984184",
       "jid": "923076984184@s.whatsapp.net",
       "name": "Joiya",
@@ -12250,6 +13555,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923009009010",
+      "jid": "923009009010@s.whatsapp.net",
+      "name": "Joseph William Jin",
+      "notify": "Joseph William Jin",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "22968200003",
@@ -12342,6 +13656,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923103586972",
+      "jid": "923103586972@s.whatsapp.net",
+      "name": "𝙟𝙪𝙩𝙩 𝙓 ارسلان ❗",
+      "notify": "𝙟𝙪𝙩𝙩 𝙓 ارسلان ❗",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923460352266",
       "jid": "923460352266@s.whatsapp.net",
       "name": "JUTT....!",
@@ -12412,6 +13735,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698777
+    },
+    {
+      "number": "923140021966",
+      "jid": "923140021966@s.whatsapp.net",
+      "name": "kakakak",
+      "notify": "kakakak",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "2347044322543",
@@ -12657,6 +13989,15 @@
       "updatedAt": 1797067698777
     },
     {
+      "number": "923041895847",
+      "jid": "923041895847@s.whatsapp.net",
+      "name": "khan g",
+      "notify": "khan g",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923468420201",
       "jid": "923468420201@s.whatsapp.net",
       "name": "Khan G",
@@ -12673,6 +14014,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699556
+    },
+    {
+      "number": "923130506060",
+      "jid": "923130506060@s.whatsapp.net",
+      "name": "Khan interprizes",
+      "notify": "Khan interprizes",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923007854225",
@@ -13017,6 +14367,15 @@
       "updatedAt": 1797067698781
     },
     {
+      "number": "923209063401",
+      "jid": "923209063401@s.whatsapp.net",
+      "name": "ᴋ ɪ ɴ ɢ",
+      "notify": "ᴋ ɪ ɴ ɢ",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923488552797",
       "jid": "923488552797@s.whatsapp.net",
       "name": "L",
@@ -13107,6 +14466,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923153170645",
+      "jid": "923153170645@s.whatsapp.net",
+      "name": "𝙻𝙰𝙻𝙲𝙷𝙰𝙽𝙳 🖤🌸🔥",
+      "notify": "𝙻𝙰𝙻𝙲𝙷𝙰𝙽𝙳 🖤🌸🔥",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "94774367639",
       "jid": "94774367639@s.whatsapp.net",
       "name": "Lasith~●",
@@ -13161,6 +14529,15 @@
       "updatedAt": 1796982593523
     },
     {
+      "number": "923359089540",
+      "jid": "923359089540@s.whatsapp.net",
+      "name": "L҉E҉G҉E҉N҉D҉<҉P҉A҉T҉H҉AN💀",
+      "notify": "L҉E҉G҉E҉N҉D҉<҉P҉A҉T҉H҉AN💀",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923010232164",
       "jid": "923010232164@s.whatsapp.net",
       "name": "Lenged Mods",
@@ -13204,6 +14581,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923133096559",
+      "jid": "923133096559@s.whatsapp.net",
+      "name": "Life Line🫀",
+      "notify": "Life Line🫀",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "50948005710",
@@ -13411,6 +14797,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923181490391",
+      "jid": "923181490391@s.whatsapp.net",
+      "name": "M A B",
+      "notify": "M A B",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923198991046",
@@ -13710,6 +15105,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923453480286",
+      "jid": "923453480286@s.whatsapp.net",
+      "name": "M NAWAZ🩸💔",
+      "notify": "M NAWAZ🩸💔",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923460342240",
       "jid": "923460342240@s.whatsapp.net",
       "name": "M Noor Ahmed",
@@ -13791,6 +15195,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923164960992",
+      "jid": "923164960992@s.whatsapp.net",
+      "name": "M Subtain Bhatti",
+      "notify": "M Subtain Bhatti",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923078931747",
       "jid": "923078931747@s.whatsapp.net",
       "name": "M Uqab TLY",
@@ -13807,6 +15220,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923052578378",
+      "jid": "923052578378@s.whatsapp.net",
+      "name": "m yaseen arain",
+      "notify": "m yaseen arain",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923291055558",
@@ -13834,6 +15256,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698781
+    },
+    {
+      "number": "923142785577",
+      "jid": "923142785577@s.whatsapp.net",
+      "name": "M. farrukh",
+      "notify": "M. farrukh",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923281386149",
@@ -13944,6 +15375,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923486789425",
+      "jid": "923486789425@s.whatsapp.net",
+      "name": "M.Talal Noor",
+      "notify": "M.Talal Noor",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923072154752",
       "jid": "923072154752@s.whatsapp.net",
       "name": "M.U$AMA",
@@ -13951,6 +15391,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593523
+    },
+    {
+      "number": "923227004010",
+      "jid": "923227004010@s.whatsapp.net",
+      "name": "M•ASLAM",
+      "notify": "M•ASLAM",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923138820682",
@@ -14059,6 +15508,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620609
+    },
+    {
+      "number": "5493755371673",
+      "jid": "5493755371673@s.whatsapp.net",
+      "name": "𝕞𝕒𝕖𝕤𝕥𝕣𝕠 𝕕𝕖 𝕝𝕒 𝕔𝕒𝕝𝕒𝕞𝕚𝕕𝕒𝕕亗",
+      "notify": "𝕞𝕒𝕖𝕤𝕥𝕣𝕠 𝕕𝕖 𝕝𝕒 𝕔𝕒𝕝𝕒𝕞𝕚𝕕𝕒𝕕亗",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "254701327088",
@@ -14196,6 +15654,15 @@
       "updatedAt": 1797067698789
     },
     {
+      "number": "923313671411",
+      "jid": "923313671411@s.whatsapp.net",
+      "name": "Majid alsinde",
+      "notify": "Majid alsinde",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923215765656",
       "jid": "923215765656@s.whatsapp.net",
       "name": "Majid Bhai",
@@ -14277,6 +15744,15 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923239873737",
+      "jid": "923239873737@s.whatsapp.net",
+      "name": "MAlIK",
+      "notify": "MAlIK",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923114034183",
       "jid": "923114034183@s.whatsapp.net",
       "name": "Malik ❤️‍🩹",
@@ -14302,6 +15778,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593523
+    },
+    {
+      "number": "923455091095",
+      "jid": "923455091095@s.whatsapp.net",
+      "name": "Malik Asif",
+      "notify": "Malik Asif",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923491759874",
@@ -14421,6 +15906,15 @@
       "updatedAt": 1796982593524
     },
     {
+      "number": "923248450213",
+      "jid": "923248450213@s.whatsapp.net",
+      "name": "Malik Rehan",
+      "notify": "Malik Rehan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923007925197",
       "jid": "923007925197@s.whatsapp.net",
       "name": "Malik Riaz",
@@ -14457,6 +15951,15 @@
       "updatedAt": 1796980620609
     },
     {
+      "number": "923202376690",
+      "jid": "923202376690@s.whatsapp.net",
+      "name": "Malik Wasif Pasha Awan",
+      "notify": "Malik Wasif Pasha Awan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923006308641",
       "jid": "923006308641@s.whatsapp.net",
       "name": "Malik younis",
@@ -14473,6 +15976,24 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923421677860",
+      "jid": "923421677860@s.whatsapp.net",
+      "name": "malikjaffar2824",
+      "notify": "malikjaffar2824",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
+      "number": "923419397375",
+      "jid": "923419397375@s.whatsapp.net",
+      "name": "Malix",
+      "notify": "Malix",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923066286884",
@@ -14626,6 +16147,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698786
+    },
+    {
+      "number": "923251690586",
+      "jid": "923251690586@s.whatsapp.net",
+      "name": "Mano Bili",
+      "notify": "Mano Bili",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923066821789",
@@ -14871,6 +16401,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923182673877",
+      "jid": "923182673877@s.whatsapp.net",
+      "name": "𝙈𝘿 𝙁𝘼𝙃𝘼𝘿",
+      "notify": "𝙈𝘿 𝙁𝘼𝙃𝘼𝘿",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "918431377453",
       "jid": "918431377453@s.whatsapp.net",
       "name": "Md Muzammil s",
@@ -14878,6 +16417,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593523
+    },
+    {
+      "number": "923083317995",
+      "jid": "923083317995@s.whatsapp.net",
+      "name": "MD Shahid",
+      "notify": "MD Shahid",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923201500453",
@@ -15024,6 +16572,24 @@
       "updatedAt": 1797067699556
     },
     {
+      "number": "923064768568",
+      "jid": "923064768568@s.whatsapp.net",
+      "name": "𝗠𝗲𝘁𝗮 𝗖𝗼𝗿𝗲 𝗦𝗼𝗹𝘂𝘁𝗶𝗼𝗻𝘀",
+      "notify": "𝗠𝗲𝘁𝗮 𝗖𝗼𝗿𝗲 𝗦𝗼𝗹𝘂𝘁𝗶𝗼𝗻𝘀",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "94789192014",
+      "jid": "94789192014@s.whatsapp.net",
+      "name": "𝓜𝓮𝓽𝓱𝓾✨",
+      "notify": "𝓜𝓮𝓽𝓱𝓾✨",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923266982985",
       "jid": "923266982985@s.whatsapp.net",
       "name": "mexico",
@@ -15049,6 +16615,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923154452396",
+      "jid": "923154452396@s.whatsapp.net",
+      "name": "Mhar Hamza",
+      "notify": "Mhar Hamza",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "639756705492",
@@ -15094,6 +16669,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923391845190",
+      "jid": "923391845190@s.whatsapp.net",
+      "name": "MIRACLE ♥️ GD",
+      "notify": "MIRACLE ♥️ GD",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923006838206",
@@ -15186,6 +16770,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923110914955",
+      "jid": "923110914955@s.whatsapp.net",
+      "name": "mkpluseditz",
+      "notify": "mkpluseditz",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923003973681",
       "jid": "923003973681@s.whatsapp.net",
       "name": "Mm",
@@ -15202,6 +16795,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698782
+    },
+    {
+      "number": "923241590473",
+      "jid": "923241590473@s.whatsapp.net",
+      "name": "mn-seeker",
+      "notify": "mn-seeker",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923433351860",
@@ -15229,6 +16831,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699559
+    },
+    {
+      "number": "923016812866",
+      "jid": "923016812866@s.whatsapp.net",
+      "name": "Mohamed buta",
+      "notify": "Mohamed buta",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923271859698",
@@ -15427,6 +17038,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923093039074",
+      "jid": "923093039074@s.whatsapp.net",
+      "name": "Moosa",
+      "notify": "Moosa",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923006773880",
@@ -15672,6 +17292,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923160484619",
+      "jid": "923160484619@s.whatsapp.net",
+      "name": "Mubashir",
+      "notify": "Mubashir",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923057967498",
       "jid": "923057967498@s.whatsapp.net",
       "name": "Mubashir Kharal",
@@ -15706,6 +17335,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923171948033",
+      "jid": "923171948033@s.whatsapp.net",
+      "name": "Mudasir Khan",
+      "notify": "Mudasir Khan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923086572986",
@@ -15798,6 +17436,15 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923235176143",
+      "jid": "923235176143@s.whatsapp.net",
+      "name": "Muhammad Abbas",
+      "notify": "Muhammad Abbas",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923054055054",
       "jid": "923054055054@s.whatsapp.net",
       "name": "Muhammad Abdullah",
@@ -15852,6 +17499,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923069374518",
+      "jid": "923069374518@s.whatsapp.net",
+      "name": "Muhammad Ahmad",
+      "notify": "Muhammad Ahmad",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923039081487",
       "jid": "923039081487@s.whatsapp.net",
       "name": "Muhammad Ahsan",
@@ -15868,6 +17524,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698778
+    },
+    {
+      "number": "923280101245",
+      "jid": "923280101245@s.whatsapp.net",
+      "name": "Muhammad Akash Arif",
+      "notify": "Muhammad Akash Arif",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923277467221",
@@ -15913,6 +17578,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923110539677",
+      "jid": "923110539677@s.whatsapp.net",
+      "name": "Muhammad Asim",
+      "notify": "Muhammad Asim",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923424914418",
@@ -16149,6 +17823,15 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923046941247",
+      "jid": "923046941247@s.whatsapp.net",
+      "name": "Muhammad Salman",
+      "notify": "Muhammad Salman",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923468616487",
       "jid": "923468616487@s.whatsapp.net",
       "name": "Muhammad Saqib",
@@ -16302,6 +17985,24 @@
       "updatedAt": 1796982593524
     },
     {
+      "number": "923020641664",
+      "jid": "923020641664@s.whatsapp.net",
+      "name": "Muhammad zohaib",
+      "notify": "Muhammad zohaib",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923199199310",
+      "jid": "923199199310@s.whatsapp.net",
+      "name": "Muhammad zubair",
+      "notify": "Muhammad zubair",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923465061362",
       "jid": "923465061362@s.whatsapp.net",
       "name": "MUHAMMAD ZULFIQAR CHURAHI",
@@ -16336,6 +18037,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923451266494",
+      "jid": "923451266494@s.whatsapp.net",
+      "name": "muhammadmansham39",
+      "notify": "muhammadmansham39",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923166654188",
@@ -17004,6 +18714,15 @@
       "updatedAt": 1796982593523
     },
     {
+      "number": "923298405371",
+      "jid": "923298405371@s.whatsapp.net",
+      "name": "Naveedbaloch",
+      "notify": "Naveedbaloch",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923012880772",
       "jid": "923012880772@s.whatsapp.net",
       "name": "Navid Police",
@@ -17083,6 +18802,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698793
+    },
+    {
+      "number": "923211676081",
+      "jid": "923211676081@s.whatsapp.net",
+      "name": "Need Some Time To Prepare",
+      "notify": "Need Some Time To Prepare",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923004011407",
@@ -17211,6 +18939,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923199353776",
+      "jid": "923199353776@s.whatsapp.net",
+      "name": "NO NAME",
+      "notify": "NO NAME",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923096478055",
       "jid": "923096478055@s.whatsapp.net",
       "name": "No Name 😔😔😔😔",
@@ -17274,6 +19011,15 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923000923645",
+      "jid": "923000923645@s.whatsapp.net",
+      "name": "Nomi",
+      "notify": "Nomi",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923043568877",
       "jid": "923043568877@s.whatsapp.net",
       "name": "Nomi Bhai",
@@ -17319,6 +19065,15 @@
       "updatedAt": 1797067698774
     },
     {
+      "number": "923008378646",
+      "jid": "923008378646@s.whatsapp.net",
+      "name": "NOOR NABI SHAIKH~",
+      "notify": "NOOR NABI SHAIKH~",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923478215669",
       "jid": "923478215669@s.whatsapp.net",
       "name": "Noor suliman",
@@ -17335,6 +19090,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620609
+    },
+    {
+      "number": "923254103796",
+      "jid": "923254103796@s.whatsapp.net",
+      "name": "Not allowed on WhatsApp🫵",
+      "notify": "Not allowed on WhatsApp🫵",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923038798092",
@@ -17445,6 +19209,24 @@
       "updatedAt": 1797067698782
     },
     {
+      "number": "923325353219",
+      "jid": "923325353219@s.whatsapp.net",
+      "name": "OFFICAL",
+      "notify": "OFFICAL",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923459493892",
+      "jid": "923459493892@s.whatsapp.net",
+      "name": "og_kamran_khan_2",
+      "notify": "og_kamran_khan_2",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "94761623309",
       "jid": "94761623309@s.whatsapp.net",
       "name": "omalinduwara0",
@@ -17472,6 +19254,15 @@
       "updatedAt": 1796982593523
     },
     {
+      "number": "923262628340",
+      "jid": "923262628340@s.whatsapp.net",
+      "name": "only Business related",
+      "notify": "only Business related",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923097491786",
       "jid": "923097491786@s.whatsapp.net",
       "name": "Only Punjabi",
@@ -17479,6 +19270,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923314061682",
+      "jid": "923314061682@s.whatsapp.net",
+      "name": "only Whatsapp contact",
+      "notify": "only Whatsapp contact",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923270155046",
@@ -17508,6 +19308,15 @@
       "updatedAt": 1797067699559
     },
     {
+      "number": "923274334284",
+      "jid": "923274334284@s.whatsapp.net",
+      "name": "other",
+      "notify": "other",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923283202919",
       "jid": "923283202919@s.whatsapp.net",
       "name": "other business",
@@ -17515,6 +19324,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923187986350",
+      "jid": "923187986350@s.whatsapp.net",
+      "name": "others",
+      "notify": "others",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923483913259",
@@ -17544,6 +19362,15 @@
       "updatedAt": 1796982593523
     },
     {
+      "number": "923299931199",
+      "jid": "923299931199@s.whatsapp.net",
+      "name": "Owner (Linked Number)",
+      "notify": "Mysterious 🎲",
+      "verifiedName": "",
+      "source": "owner",
+      "updatedAt": 1797590533830
+    },
+    {
       "number": "254141693915",
       "jid": "254141693915@s.whatsapp.net",
       "name": "Owner (Linked Number)",
@@ -17551,15 +19378,6 @@
       "verifiedName": "",
       "source": "owner",
       "updatedAt": 1797070273988
-    },
-    {
-      "number": "923299931199",
-      "jid": "923299931199@s.whatsapp.net",
-      "name": "Owner (Linked Number)",
-      "notify": "Mysterious 🎲",
-      "verifiedName": "",
-      "source": "owner",
-      "updatedAt": 1797238111308
     },
     {
       "number": "923009998877",
@@ -17587,6 +19405,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620609
+    },
+    {
+      "number": "923480339749",
+      "jid": "923480339749@s.whatsapp.net",
+      "name": "Paglll 720",
+      "notify": "Paglll 720",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923026989906",
@@ -17625,6 +19452,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923267200562",
+      "jid": "923267200562@s.whatsapp.net",
+      "name": "papa ki jan",
+      "notify": "papa ki jan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "50948123532",
       "jid": "50948123532@s.whatsapp.net",
       "name": "PAPI LOCO 257😻👌",
@@ -17632,6 +19468,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923137744370",
+      "jid": "923137744370@s.whatsapp.net",
+      "name": "Pari",
+      "notify": "Pari",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "375299171913",
@@ -17722,6 +19567,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698779
+    },
+    {
+      "number": "923271247472",
+      "jid": "923271247472@s.whatsapp.net",
+      "name": "perfyme",
+      "notify": "perfyme",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923017143799",
@@ -17868,6 +19722,15 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923057074791",
+      "jid": "923057074791@s.whatsapp.net",
+      "name": "Psycho",
+      "notify": "Psycho",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923077722001",
       "jid": "923077722001@s.whatsapp.net",
       "name": "Psychologist & Life Saver",
@@ -17884,6 +19747,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923159719008",
+      "jid": "923159719008@s.whatsapp.net",
+      "name": "PukhTooN,",
+      "notify": "PukhTooN,",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923007396464",
@@ -17976,6 +19848,15 @@
       "updatedAt": 1797067698773
     },
     {
+      "number": "923401140297",
+      "jid": "923401140297@s.whatsapp.net",
+      "name": "Qamar saboorqamar480@gmai",
+      "notify": "Qamar saboorqamar480@gmai",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923016441554",
       "jid": "923016441554@s.whatsapp.net",
       "name": "qamr joiya",
@@ -18066,6 +19947,15 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923472608557",
+      "jid": "923472608557@s.whatsapp.net",
+      "name": "qarimushtaqqarimishtaq",
+      "notify": "qarimushtaqqarimishtaq",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923078133718",
       "jid": "923078133718@s.whatsapp.net",
       "name": "Qasim Hsp",
@@ -18118,6 +20008,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698774
+    },
+    {
+      "number": "923260350866",
+      "jid": "923260350866@s.whatsapp.net",
+      "name": "Qureshi",
+      "notify": "Qureshi",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923354202420",
@@ -18201,6 +20100,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923284601959",
+      "jid": "923284601959@s.whatsapp.net",
+      "name": "Rai Adeel",
+      "notify": "Rai Adeel",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923415842995",
       "jid": "923415842995@s.whatsapp.net",
       "name": "Rai Naseer Bablo",
@@ -18255,6 +20163,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923435622101",
+      "jid": "923435622101@s.whatsapp.net",
+      "name": "RajaRaziQ",
+      "notify": "RajaRaziQ",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923444478869",
       "jid": "923444478869@s.whatsapp.net",
       "name": "Rajneti",
@@ -18289,6 +20206,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923481177374",
+      "jid": "923481177374@s.whatsapp.net",
+      "name": "Rajput 👿☠️",
+      "notify": "Rajput 👿☠️",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "8801825521299",
@@ -18381,6 +20307,15 @@
       "updatedAt": 1797067698779
     },
     {
+      "number": "923271622100",
+      "jid": "923271622100@s.whatsapp.net",
+      "name": "Rana G",
+      "notify": "Rana G",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923113485896",
       "jid": "923113485896@s.whatsapp.net",
       "name": "Rana Khan",
@@ -18397,6 +20332,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923075266995",
+      "jid": "923075266995@s.whatsapp.net",
+      "name": "Rana naeem",
+      "notify": "Rana naeem",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923477262976",
@@ -18478,6 +20422,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923166087272",
+      "jid": "923166087272@s.whatsapp.net",
+      "name": "Rao",
+      "notify": "Rao",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923190604430",
@@ -18570,6 +20523,15 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923110376979",
+      "jid": "923110376979@s.whatsapp.net",
+      "name": "Raza Khan",
+      "notify": "Raza Khan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923003410122",
       "jid": "923003410122@s.whatsapp.net",
       "name": "Razaq Mobile",
@@ -18633,6 +20595,15 @@
       "updatedAt": 1796980620608
     },
     {
+      "number": "923400780550",
+      "jid": "923400780550@s.whatsapp.net",
+      "name": "Rehman",
+      "notify": "Rehman",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923041621209",
       "jid": "923041621209@s.whatsapp.net",
       "name": "REHMAN PHOTOSTATE",
@@ -18640,6 +20611,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923133944455",
+      "jid": "923133944455@s.whatsapp.net",
+      "name": "Retro Rumble Crew",
+      "notify": "Retro Rumble Crew",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923199956349",
@@ -18703,6 +20683,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923258867798",
+      "jid": "923258867798@s.whatsapp.net",
+      "name": "RIDER",
+      "notify": "RIDER",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923070453569",
@@ -18838,6 +20827,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "918822352086",
+      "jid": "918822352086@s.whatsapp.net",
+      "name": "Rk Nexus",
+      "notify": "Rk Nexus",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "18299831704",
@@ -18993,6 +20991,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923359197282",
+      "jid": "923359197282@s.whatsapp.net",
+      "name": "𝑺 𝑰 𝑳 𝑬 𝑵 𝑻   𝑻 𝑶 𝑭 𝑨 𝑵",
+      "notify": "𝑺 𝑰 𝑳 𝑬 𝑵 𝑻   𝑻 𝑶 𝑭 𝑨 𝑵",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923313493646",
       "jid": "923313493646@s.whatsapp.net",
       "name": "S love",
@@ -19009,6 +21016,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923138701609",
+      "jid": "923138701609@s.whatsapp.net",
+      "name": "S.A Rehman",
+      "notify": "S.A Rehman",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923058543572",
@@ -19227,6 +21243,15 @@
       "updatedAt": 1796982593523
     },
     {
+      "number": "923060276744",
+      "jid": "923060276744@s.whatsapp.net",
+      "name": "Saiiiiin 🫀🙏🏻🤠",
+      "notify": "Saiiiiin 🫀🙏🏻🤠",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923158170812",
       "jid": "923158170812@s.whatsapp.net",
       "name": "Sail ISD",
@@ -19335,6 +21360,15 @@
       "updatedAt": 1797067698778
     },
     {
+      "number": "923200514983",
+      "jid": "923200514983@s.whatsapp.net",
+      "name": "Sajjga",
+      "notify": "Sajjga",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "918482003415",
       "jid": "918482003415@s.whatsapp.net",
       "name": "Sala",
@@ -19369,6 +21403,24 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698784
+    },
+    {
+      "number": "923032456383",
+      "jid": "923032456383@s.whatsapp.net",
+      "name": "𝑆𝐴𝐿𝐼𝐸𝑁𝑇_𝐵𝑂𝑌_(ツ)",
+      "notify": "𝑆𝐴𝐿𝐼𝐸𝑁𝑇_𝐵𝑂𝑌_(ツ)",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923425779522",
+      "jid": "923425779522@s.whatsapp.net",
+      "name": "Saliman Khan",
+      "notify": "Saliman Khan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923311347100",
@@ -19441,6 +21493,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698788
+    },
+    {
+      "number": "923133352569",
+      "jid": "923133352569@s.whatsapp.net",
+      "name": "Salman Ansari",
+      "notify": "Salman Ansari",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923034763761",
@@ -19596,6 +21657,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923201355468",
+      "jid": "923201355468@s.whatsapp.net",
+      "name": "SaNa Usman~🌑",
+      "notify": "SaNa Usman~🌑",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923297455449",
       "jid": "923297455449@s.whatsapp.net",
       "name": "Sanabil",
@@ -19605,6 +21675,15 @@
       "updatedAt": 1797067699556
     },
     {
+      "number": "923158226314",
+      "jid": "923158226314@s.whatsapp.net",
+      "name": "sanabilkhan000",
+      "notify": "sanabilkhan000",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923281515031",
       "jid": "923281515031@s.whatsapp.net",
       "name": "Sanaullah",
@@ -19612,6 +21691,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923315119875",
+      "jid": "923315119875@s.whatsapp.net",
+      "name": "𝕊𝕒𝕟𝕒𝕦𝕝𝕝𝕒𝕙 𝕞𝕒𝕝𝕒𝕟𝕘 ꨄ",
+      "notify": "𝕊𝕒𝕟𝕒𝕦𝕝𝕝𝕒𝕙 𝕞𝕒𝕝𝕒𝕟𝕘 ꨄ",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "94761946022",
@@ -19668,6 +21756,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923187450709",
+      "jid": "923187450709@s.whatsapp.net",
+      "name": "Sanwal Badshah",
+      "notify": "Sanwal Badshah",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923136969505",
       "jid": "923136969505@s.whatsapp.net",
       "name": "SaQi Mughal 👑",
@@ -19675,6 +21772,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923196421112",
+      "jid": "923196421112@s.whatsapp.net",
+      "name": "Saqib",
+      "notify": "Saqib",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923007051118",
@@ -19713,6 +21819,24 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923448263941",
+      "jid": "923448263941@s.whatsapp.net",
+      "name": "Saqlain",
+      "notify": "Saqlain",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923472657284",
+      "jid": "923472657284@s.whatsapp.net",
+      "name": "saqlinabbas212",
+      "notify": "saqlinabbas212",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923244629795",
       "jid": "923244629795@s.whatsapp.net",
       "name": "Sara 🤗💖",
@@ -19729,6 +21853,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620608
+    },
+    {
+      "number": "923151921423",
+      "jid": "923151921423@s.whatsapp.net",
+      "name": "Sardar G",
+      "notify": "Sardar G",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923411082276",
@@ -19776,6 +21909,15 @@
       "updatedAt": 1796982594241
     },
     {
+      "number": "923248478402",
+      "jid": "923248478402@s.whatsapp.net",
+      "name": "SARKAR",
+      "notify": "SARKAR",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "94770846585",
       "jid": "94770846585@s.whatsapp.net",
       "name": "Sasindu",
@@ -19810,6 +21952,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698787
+    },
+    {
+      "number": "923233665478",
+      "jid": "923233665478@s.whatsapp.net",
+      "name": "Sᴀɴᴡᴀʟ",
+      "notify": "Sᴀɴᴡᴀʟ",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923282622384",
@@ -19848,6 +21999,15 @@
       "updatedAt": 1796982593524
     },
     {
+      "number": "923075503233",
+      "jid": "923075503233@s.whatsapp.net",
+      "name": "Scarface",
+      "notify": "Scarface",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923028053517",
       "jid": "923028053517@s.whatsapp.net",
       "name": "SCHOOL WEBSITE",
@@ -19855,6 +22015,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "2349029908967",
+      "jid": "2349029908967@s.whatsapp.net",
+      "name": "scientis",
+      "notify": "scientis",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923424763634",
@@ -19891,6 +22060,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923371356768",
+      "jid": "923371356768@s.whatsapp.net",
+      "name": "SEO Agency - Marco Marketing",
+      "notify": "SEO Agency - Marco Marketing",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923006204846",
@@ -19981,6 +22159,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923185459185",
+      "jid": "923185459185@s.whatsapp.net",
+      "name": "shafi malik",
+      "notify": "shafi malik",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923425561283",
@@ -20118,6 +22305,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923255093596",
+      "jid": "923255093596@s.whatsapp.net",
+      "name": "SHAHID HUSSAIN",
+      "notify": "SHAHID HUSSAIN",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923327942097",
       "jid": "923327942097@s.whatsapp.net",
       "name": "Shahid jan",
@@ -20179,6 +22375,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923143006042",
+      "jid": "923143006042@s.whatsapp.net",
+      "name": "𝐒𝐡𝐚𝐡𝐳𝐚𝐢𝐛",
+      "notify": "𝐒𝐡𝐚𝐡𝐳𝐚𝐢𝐛",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923355931318",
@@ -20352,6 +22557,15 @@
       "updatedAt": 1797067699556
     },
     {
+      "number": "923483124789",
+      "jid": "923483124789@s.whatsapp.net",
+      "name": "Sharooz",
+      "notify": "Sharooz",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "94706051685",
       "jid": "94706051685@s.whatsapp.net",
       "name": "shavidu",
@@ -20359,6 +22573,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620609
+    },
+    {
+      "number": "923294755269",
+      "jid": "923294755269@s.whatsapp.net",
+      "name": "Shazaib Muqhal💙💙",
+      "notify": "Shazaib Muqhal💙💙",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923242750023",
@@ -20424,6 +22647,15 @@
       "updatedAt": 1797067698787
     },
     {
+      "number": "923249320602",
+      "jid": "923249320602@s.whatsapp.net",
+      "name": "Shehryar Official",
+      "notify": "Shehryar Official",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923012300831",
       "jid": "923012300831@s.whatsapp.net",
       "name": "Shehzad CTN",
@@ -20449,6 +22681,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923054064036",
+      "jid": "923054064036@s.whatsapp.net",
+      "name": "Sheikh Talal",
+      "notify": "Sheikh Talal",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923024260930",
@@ -20811,6 +23052,15 @@
       "updatedAt": 1797067698782
     },
     {
+      "number": "923254038592",
+      "jid": "923254038592@s.whatsapp.net",
+      "name": "sk mods",
+      "notify": "sk mods",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923081451310",
       "jid": "923081451310@s.whatsapp.net",
       "name": "SK Shahbaz",
@@ -20946,6 +23196,15 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "923060456150",
+      "jid": "923060456150@s.whatsapp.net",
+      "name": "Some",
+      "notify": "Some",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923115823377",
       "jid": "923115823377@s.whatsapp.net",
       "name": "Soraj Babo",
@@ -20973,6 +23232,24 @@
       "updatedAt": 1796982593523
     },
     {
+      "number": "923024698263",
+      "jid": "923024698263@s.whatsapp.net",
+      "name": "ssajadhussain271",
+      "notify": "ssajadhussain271",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
+      "number": "923364790892",
+      "jid": "923364790892@s.whatsapp.net",
+      "name": "sslovs0",
+      "notify": "sslovs0",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923197228863",
       "jid": "923197228863@s.whatsapp.net",
       "name": "Sss",
@@ -20989,6 +23266,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698778
+    },
+    {
+      "number": "923025004018",
+      "jid": "923025004018@s.whatsapp.net",
+      "name": "ssssssss",
+      "notify": "ssssssss",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "254716285423",
@@ -21054,6 +23340,15 @@
       "updatedAt": 1797067698789
     },
     {
+      "number": "923497641385",
+      "jid": "923497641385@s.whatsapp.net",
+      "name": "Suhaib Abid",
+      "notify": "Suhaib Abid",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923001112207",
       "jid": "923001112207@s.whatsapp.net",
       "name": "Suhail 207",
@@ -21099,6 +23394,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923017138962",
+      "jid": "923017138962@s.whatsapp.net",
+      "name": "sungraizyt",
+      "notify": "sungraizyt",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "18096739506",
       "jid": "18096739506@s.whatsapp.net",
       "name": "Swagboy",
@@ -21124,6 +23428,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923708918596",
+      "jid": "923708918596@s.whatsapp.net",
+      "name": "𝙎𝙮𝙚𝙙",
+      "notify": "𝙎𝙮𝙚𝙙",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923069550151",
@@ -21189,6 +23502,24 @@
       "updatedAt": 1796982593524
     },
     {
+      "number": "923702447441",
+      "jid": "923702447441@s.whatsapp.net",
+      "name": "Syed Osama",
+      "notify": "Syed Osama",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923350512391",
+      "jid": "923350512391@s.whatsapp.net",
+      "name": "Syed Rafaqat bukhari",
+      "notify": "Syed Rafaqat bukhari",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923198059353",
       "jid": "923198059353@s.whatsapp.net",
       "name": "𝕊𝕐𝔼𝔻 𝕊𝔸𝔹𝕆𝕆ℝ",
@@ -21223,6 +23554,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923301380117",
+      "jid": "923301380117@s.whatsapp.net",
+      "name": "𝑺𝜢𝜮𝜢𝜡𝜟𝑫𝜟",
+      "notify": "𝑺𝜢𝜮𝜢𝜡𝜟𝑫𝜟",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343620
     },
     {
       "number": "923013005949",
@@ -21369,6 +23709,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923706302246",
+      "jid": "923706302246@s.whatsapp.net",
+      "name": "TALHA_YOUSAFZAI",
+      "notify": "TALHA_YOUSAFZAI",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923094866128",
       "jid": "923094866128@s.whatsapp.net",
       "name": "Talha2",
@@ -21387,6 +23736,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923124904061",
+      "jid": "923124904061@s.whatsapp.net",
+      "name": "talib",
+      "notify": "talib",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923003481208",
       "jid": "923003481208@s.whatsapp.net",
       "name": "talib Hussain 208 mamla",
@@ -21394,6 +23752,24 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593523
+    },
+    {
+      "number": "923076266970",
+      "jid": "923076266970@s.whatsapp.net",
+      "name": "Taneevir g",
+      "notify": "Taneevir g",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
+      "number": "923207227728",
+      "jid": "923207227728@s.whatsapp.net",
+      "name": "tanhaisback0786",
+      "notify": "tanhaisback0786",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923217834063",
@@ -21421,6 +23797,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593523
+    },
+    {
+      "number": "923457868493",
+      "jid": "923457868493@s.whatsapp.net",
+      "name": "𝕋𝕒𝕣𝕒𝕣",
+      "notify": "𝕋𝕒𝕣𝕒𝕣",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923558019791",
@@ -21529,6 +23914,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593523
+    },
+    {
+      "number": "923312538349",
+      "jid": "923312538349@s.whatsapp.net",
+      "name": "Tayyabjanjua",
+      "notify": "Tayyabjanjua",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923026591080",
@@ -21657,6 +24051,15 @@
       "updatedAt": 1796980620609
     },
     {
+      "number": "923340024163",
+      "jid": "923340024163@s.whatsapp.net",
+      "name": "THUG",
+      "notify": "THUG",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923109001144",
       "jid": "923109001144@s.whatsapp.net",
       "name": "Tiffi",
@@ -21781,6 +24184,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923402356049",
+      "jid": "923402356049@s.whatsapp.net",
+      "name": "Trust",
+      "notify": "Trust",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923070293602",
@@ -21936,6 +24348,15 @@
       "updatedAt": 1796982593524
     },
     {
+      "number": "923168084733",
+      "jid": "923168084733@s.whatsapp.net",
+      "name": "umairjalwa419",
+      "notify": "umairjalwa419",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923081895642",
       "jid": "923081895642@s.whatsapp.net",
       "name": "Umar",
@@ -21988,6 +24409,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923340787274",
+      "jid": "923340787274@s.whatsapp.net",
+      "name": "Umar Sumra",
+      "notify": "Umar Sumra",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923044417181",
@@ -22080,6 +24510,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "9647801399181",
+      "jid": "9647801399181@s.whatsapp.net",
+      "name": "Unknown",
+      "notify": "Unknown",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "201003150157",
       "jid": "201003150157@s.whatsapp.net",
       "name": "Unknown 🐣💗",
@@ -22087,6 +24526,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593524
+    },
+    {
+      "number": "923488329739",
+      "jid": "923488329739@s.whatsapp.net",
+      "name": "Unknown person",
+      "notify": "Unknown person",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923059472775",
@@ -22098,6 +24546,15 @@
       "updatedAt": 1796982593522
     },
     {
+      "number": "923439013218",
+      "jid": "923439013218@s.whatsapp.net",
+      "name": "UnknowN°",
+      "notify": "UnknowN°",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923009185833",
       "jid": "923009185833@s.whatsapp.net",
       "name": "Urooj's Papa",
@@ -22105,6 +24562,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923153189436",
+      "jid": "923153189436@s.whatsapp.net",
+      "name": "us9648203",
+      "notify": "us9648203",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923107617168",
@@ -22161,6 +24627,24 @@
       "updatedAt": 1797067699556
     },
     {
+      "number": "923228066665",
+      "jid": "923228066665@s.whatsapp.net",
+      "name": "Usaman Bhai",
+      "notify": "",
+      "verifiedName": "",
+      "source": "contacts.upsert",
+      "updatedAt": 1797589332964
+    },
+    {
+      "number": "923195477314",
+      "jid": "923195477314@s.whatsapp.net",
+      "name": "Usman 🇵🇸",
+      "notify": "Usman 🇵🇸",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923009731933",
       "jid": "923009731933@s.whatsapp.net",
       "name": "usman ala",
@@ -22195,6 +24679,33 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698782
+    },
+    {
+      "number": "923012709322",
+      "jid": "923012709322@s.whatsapp.net",
+      "name": "Usman khan",
+      "notify": "Usman khan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343620
+    },
+    {
+      "number": "923324121227",
+      "jid": "923324121227@s.whatsapp.net",
+      "name": "Usman Khan Marwat",
+      "notify": "Usman Khan Marwat",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923136672870",
+      "jid": "923136672870@s.whatsapp.net",
+      "name": "Usman Malik 🥰",
+      "notify": "Usman Malik 🥰",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923099885061",
@@ -22323,6 +24834,15 @@
       "updatedAt": 1797067698779
     },
     {
+      "number": "923452250712",
+      "jid": "923452250712@s.whatsapp.net",
+      "name": "Voice Of Pakistan",
+      "notify": "Voice Of Pakistan",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923229542840",
       "jid": "923229542840@s.whatsapp.net",
       "name": "wahab murtza",
@@ -22330,6 +24850,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923295021836",
+      "jid": "923295021836@s.whatsapp.net",
+      "name": "wajahat ali",
+      "notify": "wajahat ali",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923483388349",
@@ -22341,6 +24870,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923244579633",
+      "jid": "923244579633@s.whatsapp.net",
+      "name": "Wajid Ali",
+      "notify": "Wajid Ali",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923082916642",
       "jid": "923082916642@s.whatsapp.net",
       "name": "waleed bhai burewala yango",
@@ -22348,6 +24886,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698776
+    },
+    {
+      "number": "923324494808",
+      "jid": "923324494808@s.whatsapp.net",
+      "name": "Waleed Wazir",
+      "notify": "Waleed Wazir",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923000976156",
@@ -22386,6 +24933,15 @@
       "updatedAt": 1796982593522
     },
     {
+      "number": "923276625129",
+      "jid": "923276625129@s.whatsapp.net",
+      "name": "Waqas King😈😚",
+      "notify": "Waqas King😈😚",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923471810761",
       "jid": "923471810761@s.whatsapp.net",
       "name": "Waqas Mahi",
@@ -22411,6 +24967,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923299372320",
+      "jid": "923299372320@s.whatsapp.net",
+      "name": "wasayahmeda",
+      "notify": "wasayahmeda",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923233629527",
@@ -22476,6 +25041,15 @@
       "updatedAt": 1797067698786
     },
     {
+      "number": "923356752025",
+      "jid": "923356752025@s.whatsapp.net",
+      "name": "watches and jewellery",
+      "notify": "watches and jewellery",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923258364197",
       "jid": "923258364197@s.whatsapp.net",
       "name": "Waھاb",
@@ -22530,6 +25104,15 @@
       "updatedAt": 1797067698788
     },
     {
+      "number": "923266318628",
+      "jid": "923266318628@s.whatsapp.net",
+      "name": "wrkig",
+      "notify": "wrkig",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923245640762",
       "jid": "923245640762@s.whatsapp.net",
       "name": "Wrong",
@@ -22546,6 +25129,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698782
+    },
+    {
+      "number": "923241739027",
+      "jid": "923241739027@s.whatsapp.net",
+      "name": "wuwujka",
+      "notify": "wuwujka",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923187468024",
@@ -22620,6 +25212,15 @@
       "updatedAt": 1797067698792
     },
     {
+      "number": "923027328879",
+      "jid": "923027328879@s.whatsapp.net",
+      "name": "Yaseen Daha",
+      "notify": "Yaseen Daha",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "94762566218",
       "jid": "94762566218@s.whatsapp.net",
       "name": "Yashan chethmika",
@@ -22674,6 +25275,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923056519092",
+      "jid": "923056519092@s.whatsapp.net",
+      "name": "Yasir Mehmood",
+      "notify": "Yasir Mehmood",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "18096153433",
       "jid": "18096153433@s.whatsapp.net",
       "name": "Yasmin",
@@ -22699,6 +25309,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620609
+    },
+    {
+      "number": "923196893231",
+      "jid": "923196893231@s.whatsapp.net",
+      "name": "your",
+      "notify": "your",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923034134302",
@@ -22863,6 +25482,15 @@
       "updatedAt": 1796982593524
     },
     {
+      "number": "923154028027",
+      "jid": "923154028027@s.whatsapp.net",
+      "name": "Zahid ali",
+      "notify": "Zahid ali",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923024532599",
       "jid": "923024532599@s.whatsapp.net",
       "name": "Zahid bajwa Traffic Police",
@@ -22926,6 +25554,15 @@
       "updatedAt": 1797067698783
     },
     {
+      "number": "923482778905",
+      "jid": "923482778905@s.whatsapp.net",
+      "name": "zaib",
+      "notify": "zaib",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923278213693",
       "jid": "923278213693@s.whatsapp.net",
       "name": "Zaib",
@@ -22987,6 +25624,24 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699557
+    },
+    {
+      "number": "923086345989",
+      "jid": "923086345989@s.whatsapp.net",
+      "name": "Zain",
+      "notify": "Zain",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923077897428",
+      "jid": "923077897428@s.whatsapp.net",
+      "name": "Zain",
+      "notify": "Zain",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923435732394",
@@ -23097,6 +25752,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923113414404",
+      "jid": "923113414404@s.whatsapp.net",
+      "name": "Zara",
+      "notify": "Zara",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923095118852",
       "jid": "923095118852@s.whatsapp.net",
       "name": "Zark Mustafa",
@@ -23122,6 +25786,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923223654151",
+      "jid": "923223654151@s.whatsapp.net",
+      "name": "Zee Mahi",
+      "notify": "Zee Mahi",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "923709497544",
@@ -23284,6 +25957,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923007392284",
+      "jid": "923007392284@s.whatsapp.net",
+      "name": "zilmosh",
+      "notify": "zilmosh",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923086995540",
@@ -23511,6 +26193,24 @@
       "updatedAt": 1797067699557
     },
     {
+      "number": "2348157374921",
+      "jid": "2348157374921@s.whatsapp.net",
+      "name": "ємηνσι∂",
+      "notify": "ємηνσι∂",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923281918274",
+      "jid": "923281918274@s.whatsapp.net",
+      "name": "آیت فاطمہ",
+      "notify": "آیت فاطمہ",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923118520700",
       "jid": "923118520700@s.whatsapp.net",
       "name": "ابو عمار محمد زبیر عباسی",
@@ -23599,6 +26299,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923467214839",
+      "jid": "923467214839@s.whatsapp.net",
+      "name": "الحمدللہ",
+      "notify": "الحمدللہ",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923411929747",
@@ -23691,6 +26400,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923427900475",
+      "jid": "923427900475@s.whatsapp.net",
+      "name": "تصدیق شدہ ɪɴsᴀɴ",
+      "notify": "تصدیق شدہ ɪɴsᴀɴ",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "966597797844",
       "jid": "966597797844@s.whatsapp.net",
       "name": "ٹکسی",
@@ -23716,6 +26434,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594241
+    },
+    {
+      "number": "923498482950",
+      "jid": "923498482950@s.whatsapp.net",
+      "name": "چوہدری عبداللہ 🫀",
+      "notify": "چوہدری عبداللہ 🫀",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923129699923",
@@ -24042,6 +26769,15 @@
       "updatedAt": 1796982593524
     },
     {
+      "number": "923475543084",
+      "jid": "923475543084@s.whatsapp.net",
+      "name": "كُلُّ نَفْسٍ ذَآئِقَةُ\n🕋🕌",
+      "notify": "كُلُّ نَفْسٍ ذَآئِقَةُ\n🕋🕌",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923327981023",
       "jid": "923327981023@s.whatsapp.net",
       "name": "کریم بخش",
@@ -24058,6 +26794,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699556
+    },
+    {
+      "number": "9647701970618",
+      "jid": "9647701970618@s.whatsapp.net",
+      "name": "ڪاوە",
+      "notify": "ڪاوە",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923352347756",
@@ -24267,6 +27012,15 @@
       "updatedAt": 1796982594240
     },
     {
+      "number": "923472207278",
+      "jid": "923472207278@s.whatsapp.net",
+      "name": "ہمارے مشکل وقت میں ہمارا ساتھ دیں",
+      "notify": "ہمارے مشکل وقت میں ہمارا ساتھ دیں",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
+    },
+    {
       "number": "923492726313",
       "jid": "923492726313@s.whatsapp.net",
       "name": "وحید اعوان 🚩 بھلہ",
@@ -24283,6 +27037,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796982594240
+    },
+    {
+      "number": "923401875227",
+      "jid": "923401875227@s.whatsapp.net",
+      "name": "یہ وقت بھی گزر جائے گا",
+      "notify": "یہ وقت بھی گزر جائے گا",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343622
     },
     {
       "number": "94765497149",
@@ -24429,6 +27192,15 @@
       "updatedAt": 1797067698784
     },
     {
+      "number": "923219027794",
+      "jid": "923219027794@s.whatsapp.net",
+      "name": "𐎠Ø𒀂ŠÌÑ 𒐞𒀂ÃŇ$",
+      "notify": "𐎠Ø𒀂ŠÌÑ 𒐞𒀂ÃŇ$",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923154409606",
       "jid": "923154409606@s.whatsapp.net",
       "name": "𓀬🅱︎ʀ͜ᴀɴ͡ᴅ★🅼︎ᴜɴ͙ᴅ͡ᴀ😎",
@@ -24465,6 +27237,15 @@
       "updatedAt": 1797067698785
     },
     {
+      "number": "923327043713",
+      "jid": "923327043713@s.whatsapp.net",
+      "name": "‎𓆩֓⎯꯭᪳𝐈ʞ𝆭 𝐊ı֟፝ƞ̽𝚐⤸𓆪",
+      "notify": "‎𓆩֓⎯꯭᪳𝐈ʞ𝆭 𝐊ı֟፝ƞ̽𝚐⤸𓆪",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923149430574",
       "jid": "923149430574@s.whatsapp.net",
       "name": "𓆩⟵̠̽𝐌᭄𝐎𝐇𝐓𝐀𝐑𝐀𝐌𝐀ꫂ⎯꯭̽ ⃟࿐",
@@ -24483,6 +27264,42 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "93749302880",
+      "jid": "93749302880@s.whatsapp.net",
+      "name": "𓆩👑𓆪 𝑷𝑨𝑺𝑯𝑻𝑶𝑶𝑵 𝑲𝑰𝑵𝑮",
+      "notify": "𓆩👑𓆪 𝑷𝑨𝑺𝑯𝑻𝑶𝑶𝑵 𝑲𝑰𝑵𝑮",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923089397640",
+      "jid": "923089397640@s.whatsapp.net",
+      "name": "𓆩IHSAN",
+      "notify": "𓆩IHSAN",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923076254737",
+      "jid": "923076254737@s.whatsapp.net",
+      "name": "𓆩᪴𝐌ʊ፝֟፝֟͝𝛈𝛆֟ؖ۬͜ǝɓ𝅦 𝐉υ꧊꧊̵᪳ᷱ̄𝆭-𝆭𝆭𓆪᪴\n\n\n\n\n\n\n𓆩x፝֟፝֟͝x𓆪\n\n\n\n\n\n\n𓆩𖤍𓆪",
+      "notify": "𓆩᪴𝐌ʊ፝֟፝֟͝𝛈𝛆֟ؖ۬͜ǝɓ𝅦 𝐉υ꧊꧊̵᪳ᷱ̄𝆭-𝆭𝆭𓆪᪴\n\n\n\n\n\n\n𓆩x፝֟፝֟͝x𓆪\n\n\n\n\n\n\n𓆩𖤍𓆪",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923290369110",
+      "jid": "923290369110@s.whatsapp.net",
+      "name": "𓆩ᯓ᪳𝛅︩ī֟፝͜ī𝛆̽𝆭ηʈ᳐  Ꮿ͢ҩɭƒ⃪ ꜛ⤸\n\n\n\n\n\n\n\n\n\n\n\n⁠෴\n\n\n\n\n\n\n\n\n\n\nآرائیـᷟــͣــͥـــں𓃵",
+      "notify": "𓆩ᯓ᪳𝛅︩ī֟፝͜ī𝛆̽𝆭ηʈ᳐  Ꮿ͢ҩɭƒ⃪ ꜛ⤸\n\n\n\n\n\n\n\n\n\n\n\n⁠෴\n\n\n\n\n\n\n\n\n\n\nآرائیـᷟــͣــͥـــں𓃵",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
       "number": "923139500130",
       "jid": "923139500130@s.whatsapp.net",
       "name": "𓆩⃝᭄N I N J A🖤࿐",
@@ -24490,6 +27307,24 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1796982593523
+    },
+    {
+      "number": "923294204197",
+      "jid": "923294204197@s.whatsapp.net",
+      "name": "𓆰𐏓꯭— Ξ 𝐓ⱶ֟ؖ꧊𝛆̽ ℘꧊ꝛ͢ı֟፝ƞ̽ɕ̄𝛆֟ؖ۬  𓆪\n\n\n \n\n\n\n\n\n •𝗫•\n\n\n\n\n\n\n\n\n\n𝐌ɑ֟ؖ۬͜ɼ𝛎͡",
+      "notify": "𓆰𐏓꯭— Ξ 𝐓ⱶ֟ؖ꧊𝛆̽ ℘꧊ꝛ͢ı֟፝ƞ̽ɕ̄𝛆֟ؖ۬  𓆪\n\n\n \n\n\n\n\n\n •𝗫•\n\n\n\n\n\n\n\n\n\n𝐌ɑ֟ؖ۬͜ɼ𝛎͡",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
+    },
+    {
+      "number": "923251787969",
+      "jid": "923251787969@s.whatsapp.net",
+      "name": "𓆰ᴮᴬᴰˢᴴᴬᴴ²²²𓆪\n𓆰بَــادشَــاہ²²²𓆪",
+      "notify": "𓆰ᴮᴬᴰˢᴴᴬᴴ²²²𓆪\n𓆰بَــادشَــاہ²²²𓆪",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923245056784",
@@ -24508,6 +27343,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1796980620609
+    },
+    {
+      "number": "923101618708",
+      "jid": "923101618708@s.whatsapp.net",
+      "name": "爪ㄩ卄卂爪爪卂ᗪ 乃丨ㄥ卂ㄥ",
+      "notify": "爪ㄩ卄卂爪爪卂ᗪ 乃丨ㄥ卂ㄥ",
+      "verifiedName": "",
+      "source": "history_contacts",
+      "updatedAt": 1797589343621
     },
     {
       "number": "923494035030",

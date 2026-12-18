@@ -1,8 +1,16 @@
-// Toggle button UI mode & button styles (.buttonmode, .button1, .button2, .button3)
+// Toggle button UI mode & distinct button styles (.buttonmode, .button1..5, .richmenu)
 
 const { loadConfig, saveConfig } = require('../lib/config');
 const { isButtonModeOn, sendButtonMessage } = require('../lib/buttonHelper');
 const { bot } = require('../lib/pluginLoader');
+
+const STYLE_LABELS = {
+    '1': 'Native Flow Cards (.button1)',
+    '2': 'Sectioned Drawer List (.button2)',
+    '3': 'Classic Reply Buttons (.button3)',
+    '4': 'Plain Text Only (.button4 / off)',
+    '5': 'Rich Swipeable Carousel (.button5)',
+};
 
 async function buttonmodeCommand(sock, chatId, message, args) {
     const sessionNumber = sock?._sessionNumber || null;
@@ -12,41 +20,43 @@ async function buttonmodeCommand(sock, chatId, message, args) {
     if (!arg || !['on', 'off', '1', '2', '3', '4', '5', 'rich'].includes(arg)) {
         const currentMode = cfg.BUTTONMODE === 'off' ? 'OFF ❌' : 'ON ✅';
         const currentStyle = cfg.BUTTONMODE === 'off' ? '4' : (cfg.BUTTON_STYLE || '1');
-        const styleName = currentStyle === '1'
-            ? 'Interactive Buttons (.button1)'
-            : (currentStyle === '3'
-                ? 'New Style Buttons (.button3)'
-                : (currentStyle === '5'
-                    ? 'Rich Msg Menu Style (.button5)'
-                    : (currentStyle === '4' ? 'Plain Text (No Buttons)' : 'Selector List Menu (.button2)')));
+        const styleName = STYLE_LABELS[currentStyle] || STYLE_LABELS['1'];
         const text =
             `🔘 *Button Mode & Style Settings*\n\n` +
             `Status: *${currentMode}*\n` +
             `Active Style: *${styleName}*\n\n` +
             `*Quick Commands:*\n` +
-            `• \`.button1\` — Interactive Tap Buttons (Default)\n` +
-            `• \`.button2\` — Selector List Menu\n` +
-            `• \`.button3\` — Bottom-Sheet New Style Buttons\n` +
-            `• \`.button5\` — Rich Msg Menu Style (AIRich / menurich)\n` +
-            `• \`.bset\` — Reply 1-5 menu setter\n` +
-            `• \`.buttonmode off\` — Plain Text Mode`;
+            `• \`.button1\` — Native Flow Interactive Cards\n` +
+            `• \`.button2\` — Sectioned Drawer List Menu\n` +
+            `• \`.button3\` — Classic Legacy Reply Buttons\n` +
+            `• \`.button4\` / \`.buttonmode off\` — Plain Text Only\n` +
+            `• \`.button5\` / \`.richmenu\` — Swipeable Rich Carousel\n` +
+            `• \`.bset\` — Interactive 1-5 Style Picker`;
 
-        if (isButtonModeOn(sessionNumber)) {
+        const compactText =
+            `Status: *${currentMode}*\n` +
+            `Active Style: *${styleName}*\n\n` +
+            `_Pick a button style below._`;
+
+        if (isButtonModeOn(sock)) {
             await sendButtonMessage(sock, chatId, {
+                title: 'ZAID LTD. • Button Mode',
                 text,
+                compactText,
                 footer: 'Powered By ZAID LTD.',
-                menuTitle: 'Menu',
+                menuTitle: 'Style Picker',
                 sectionTitle: 'Select Button Style',
-                forceNativeFlow: true,
+                singleMessage: true,
                 buttons: [
-                    { id: '.button1', text: '1️⃣ Interactive (.button1)' },
-                    { id: '.button2', text: '2️⃣ Selector (.button2)' },
-                    { id: '.button3', text: '3️⃣ New Style (.button3)' },
-                    { id: '.button5', text: '5️⃣ Rich AI Menu (.button5)' },
+                    { id: '.button1', text: '1️⃣ Native Flow', description: 'Modern interactive tap cards' },
+                    { id: '.button2', text: '2️⃣ List Drawer', description: 'Native WhatsApp sectioned menu drawer' },
+                    { id: '.button3', text: '3️⃣ Classic Reply', description: 'Legacy 3-pill reply buttons' },
+                    { id: '.button5', text: '5️⃣ Rich Carousel', description: 'Swipeable multi-card rich carousel' },
+                    { id: '.button4', text: '4️⃣ Plain Text', description: 'Plain text without interactive widgets' },
                 ],
-            }, message);
+            }, { quoted: message });
         } else {
-            await sock.sendMessage(chatId, { text });
+            await sock.sendMessage(chatId, { text, _skipInteractiveUpgrade: true }, { quoted: message });
         }
         return;
     }
@@ -54,11 +64,29 @@ async function buttonmodeCommand(sock, chatId, message, args) {
     if (arg === 'on' || arg === 'off') {
         cfg.BUTTONMODE = arg;
         if (arg === 'off') cfg.BUTTON_STYLE = '4';
-        else if (cfg.BUTTON_STYLE === '4') cfg.BUTTON_STYLE = '1';
+        else if (!['1', '2', '3', '5'].includes(String(cfg.BUTTON_STYLE || ''))) cfg.BUTTON_STYLE = '1';
         saveConfig(cfg, sessionNumber);
-        await sock.sendMessage(chatId, {
-            text: arg === 'on' ? '✅ Button mode turned ON.' : '❌ Button mode turned OFF (Plain Text mode active).'
-        });
+        if (arg === 'off') {
+            await sock.sendMessage(chatId, {
+                text: '❌ Button mode turned OFF (Plain Text menu active). Type `.menu` to test.',
+                _skipInteractiveUpgrade: true,
+            }, { quoted: message });
+        } else {
+            await sendButtonMessage(sock, chatId, {
+                title: 'Button Mode ON ✅',
+                text: `✅ Button mode turned ON (*${STYLE_LABELS[cfg.BUTTON_STYLE] || STYLE_LABELS['1']}*). Type \`.menu\` to test.`,
+                footer: 'Powered By ZAID LTD.',
+                menuTitle: 'Menu',
+                sectionTitle: 'Quick Actions',
+                forceStyle: cfg.BUTTON_STYLE,
+                forceButtons: true,
+                singleMessage: true,
+                buttons: [
+                    { id: '.menu', text: '📋 Test .menu' },
+                    { id: '.bset', text: '🎛️ Switch Style' },
+                ],
+            }, { quoted: message });
+        }
         return;
     }
 
@@ -67,8 +95,9 @@ async function buttonmodeCommand(sock, chatId, message, args) {
         cfg.BUTTON_STYLE = '4';
         saveConfig(cfg, sessionNumber);
         await sock.sendMessage(chatId, {
-            text: '✅ *Button Style Updated!*\n\nActive Style: *Plain Text (No Buttons)*\n\nTest it with `.menu`'
-        });
+            text: '✅ *Menu Style Updated!*\n\nActive Style: *Plain Text Only (.button4 / off)*\n\nType `.menu` to test it.',
+            _skipInteractiveUpgrade: true,
+        }, { quoted: message });
         return;
     }
 
@@ -78,32 +107,29 @@ async function buttonmodeCommand(sock, chatId, message, args) {
         cfg.BUTTON_STYLE = mappedArg;
         saveConfig(cfg, sessionNumber);
 
-        const names = {
-            '1': 'Interactive Tap Buttons (.button1)',
-            '2': 'Selector List Menu (.button2)',
-            '3': 'Bottom-Sheet New Style Buttons (.button3)',
-            '5': 'Rich Msg Menu Style (AIRich / menurich)',
-        };
-
         await sendButtonMessage(sock, chatId, {
-            text: `✅ *Button Style Updated!*\n\nActive Style: *${names[mappedArg]}*\n\nTest it right now with \`.menu\``,
+            title: 'Button Style Updated ✅',
+            text: `✅ *Button Style Updated!*\n\nActive Style: *${STYLE_LABELS[mappedArg]}*\n\nAll menus & interactive commands now use this layout.`,
             footer: 'Powered By ZAID LTD.',
-            menuTitle: 'Menu',
+            menuTitle: 'Quick Actions',
             sectionTitle: 'Test New Style',
-            forceNativeFlow: true,
+            forceStyle: mappedArg,
+            forceButtons: true,
+            singleMessage: true,
             buttons: [
                 { id: '.menu', text: '📋 Test .menu Now' },
                 { id: '.bset', text: '⚙️ Style Settings' },
+                { id: '.callingmenu', text: '📞 Calling Menu' },
             ],
-        }, message);
+        }, { quoted: message });
     }
 }
 
 bot({
-  command: ['buttonmode', 'button1', 'button2', 'button3', 'button5', 'richmenu'],
-  menuCommands: ['buttonmode', 'button1', 'button2', 'button3', 'button5', 'richmenu'],
-  description: 'Configure interactive button & rich menu styles (1, 2, 3, 5)',
-  category: 'owner',
+    command: ['buttonmode', 'button1', 'button2', 'button3', 'button4', 'button5', 'richmenu'],
+    menuCommands: ['buttonmode', 'button1', 'button2', 'button3', 'button4', 'button5', 'richmenu'],
+    description: 'Configure global menu & interactive button styles (1-5)',
+    category: 'owner',
 }, async (sock, chatId, message, args, _query, ctx) => {
     const raw = String(
         ctx?.userMessage ||
@@ -115,6 +141,7 @@ bot({
     if (/^[.!#/@]?\s*button1\b/.test(raw)) styleArg = ['1'];
     else if (/^[.!#/@]?\s*button2\b/.test(raw)) styleArg = ['2'];
     else if (/^[.!#/@]?\s*button3\b/.test(raw)) styleArg = ['3'];
+    else if (/^[.!#/@]?\s*button4\b/.test(raw)) styleArg = ['4'];
     else if (/^[.!#/@]?\s*(?:button5|richmenu)\b/.test(raw)) styleArg = ['5'];
     await buttonmodeCommand(sock, chatId, message, styleArg);
 });

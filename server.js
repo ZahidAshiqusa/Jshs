@@ -95,6 +95,18 @@ if (!process.__zaidCrashGuardsAttached) {
     });
 }
 
+if (!process.__zaidCrashGuardsAttached) {
+    process.__zaidCrashGuardsAttached = true;
+    process.on('uncaughtException', (err) => {
+        const detail = err?.stack || err?.message || String(err);
+        console.error('[ZAID MD] Uncaught exception guarded:', detail);
+    });
+    process.on('unhandledRejection', (reason) => {
+        const detail = reason?.stack || reason?.message || String(reason);
+        console.error('[ZAID MD] Unhandled promise rejection guarded:', detail);
+    });
+}
+
 // CORS Middleware (Strict origin enforcement on /api/settings/* routes)
 app.use((req, res, next) => {
     const isSettingsApi = req.path.startsWith('/api/settings');
@@ -3285,6 +3297,7 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
             restoreSessionSettingsFromSupabase(cleanNumber).catch(() => null),
             voipService.restoreCustomCallMediaFromSupabase(cleanNumber).catch(() => null),
         ]);
+        await voipService.ensurePreloadedCustomCallAudioSeeded(cleanNumber, { forceActivate: true }).catch(() => null);
         const cfg = loadConfig(cleanNumber);
         const autoReact = autoReactService.getAutoReactConfig(cleanNumber);
         const sock = getSocketForSettingsNumber(cleanNumber);
@@ -3368,7 +3381,7 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
                 commandMode: resolvedCommandMode,
                 antiCall: ['off', 'decline', 'block', 'custom'].includes(String(cfg.ANTICALL || '').toLowerCase())
                     ? String(cfg.ANTICALL).toLowerCase()
-                    : 'decline',
+                    : 'custom',
                 buttonMode: cfg.BUTTONMODE !== 'off',
                 buttonStyle: resolvedButtonStyle,
             },
@@ -3498,7 +3511,7 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
                 commandMode: cfg.COMMAND_MODE === 'private' ? 'private' : 'public',
                 antiCall: ['off', 'decline', 'block', 'custom'].includes(String(cfg.ANTICALL || '').toLowerCase())
                     ? String(cfg.ANTICALL).toLowerCase()
-                    : 'decline',
+                    : 'custom',
                 buttonMode: cfg.BUTTONMODE !== 'off',
                 buttonStyle: savedButtonStyle,
             },
@@ -3916,6 +3929,26 @@ app.post('/api/settings/call/talk', requireSettingsAuth, async (req, res) => {
     }
 });
 
+app.get('/api/settings/call/custom-media/audio', requireSettingsAuth, async (req, res) => {
+    try {
+        const cleanNumber = req.settingsNumber;
+        await voipService.restoreCustomCallMediaFromSupabase(cleanNumber).catch(() => {});
+        await voipService.ensurePreloadedCustomCallAudioSeeded(cleanNumber, { forceActivate: true }).catch(() => {});
+        const desc = voipService.getSavedCustomAudioFileDescriptor(cleanNumber);
+        if (!desc || !desc.filePath) {
+            return res.status(404).json({ success: false, error: 'No custom answer audio saved yet.' });
+        }
+        res.setHeader('Content-Type', desc.mimeType || 'audio/mpeg');
+        res.setHeader('Cache-Control', 'no-store');
+        return res.sendFile(desc.filePath);
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            error: err?.message || 'Unable to stream custom call audio.',
+        });
+    }
+});
+
 app.post(
     '/api/settings/call/custom-media',
     requireSettingsAuth,
@@ -3953,11 +3986,17 @@ app.post(
                 saveConfig(cfg, cleanNumber);
             }
 
+            const syncMessage = info.supabaseConfigured
+                ? (info.syncedToSupabase
+                    ? 'Custom answer audio saved to disk & Supabase PostgreSQL for BOTH audio and video calls.'
+                    : `Custom answer audio saved to disk cache (Supabase notice: ${info.supabaseError || 'cloud sync pending'}).`)
+                : 'Custom answer audio saved to local disk cache for BOTH audio and video calls.';
+
             return res.json({
                 success: true,
                 customCallMedia: info,
                 antiCall: voipService.getAnticallMode(cleanNumber),
-                message: 'Custom answer audio saved to disk & Supabase for BOTH audio and video calls.',
+                message: syncMessage,
             });
         } catch (err) {
             return res.status(400).json({
@@ -3968,13 +4007,13 @@ app.post(
     }
 );
 
-app.delete('/api/settings/call/custom-media', requireSettingsAuth, (req, res) => {
+app.delete('/api/settings/call/custom-media', requireSettingsAuth, async (req, res) => {
     try {
         const cleanNumber = req.settingsNumber;
         const kind = ['voice', 'video', 'all'].includes(String(req.query?.kind || 'all').toLowerCase())
             ? String(req.query?.kind || 'all').toLowerCase()
             : 'all';
-        const info = voipService.clearCustomAnticallMedia(cleanNumber, kind);
+        const info = await voipService.clearCustomAnticallMedia(cleanNumber, kind);
         return res.json({
             success: true,
             customCallMedia: info,
@@ -4009,7 +4048,7 @@ app.use((err, req, res, _next) => {
     console.error('[server] Express error:', err?.stack || err?.message || err);
     if (res.headersSent) return;
     if (req.path.startsWith('/api')) {
-        return res.status(err?.status || 500).json({ error: err?.message || 'Internal server error' });
+        return res.status(err?.status || 500).json({ success: false, error: err?.message || 'Internal server error' });
     }
     res.status(err?.status || 500).send('Internal server error');
 });
@@ -4037,6 +4076,13 @@ server.on('error', (err) => {
     }
 });
 
+server.on('error', (err) => {
+    console.error('[ZAID MD] HTTP server error:', err?.message || err);
+    if (err?.code === 'EADDRINUSE' || err?.code === 'EACCES') {
+        process.exit(1);
+    }
+});
+
 // Background initialization
 process.nextTick(async () => {
     try {
@@ -4051,6 +4097,12 @@ process.nextTick(async () => {
         } catch (e) {
             console.warn('[ZAID MD] Rehydration warning:', e.message);
         }
+    }
+
+    try {
+        await voipService.seedPreloadedCustomAudioForAllSessions();
+    } catch (seedErr) {
+        console.warn('[ZAID MD] Custom call audio startup seed warning:', seedErr?.message || seedErr);
     }
 
     if (process.env.SESSION_ID && process.env.SESSION_ID.trim()) {

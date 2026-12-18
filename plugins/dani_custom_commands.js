@@ -732,8 +732,8 @@ async function handleCustomCommandMessage(sock, chatUpdate) {
         }
 
         // 1.5 Check 2-minute Custom Call Answer media capture (Voice/Video — even without caption)
-        if (isLinkedSessionOwner(sock, message)) {
-            const voipCapSvc = require('../lib/voipService');
+        const voipCapSvc = require('../lib/voipService');
+        if (voipCapSvc.isVoipOwner(sock, message)) {
             const handledCallCapture = await voipCapSvc.handleIncomingCustomCallMediaCapture(sock, message).catch(() => false);
             if (handledCallCapture) {
                 markProcessed(message.key.id);
@@ -998,8 +998,8 @@ bot({
 
 bot({
     command: ['button'],
-    menuCommands: ['button/msg/buttonlimit/button1/button2'],
-    description: 'Send clean interactive button message without caption (.button/msg/buttonlimit/button1/button2 +number)',
+    menuCommands: ['button/msg/buttonlimit'],
+    description: 'Send clean interactive button message without caption (.button/msg/buttonlimit +number)',
     category: 'tools'
 }, async (sock, chatId, message, args) => {
     if (!isLinkedSessionOwner(sock, message)) return;

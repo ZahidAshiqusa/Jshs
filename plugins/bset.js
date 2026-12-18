@@ -1,9 +1,10 @@
 // Menu & Button Style Setter (.bset)
-// Sends simple text prompt to reply with 1, 2, 3, or 4 to change menu/button style,
-// and also accepts direct numeric replies (1, 2, 3, 4) after .bset is shown.
+// Sends prompt to choose style 1-5 in the session's active style (or plain text if OFF),
+// accepts button taps or direct numeric replies (1-5), and previews the newly chosen style immediately.
 
 const { loadConfig, saveConfig } = require('../lib/config');
 const { bot } = require('../lib/pluginLoader');
+const { sendButtonMessage } = require('../lib/buttonHelper');
 
 const pendingBsetPrompts = new Map(); // sessionKey:chatId -> { promptMsgId, expiresAt }
 const PROMPT_TTL_MS = 5 * 60 * 1000;
@@ -12,6 +13,14 @@ function getBsetKey(sock, chatId) {
     const sess = String(sock?._sessionNumber || 'main').replace(/\D/g, '') || 'main';
     return `${sess}:${String(chatId || '').trim()}`;
 }
+
+const STYLE_LABELS = {
+    '1': 'Native Flow Cards (.button1)',
+    '2': 'Sectioned Drawer List (.button2)',
+    '3': 'Classic Reply Buttons (.button3)',
+    '4': 'Plain Text Only (.button4)',
+    '5': 'Rich Swipeable Carousel (.button5)',
+};
 
 async function applyButtonStyleSelection(sock, chatId, message, arg) {
     const sessionNumber = sock?._sessionNumber || null;
@@ -26,16 +35,33 @@ async function applyButtonStyleSelection(sock, chatId, message, arg) {
     }
     saveConfig(cfg, sessionNumber);
 
-    const names = {
-        '1': 'Interactive Buttons (.button1)',
-        '2': 'Selector List Menu (.button2)',
-        '3': 'Bottom-Sheet New Style Buttons (.button3)',
-        '4': 'Plain Text (No Buttons)',
-        '5': 'Rich Msg Menu Style (AIRich / .button5)'
-    };
+    const summaryText =
+        `✅ *Menu & Button Style Updated!*\n\n` +
+        `Active Style: *${STYLE_LABELS[arg]}*\n\n` +
+        `All menus and interactive commands will now use this layout. Type \`.menu\` to explore it.`;
 
-    await sock.sendMessage(chatId, {
-        text: `✅ *Menu Style Updated Successfully!*\n\nNew Style: *${names[arg]}*\n\nTest it now by typing \`.menu\``
+    if (arg === '4') {
+        await sock.sendMessage(chatId, {
+            text: summaryText,
+            _skipInteractiveUpgrade: true,
+        }, { quoted: message });
+        return;
+    }
+
+    await sendButtonMessage(sock, chatId, {
+        title: 'Style Applied ✅',
+        text: summaryText,
+        footer: 'Powered By ZAID LTD.',
+        menuTitle: 'Test Menu',
+        sectionTitle: 'Quick Preview',
+        forceStyle: arg,
+        forceButtons: true,
+        singleMessage: true,
+        buttons: [
+            { id: '.menu', text: '📋 Open .menu' },
+            { id: '.bset', text: '🎛️ Change Style' },
+            { id: '.callingmenu', text: '📞 Calling Menu' },
+        ],
     }, { quoted: message });
 }
 
@@ -46,46 +72,41 @@ async function bsetCommand(sock, chatId, message, args) {
 
     if (!['1', '2', '3', '4', '5'].includes(arg)) {
         const currentStyle = cfg.BUTTONMODE === 'off' ? '4' : (cfg.BUTTON_STYLE || '1');
-        const styleDescriptions = {
-            '1': '1. Interactive Tap Buttons (.button1 — Default)',
-            '2': '2. Selector List Menu (.button2)',
-            '3': '3. Bottom-Sheet Buttons (.button3)',
-            '4': '4. Plain Text / No Buttons',
-            '5': '5. Rich Msg Menu Style (.button5)'
-        };
-
         const text =
             `⚙️ *MENU & BUTTON STYLE SETTINGS*\n\n` +
-            `Active Style: *${styleDescriptions[currentStyle] || '1. Interactive Tap Buttons (.button1)'}*\n\n` +
-            `Tap a button below or reply with *1*, *2*, *3*, *4*, or *5*:\n` +
-            `*1.* Interactive Tap Buttons (.button1 — Default)\n` +
-            `*2.* Selector List Menu (.button2)\n` +
-            `*3.* New Style Bottom-Sheet Buttons (.button3)\n` +
-            `*4.* Plain Text (No Buttons)\n` +
-            `*5.* Rich Msg Menu Style (AIRich / menurich)\n\n` +
-            `_Example: Reply 1 or type .bset 1_`;
+            `Active Style: *${STYLE_LABELS[currentStyle] || STYLE_LABELS['1']}*\n\n` +
+            `Select an option or reply with *1*, *2*, *3*, *4*, or *5*:\n` +
+            `*1.* ${STYLE_LABELS['1']}\n` +
+            `*2.* ${STYLE_LABELS['2']}\n` +
+            `*3.* ${STYLE_LABELS['3']}\n` +
+            `*4.* ${STYLE_LABELS['4']}\n` +
+            `*5.* ${STYLE_LABELS['5']}\n\n` +
+            `_Applies globally to .menu and all interactive bot commands._`;
+
+        const compactText =
+            `Active Style: *${STYLE_LABELS[currentStyle] || STYLE_LABELS['1']}*\n` +
+            `_Choose a layout below (or reply 1–5)._`;
 
         let sentMsg;
-        if (cfg.BUTTONMODE !== 'off') {
-            const { sendButtonMessage } = require('../lib/buttonHelper');
+        if (cfg.BUTTONMODE !== 'off' && currentStyle !== '4') {
             sentMsg = await sendButtonMessage(sock, chatId, {
+                title: 'ZAID LTD. • Button Styles',
                 text,
+                compactText,
                 footer: 'Powered By ZAID LTD.',
+                menuTitle: 'Choose Style',
+                sectionTitle: 'Button Layouts (1-5)',
+                singleMessage: true,
                 buttons: [
-                    { id: '.bset 1', text: '1️⃣ Interactive Tap' },
-                    { id: '.bset 3', text: '3️⃣ Bottom Sheet' },
-                    { id: '.bset 5', text: '5️⃣ Rich AI Card' },
-                    { id: '.bset 4', text: '4️⃣ Plain Text' },
+                    { id: '.bset 1', text: '1️⃣ Native Flow', description: 'Modern interactive tap cards' },
+                    { id: '.bset 2', text: '2️⃣ List Drawer', description: 'Native WhatsApp sectioned menu drawer' },
+                    { id: '.bset 3', text: '3️⃣ Classic Reply', description: 'Legacy 3-pill reply buttons' },
+                    { id: '.bset 5', text: '5️⃣ Rich Carousel', description: 'Swipeable multi-card rich carousel' },
+                    { id: '.bset 4', text: '4️⃣ Plain Text', description: 'Clean text menu without buttons' },
                 ],
             }, { quoted: message });
         } else {
-            const prevFlag = Boolean(sock?._sendingInteractiveButtons);
-            if (sock) sock._sendingInteractiveButtons = true;
-            try {
-                sentMsg = await sock.sendMessage(chatId, { text }, { quoted: message });
-            } finally {
-                if (sock) sock._sendingInteractiveButtons = prevFlag;
-            }
+            sentMsg = await sock.sendMessage(chatId, { text, _skipInteractiveUpgrade: true }, { quoted: message });
         }
 
         pendingBsetPrompts.set(getBsetKey(sock, chatId), {
@@ -128,7 +149,7 @@ async function handlePendingBsetReply(sock, chatId, message) {
 bot({
     command: ['bset', 'bsettings', 'buttonset'],
     menuCommands: ['bset'],
-    description: 'Configure menu and button styles via simple text prompt (1-5)',
+    description: 'Configure global menu & button styles (1-5)',
     category: 'general',
 }, async (sock, chatId, message, args) => {
     await bsetCommand(sock, chatId, message, args);
