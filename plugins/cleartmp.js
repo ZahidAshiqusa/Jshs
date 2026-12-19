@@ -76,27 +76,28 @@ async function clearTmpCommand(sock, chatId, msg) {
     }
 }
 
-// Start automatic clearing every 6 hours
+// Start automatic clearing every 1 hour (deduplicated across plugin reloads)
 function startAutoClear() {
-    // Run immediately on startup
     clearTmpDirectory().then(result => {
         if (!result.success) {
             console.error(`[Auto Clear] ${result.message}`);
         }
-        // No log for success, regardless of count
     });
 
-    // Set interval for every 6 hours
-    setInterval(async () => {
+    if (global.__zaidClearTmpInterval) {
+        clearInterval(global.__zaidClearTmpInterval);
+    }
+    global.__zaidClearTmpInterval = setInterval(async () => {
         const result = await clearTmpDirectory();
         if (!result.success) {
             console.error(`[Auto Clear] ${result.message}`);
         }
-        // No log for success, regardless of count
-    }, 6 * 60 * 60 * 1000); // 6 hours in milliseconds
+    }, 60 * 60 * 1000);
+    if (typeof global.__zaidClearTmpInterval.unref === 'function') {
+        global.__zaidClearTmpInterval.unref();
+    }
 }
 
-// Start the automatic clearing
 startAutoClear();
 
 

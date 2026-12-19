@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
   ArrowRight,
@@ -8,15 +8,21 @@ import {
   KeyRound,
   Loader2,
   LogOut,
+  Menu,
+  Moon,
   Play,
   RefreshCw,
+  Search,
   Settings,
   ShieldCheck,
   Smartphone,
-  Sparkles,
-  Video,
+  Sun,
+  X,
 } from 'lucide-react';
 import SettingsPage from './SettingsPage';
+
+type ThemeMode = 'light' | 'dark';
+type CommandCategory = 'all' | 'albums' | 'sim' | 'calls' | 'owner';
 
 interface PairResponse {
   success?: boolean;
@@ -36,6 +42,176 @@ interface LogoutSessionResponse {
   error?: string;
 }
 
+interface HealthResponse {
+  status?: string;
+  uptimeFormatted?: string;
+  uptimeSeconds?: number;
+  memoryRssMb?: number;
+  heapUsedMb?: number;
+  activeSessionsCount?: number;
+  persistenceMode?: string;
+  volumeWritable?: boolean;
+  supabaseConfigured?: boolean;
+}
+
+interface CommandEntry {
+  cmd: string;
+  category: Exclude<CommandCategory, 'all'>;
+  categoryLabel: string;
+  access: string;
+  description: string;
+  example: string;
+}
+
+const COMMANDS: CommandEntry[] = [
+  {
+    cmd: '.yts <query>',
+    category: 'albums',
+    categoryLabel: 'Albums & Media',
+    access: 'Public',
+    description: 'Fetches up to 8 YouTube results as a swipeable Meta-style album with Audio MP3 and Video MP4 buttons on every card.',
+    example: '.yts Pasoori Ali Sethi',
+  },
+  {
+    cmd: '.xnxx <query>',
+    category: 'albums',
+    categoryLabel: 'Albums & Media',
+    access: 'Public',
+    description: 'Sends up to 8 swipeable search album cards with thumbnails, fallback cover art, and Audio MP3 or Video MP4 buttons.',
+    example: '.xnxx search keyword',
+  },
+  {
+    cmd: '.menu',
+    category: 'albums',
+    categoryLabel: 'Albums & Media',
+    access: 'Public',
+    description: 'Opens the animated typewriter menu with Style 5 swipeable carousels and Style 6 interactive sheets.',
+    example: '.menu',
+  },
+  {
+    cmd: '.sim <number>',
+    category: 'sim',
+    categoryLabel: 'SIM & Lookup',
+    access: 'Public',
+    description: 'Normalizes +92/92/0092 to local 03XXXXXXXXX, queries ft-simdb, strips promo links, attaches WhatsApp DP or menu cover, and adds a Copy button.',
+    example: '.sim +923006918478',
+  },
+  {
+    cmd: '<phone number>',
+    category: 'sim',
+    categoryLabel: 'SIM & Lookup',
+    access: 'Public',
+    description: 'Sending any Pakistani number directly in chat triggers the swipeable SIM album attributed to Zaid LTD.',
+    example: '+923006918478',
+  },
+  {
+    cmd: '.vcall <number>',
+    category: 'calls',
+    categoryLabel: 'Calls & VoIP',
+    access: 'Owner',
+    description: 'Starts a custom video call using your selected clip or portrait with video built-in voice or saved audio toggle.',
+    example: '.vcall +923299931199',
+  },
+  {
+    cmd: '.acall <number>',
+    category: 'calls',
+    categoryLabel: 'Calls & VoIP',
+    access: 'Owner',
+    description: 'Starts a custom audio call and records only the other person directly into your linked number DM.',
+    example: '.acall +923299931199',
+  },
+  {
+    cmd: '.endcall',
+    category: 'calls',
+    categoryLabel: 'Calls & VoIP',
+    access: 'Owner',
+    description: 'Ends the active call cleanly and sends the peer-only MP4 or MP3 recording straight to your personal DM.',
+    example: '.endcall',
+  },
+  {
+    cmd: '.ov <number> <text>',
+    category: 'owner',
+    categoryLabel: 'Owner & Sudo',
+    access: 'Owner / Sudo',
+    description: 'Sends text in View Once format, or reply to any image, video, or audio to deliver that media as View Once.',
+    example: '.ov +923299931199 Hello',
+  },
+  {
+    cmd: '.fwd <number>',
+    category: 'owner',
+    categoryLabel: 'Owner & Sudo',
+    access: 'Owner / Sudo',
+    description: 'Forwards any replied message with zero forwarded tag. Audio and voice messages convert to live recorded PTT voice notes.',
+    example: '.fwd +923299931199',
+  },
+  {
+    cmd: '.trace <number>',
+    category: 'owner',
+    categoryLabel: 'Owner & Sudo',
+    access: 'Owner / Sudo',
+    description: 'Tracks online/offline presence in real time and sends alerts like "Online at 05:37 am" to owner DM.',
+    example: '.trace +923299931199',
+  },
+  {
+    cmd: '.trace stop <number|all>',
+    category: 'owner',
+    categoryLabel: 'Owner & Sudo',
+    access: 'Owner / Sudo',
+    description: 'Stops active presence tracking for a single target or clears all watched numbers for the session.',
+    example: '.trace stop all',
+  },
+];
+
+const FILTER_TABS: { id: CommandCategory; label: string }[] = [
+  { id: 'all', label: 'All Commands' },
+  { id: 'albums', label: 'Albums & Media' },
+  { id: 'sim', label: 'SIM & Lookup' },
+  { id: 'calls', label: 'Calls & VoIP' },
+  { id: 'owner', label: 'Owner & Sudo' },
+];
+
+const SPECS = [
+  { value: '158+', label: 'Registered Plugins', detail: 'Auto-loaded command modules' },
+  { value: '6', label: 'Interactive Styles', detail: 'Carousels, tables, code sheets' },
+  { value: '24/7', label: 'Socket Watchdog', detail: 'Deduplicated reconnect & RAM sweep' },
+  { value: '0 MB', label: 'Call Disk Retention', detail: 'Peer recordings sent to Self-DM' },
+];
+
+const TYPEWRITER_STAGES = [
+  'Connecting to session storage...',
+  'Fetching thumbnails and WhatsApp profile...',
+  'Composing swipeable album cards...',
+];
+
+const SAMPLE_ALBUM_CARDS = [
+  { title: 'Result 01 · Official Video', meta: '03:48 · HD Stream', actionA: 'Audio MP3', actionB: 'Video MP4' },
+  { title: 'Result 02 · Live Acoustic', meta: '04:12 · Studio Cut', actionA: 'Audio MP3', actionB: 'Video MP4' },
+  { title: 'Result 03 · Remix Edit', meta: '02:56 · Stereo Mix', actionA: 'Audio MP3', actionB: 'Video MP4' },
+];
+
+const STABILITY_ITEMS = [
+  {
+    num: '01',
+    title: 'Bounded LRU Caches',
+    desc: 'Message stores, vault deduplication sets, contacts, chat history, and presence trackers stay strictly capped in RAM.',
+  },
+  {
+    num: '02',
+    title: 'Disk-Backed Uploads',
+    desc: 'Custom call videos and audio stream to temporary disk files and delete immediately when each request completes.',
+  },
+  {
+    num: '03',
+    title: 'Single-Flight Reconnects',
+    desc: 'Overlapping reconnect timers are cancelled automatically, and native call managers tear down cleanly before socket replacement.',
+  },
+  {
+    num: '04',
+    title: 'Periodic Hygiene Sweep',
+    desc: 'Every 15 minutes the runtime prunes stale caches, clears old scratch files, and logs memory pressure before OOM occurs.',
+  },
+];
+
 function normalizePkPreview(raw: string): string {
   const digits = raw.replace(/\D/g, '');
   if (!digits) return '';
@@ -44,35 +220,49 @@ function normalizePkPreview(raw: string): string {
   return digits;
 }
 
-const CAPABILITIES = [
-  {
-    num: '01',
-    title: 'Live Mid-Call Media Changer',
-    desc: 'Hot-swap video clips, looped Full HD portraits, or audio tracks while a call is already active without disconnecting.',
-    icon: Video,
-  },
-  {
-    num: '02',
-    title: 'Meta-Style Typewriter Menus',
-    desc: 'Progressive edit reveals glide smoothly into Style 5 carousels, Style 6 rich buttons, tables, and interactive code sheets.',
-    icon: Sparkles,
-  },
-  {
-    num: '03',
-    title: 'Private Self-DM Recordings',
-    desc: 'Capture custom and anti-call streams automatically, send strictly to your linked number DM, and erase local server copies immediately.',
-    icon: ShieldCheck,
-  },
-];
+async function readJsonSafe<T>(res: Response): Promise<T> {
+  const raw = await res.text();
+  if (!raw.trim()) return {} as T;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    throw new Error(`Unexpected response from server (HTTP ${res.status}).`);
+  }
+}
 
-const TYPEWRITER_STAGES = [
-  'Initializing studio session...',
-  'Loading dual image & video cards...',
-  'Composing Style 6 interactive menu...',
-];
+function StudioImageFrame() {
+  const [imgFailed, setImgFailed] = useState(false);
 
-function MenuPreviewShowcase() {
+  return (
+    <div className="relative overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-well)] aspect-[16/9]">
+      {!imgFailed ? (
+        <>
+          <img
+            src="/assets/aistudio/IMG-20261218-WA6141_c821f3b7.jpg"
+            alt="ZAID MD automation studio cover"
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+          <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-white/95">
+            <span className="font-medium">ZAID MD Studio Identity</span>
+            <span className="font-mono text-white/80">Zaid LTD.</span>
+          </div>
+        </>
+      ) : (
+        <div className="h-full w-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[var(--bg-well)] to-[var(--bg-surface)]">
+          <p className="font-display text-lg font-semibold text-[var(--ink-primary)]">ZAID MD</p>
+          <p className="text-xs text-[var(--ink-secondary)] mt-1">WhatsApp Multi-Device Automation · Zaid LTD.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AlbumPreviewWidget() {
   const [stage, setStage] = useState(3);
+  const [activeCard, setActiveCard] = useState(0);
   const [runKey, setRunKey] = useState(0);
 
   const replay = useCallback(() => {
@@ -82,50 +272,57 @@ function MenuPreviewShowcase() {
 
   useEffect(() => {
     if (stage >= 3) return;
-    const delay = stage === 0 ? 480 : stage === 1 ? 520 : 540;
+    const delay = stage === 0 ? 460 : stage === 1 ? 500 : 520;
     const id = window.setTimeout(() => setStage((s) => Math.min(3, s + 1)), delay);
     return () => window.clearTimeout(id);
   }, [stage, runKey]);
 
+  const card = SAMPLE_ALBUM_CARDS[activeCard];
+
   return (
-    <div className="studio-surface rounded-2xl p-5 sm:p-6 space-y-5 flex flex-col justify-between h-full">
-      <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-        <div className="space-y-0.5">
-          <h3 className="text-sm font-semibold text-white">Menu Animation Preview</h3>
-          <p className="text-xs text-slate-400">How Style 6 menus unfold inside WhatsApp.</p>
+    <div className="swiss-surface rounded-xl p-5 sm:p-6 flex flex-col justify-between h-full gap-5">
+      <div className="flex items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
+        <div>
+          <h3 className="font-display text-sm font-semibold text-[var(--ink-primary)]">
+            Interactive Album Preview
+          </h3>
+          <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+            Progressive typewriter edit unfolding into swipeable cards.
+          </p>
         </div>
         <button
           type="button"
           onClick={replay}
-          className="h-8 px-3 studio-well hover:border-white/[0.22] text-xs font-medium text-slate-200 rounded-lg inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+          className="swiss-btn-secondary h-8 px-3 rounded-md text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <Play className="w-3 h-3 text-emerald-400" aria-hidden="true" />
+          <Play className="w-3 h-3 text-[var(--accent-primary)]" aria-hidden="true" />
           <span>Replay</span>
         </button>
       </div>
 
-      <div className="studio-well rounded-xl p-4 sm:p-5 min-h-[212px] flex flex-col justify-center">
+      <div className="swiss-well rounded-lg p-4 sm:p-5 min-h-[210px] flex flex-col justify-center">
         <AnimatePresence mode="wait">
           {stage < 3 ? (
             <motion.div
-              key={`loading-${runKey}-${stage}`}
+              key={`stage-${runKey}-${stage}`}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-3"
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-2.5"
             >
-              <p className="text-[11px] font-mono text-emerald-400">Step {stage + 1} of 3 · Editing message</p>
-              <p className="text-sm font-mono text-slate-200">
-                {TYPEWRITER_STAGES[stage]}
-                <span className="inline-block w-2 h-4 ml-1 align-middle bg-emerald-400 studio-caret" />
+              <p className="text-[11px] font-mono text-[var(--accent-text)]">
+                Step {stage + 1} of 3 · Editing message
               </p>
-              <div className="h-1 w-full bg-white/[0.06] rounded-full overflow-hidden">
+              <p className="text-sm font-mono text-[var(--ink-primary)]">
+                {TYPEWRITER_STAGES[stage]}
+              </p>
+              <div className="h-1 w-full rounded-full bg-[var(--border-hairline)] overflow-hidden">
                 <motion.div
-                  className="h-full bg-emerald-500"
-                  initial={{ width: `${(stage / 3) * 100}%` }}
-                  animate={{ width: `${((stage + 1) / 3) * 100}%` }}
-                  transition={{ duration: 0.42, ease: 'easeOut' }}
+                  className="h-full bg-[var(--accent-primary)]"
+                  initial={{ width: `${stage * 33}%` }}
+                  animate={{ width: `${(stage + 1) * 33}%` }}
+                  transition={{ duration: 0.32 }}
                 />
               </div>
             </motion.div>
@@ -134,29 +331,51 @@ function MenuPreviewShowcase() {
               key={`ready-${runKey}`}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-4"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <p className="text-sm font-semibold text-white">ZAID MD · Rich Command Sheet</p>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Dual cover image &amp; video carousel ready with native interactive actions.
-                  </p>
+              <div className="flex items-center justify-between text-xs text-[var(--ink-secondary)]">
+                <span className="font-mono">Card {activeCard + 1} of {SAMPLE_ALBUM_CARDS.length}</span>
+                <div className="flex items-center gap-1">
+                  {SAMPLE_ALBUM_CARDS.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveCard(idx)}
+                      className={`h-7 px-2 rounded text-[11px] font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        activeCard === idx
+                          ? 'bg-[var(--accent-primary)] text-white font-semibold'
+                          : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      0{idx + 1}
+                    </button>
+                  ))}
                 </div>
-                <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
               </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-1 text-center text-xs font-medium">
-                <div className="py-2 rounded-lg bg-emerald-500/12 border border-emerald-500/30 text-emerald-200">
-                  Live Call
+              <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 space-y-3">
+                <div>
+                  <p className="font-display text-sm font-semibold text-[var(--ink-primary)]">{card.title}</p>
+                  <p className="text-xs font-mono text-[var(--ink-secondary)] mt-0.5">
+                    {card.meta} · Powered By Zaid LTD.
+                  </p>
                 </div>
-                <div className="py-2 rounded-lg bg-white/[0.04] border border-white/[0.09] text-slate-200">
-                  Code Sheet
-                </div>
-                <div className="py-2 rounded-lg bg-white/[0.04] border border-white/[0.09] text-slate-200">
-                  Carousel
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setActiveCard((i) => (i + 1) % SAMPLE_ALBUM_CARDS.length)}
+                    className="h-9 px-3 rounded-md text-xs font-medium bg-[var(--bg-well)] hover:bg-[var(--bg-well-hover)] text-[var(--ink-primary)] border border-[var(--border-hairline)] transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    {card.actionA}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveCard((i) => (i + 1) % SAMPLE_ALBUM_CARDS.length)}
+                    className="h-9 px-3 rounded-md text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-primary)]/25 transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    {card.actionB}
+                  </button>
                 </div>
               </div>
             </motion.div>
@@ -167,83 +386,138 @@ function MenuPreviewShowcase() {
   );
 }
 
-export default function App() {
-  const [currentPath, setCurrentPath] = useState<string>(() =>
-    window.location.pathname.startsWith('/settings') ? '/settings' : '/'
-  );
-  const [settingsToken, setSettingsToken] = useState<string | null>(null);
-  const [settingsNumber, setSettingsNumber] = useState<string | null>(null);
+export function App() {
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    if (typeof window === 'undefined') return 'light';
+    try {
+      return localStorage.getItem('zaid-theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
 
+  const [currentPath, setCurrentPath] = useState<string>(() =>
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/settings') ? '/settings' : '/'
+  );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Pairing state
   const [phoneNumber, setPhoneNumber] = useState('');
   const [loading, setLoading] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [statusNote, setStatusNote] = useState<string | null>(null);
   const [pairingCode, setPairingCode] = useState<string | null>(null);
   const [rawCode, setRawCode] = useState<string | null>(null);
   const [linkedNumber, setLinkedNumber] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [statusNote, setStatusNote] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedSession, setCopiedSession] = useState(false);
+
+  // Settings Studio auth pass-through state
+  const [settingsToken, setSettingsToken] = useState<string | null>(null);
+  const [settingsNumber, setSettingsNumber] = useState<string | null>(null);
+
+  // Command reference state
+  const [commandFilter, setCommandFilter] = useState<CommandCategory>('all');
+  const [commandQuery, setCommandQuery] = useState('');
+  const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+
+  // Live health telemetry
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [healthLoading, setHealthLoading] = useState(false);
+  const [healthError, setHealthError] = useState<string | null>(null);
+
+  const isSettings = currentPath === '/settings';
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('zaid-theme', theme);
+    } catch {
+      // Ignore storage errors in restricted browsers
+    }
+  }, [theme]);
 
   useEffect(() => {
     const onPopState = () => {
       setCurrentPath(window.location.pathname.startsWith('/settings') ? '/settings' : '/');
+      setMobileMenuOpen(false);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  function navigateTo(nextPath: '/' | '/settings', hash?: string) {
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', hash ? `${nextPath}${hash}` : nextPath);
+  const navigate = useCallback((nextPath: string, hash?: string) => {
+    if (typeof window !== 'undefined') {
+      const url = hash ? `${nextPath}${hash}` : nextPath;
+      if (window.location.pathname !== nextPath || window.location.hash !== (hash || '')) {
+        window.history.pushState({}, '', url);
+      }
+      setCurrentPath(nextPath);
+      setMobileMenuOpen(false);
+      if (hash) {
+        window.setTimeout(() => {
+          document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
-    setCurrentPath(nextPath);
-    if (hash) {
-      window.setTimeout(() => {
-        const el = document.querySelector(hash);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 60);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const fetchHealth = useCallback(async () => {
+    setHealthLoading(true);
+    setHealthError(null);
+    try {
+      const res = await fetch('/api/health');
+      if (!res.ok) throw new Error(`Health check returned HTTP ${res.status}`);
+      const data = await readJsonSafe<HealthResponse>(res);
+      setHealth(data);
+    } catch (err) {
+      setHealthError(err instanceof Error ? err.message : 'Unable to reach server health endpoint.');
+    } finally {
+      setHealthLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    if (!linkedNumber || connected) return;
+    fetchHealth();
+  }, [fetchHealth]);
 
-    const timer = window.setInterval(async () => {
+  // Poll pairing status after code generation
+  useEffect(() => {
+    if (!linkedNumber || connected || !pairingCode) return;
+    let active = true;
+    const poll = async () => {
       try {
         const res = await fetch(`/api/pair/status?phoneNumber=${encodeURIComponent(linkedNumber)}`);
         if (!res.ok) return;
-        const data = (await res.json()) as {
-          connected?: boolean;
-          sessionId?: string | null;
-        };
-        if (data.connected) {
+        const data = await readJsonSafe<PairResponse>(res);
+        if (!active) return;
+        if (data.alreadyConnected || (data as { connected?: boolean }).connected) {
           setConnected(true);
-          if (data.sessionId) setSessionId(data.sessionId);
-          setStatusNote('Device linked and active.');
+          setSessionId(data.sessionId || null);
+          setStatusNote(`WhatsApp +${linkedNumber} connected successfully.`);
         }
       } catch {
-        // Ignore transient network polling errors
+        // Silent retry during polling window
       }
-    }, 3000);
+    };
+    const timer = window.setInterval(poll, 3000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [linkedNumber, connected, pairingCode]);
 
-    return () => window.clearInterval(timer);
-  }, [linkedNumber, connected]);
-
-  async function readJsonSafe<T>(res: Response): Promise<T> {
-    const raw = await res.text();
-    try {
-      return (raw ? JSON.parse(raw) : {}) as T;
-    } catch {
-      return {
-        error: raw && !raw.trim().startsWith('<') ? raw.slice(0, 180) : `Server error (${res.status})`,
-      } as T;
-    }
-  }
+  const previewNormalized = normalizePkPreview(phoneNumber);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -335,117 +609,173 @@ export default function App() {
     }
   }
 
-  async function copyValue(value: string, target: 'code' | 'session') {
+  async function copyText(value: string, kind: 'code' | 'session' | 'cmd') {
     try {
       await navigator.clipboard.writeText(value);
-      if (target === 'code') {
+      if (kind === 'code') {
         setCopiedCode(true);
         window.setTimeout(() => setCopiedCode(false), 1800);
-      } else {
+      } else if (kind === 'session') {
         setCopiedSession(true);
         window.setTimeout(() => setCopiedSession(false), 1800);
+      } else {
+        setCopiedCmd(value);
+        window.setTimeout(() => setCopiedCmd(null), 1600);
       }
     } catch {
-      // Ignore blocked clipboard access
+      // Clipboard blocked in restricted iframe
     }
   }
 
-  function handleReset() {
-    setPhoneNumber('');
-    setPairingCode(null);
-    setRawCode(null);
-    setLinkedNumber(null);
-    setConnected(false);
-    setSessionId(null);
-    setStatusNote(null);
-    setError(null);
-  }
+  const filteredCommands = useMemo(() => {
+    const q = commandQuery.trim().toLowerCase();
+    return COMMANDS.filter((item) => {
+      if (commandFilter !== 'all' && item.category !== commandFilter) return false;
+      if (!q) return true;
+      return (
+        item.cmd.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.categoryLabel.toLowerCase().includes(q) ||
+        item.access.toLowerCase().includes(q)
+      );
+    });
+  }, [commandFilter, commandQuery]);
 
-  const displayCharacters = (rawCode || pairingCode?.replace(/-/g, '') || '').split('');
-  const normalizedPreview = normalizePkPreview(phoneNumber);
-  const canLogoutNumber =
-    normalizedPreview.length >= 7 || Boolean(linkedNumber || connected || pairingCode);
-  const isSettings = currentPath === '/settings';
+  const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen studio-backdrop text-slate-100 flex flex-col">
-        {/* Clean 3-Zone Top Header */}
-        <header className="sticky top-0 z-40 w-full studio-header">
-          <div
-            className={`${
-              isSettings ? 'max-w-[1400px]' : 'max-w-6xl'
-            } mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4`}
-          >
+      <div className="min-h-screen flex flex-col swiss-canvas">
+        {/* Strict 3-Zone Editorial Swiss Header */}
+        <header className="sticky top-0 z-40 swiss-header">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+            {/* Zone 1: Single-line wordmark only */}
             <a
               href="/"
               onClick={(e) => {
                 e.preventDefault();
-                navigateTo('/');
+                navigate('/');
               }}
-              className="flex items-center gap-2.5 text-white hover:text-emerald-300 transition-colors whitespace-nowrap shrink-0"
+              className="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--ink-primary)] whitespace-nowrap shrink-0"
             >
-              <span className="w-2.5 h-2.5 rounded-[3px] bg-emerald-400 shrink-0" aria-hidden="true" />
-              <span className="font-display text-[15px] font-semibold tracking-[0.04em]">ZAID MD</span>
+              ZAID MD
             </a>
 
-            <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-slate-400">
+            {/* Zone 2: 4 concise single-line links */}
+            <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[var(--ink-secondary)]">
               <a
                 href="#pair"
                 onClick={(e) => {
                   e.preventDefault();
-                  navigateTo('/', '#pair');
+                  navigate('/', '#pair');
                 }}
-                className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0"
               >
-                Pair Bot
+                Pair
               </a>
               <a
                 href="#capabilities"
                 onClick={(e) => {
                   e.preventDefault();
-                  navigateTo('/', '#capabilities');
+                  navigate('/', '#capabilities');
                 }}
-                className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0"
               >
                 Capabilities
               </a>
               <a
-                href="#guide"
+                href="#commands"
                 onClick={(e) => {
                   e.preventDefault();
-                  navigateTo('/', '#guide');
+                  navigate('/', '#commands');
                 }}
-                className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0"
               >
-                How It Works
+                Commands
               </a>
               <a
-                href="https://wa.me/923299931199"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-white transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                href="#status"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/', '#status');
+                }}
+                className="hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0"
               >
-                <span>Support</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+                Status
               </a>
             </nav>
 
-            <button
-              type="button"
-              onClick={() => navigateTo(isSettings ? '/' : '/settings')}
-              className="h-9 px-4 text-xs font-semibold text-white studio-btn-primary rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            >
-              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{isSettings ? 'Pair Bot' : 'Owner Studio'}</span>
-            </button>
+            {/* Zone 3: Theme toggle + single primary action */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+                className="h-9 w-9 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-well)] text-[var(--ink-primary)] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                {theme === 'light' ? (
+                  <Moon className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Sun className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate(isSettings ? '/' : '/settings')}
+                className="swiss-btn-primary h-9 px-4 rounded-md text-xs sm:text-sm inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {isSettings ? (
+                  <span>Back to Home</span>
+                ) : (
+                  <>
+                    <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Open Settings</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                aria-label="Toggle navigation menu"
+                className="md:hidden h-9 w-9 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] inline-flex items-center justify-center cursor-pointer shrink-0"
+              >
+                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
+
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.14 }}
+                className="md:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 flex items-center justify-between gap-4 overflow-x-auto"
+              >
+                {['pair', 'capabilities', 'commands', 'status'].map((section) => (
+                  <a
+                    key={section}
+                    href={`#${section}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate('/', `#${section}`);
+                    }}
+                    className="text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] capitalize whitespace-nowrap shrink-0 py-1"
+                  >
+                    {section}
+                  </a>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </header>
 
-        {/* Main Content */}
         <main className="flex-1 w-full">
           {isSettings ? (
-            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
               <SettingsPage
                 token={settingsToken}
                 cleanNumber={settingsNumber}
@@ -457,438 +787,497 @@ export default function App() {
                   setSettingsToken(null);
                   setSettingsNumber(null);
                 }}
-                onSessionWiped={(wipedClean) => {
+                onSessionWiped={() => {
                   setPairingCode(null);
                   setRawCode(null);
                   setLinkedNumber(null);
                   setConnected(false);
                   setSessionId(null);
-                  setPhoneNumber(`+${wipedClean}`);
-                  setStatusNote(`Session logged out and wiped for +${wipedClean}. Ready to link again.`);
                 }}
               />
             </div>
           ) : (
             <>
-              {/* Atmospheric Split Hero Band */}
-              <section id="pair" className="relative w-full overflow-hidden border-b border-white/[0.07]">
-                {/* Generated Obsidian Architectural Glass Backdrop */}
-                <div className="absolute inset-0 bg-[#060a0e]" aria-hidden="true">
-                  <img
-                    src="/src/assets/images/studio_obsidian_hero_1797633226004.jpg"
-                    alt=""
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-right opacity-55"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#060a0e] via-[#060a0e]/82 to-[#060a0e]/45" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#060a0e] via-transparent to-[#060a0e]/55" />
-                  <div className="absolute inset-0 studio-grid-lines opacity-60" />
-                </div>
+              {/* Split Hero: Editorial Intro + Live Pairing Console */}
+              <section id="pair" className="border-b border-[var(--border-hairline)]">
+                <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+                    {/* Left Column: Swiss Editorial Proposition */}
+                    <div className="lg:col-span-7 flex flex-col justify-between gap-8">
+                      <div className="space-y-5">
+                        <p className="text-xs font-medium text-[var(--ink-secondary)] tracking-wide">
+                          Zaid LTD. · WhatsApp Multi-Device · Railway Hardened
+                        </p>
+                        <h1 className="font-display font-bold text-[var(--ink-primary)] tracking-[-0.03em] leading-[1.06] text-balance" style={{ fontSize: 'clamp(2.25rem, 4.4vw, 3.85rem)' }}>
+                          Automate WhatsApp with quiet precision.
+                        </h1>
+                        <p className="text-base sm:text-lg text-[var(--ink-secondary)] leading-relaxed max-w-[58ch]">
+                          Link your number in seconds to run swipeable album searches, local Pakistani SIM lookups, custom call media hot-swapping, peer-only recordings sent straight to your DM, and real-time presence alerts.
+                        </p>
 
-                <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                  {/* Editorial Hero Left */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                    className="lg:col-span-6 space-y-7"
-                  >
-                    <div className="space-y-4">
-                      <p className="text-xs font-medium tracking-[0.06em] text-emerald-400">
-                        WhatsApp Multi-Device Studio
-                      </p>
-                      <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-[-0.035em] text-white leading-[1.04] [text-wrap:balance]">
-                        Command WhatsApp in high definition.
-                      </h1>
-                      <p className="text-sm sm:text-base leading-relaxed text-slate-300/90 max-w-lg">
-                        Link your device in seconds with an 8-character pairing code, then orchestrate live voice and video calls, animated Meta-style menus, and private self-DM recordings from one refined console.
-                      </p>
+                        <div className="flex flex-wrap items-center gap-3 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => navigate('/settings')}
+                            className="swiss-btn-primary h-11 px-6 rounded-md text-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                          >
+                            <span>Open Settings Studio</span>
+                            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                          <a
+                            href="#commands"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              navigate('/', '#commands');
+                            }}
+                            className="swiss-btn-secondary h-11 px-5 rounded-md text-sm inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                          >
+                            <span>Browse Commands</span>
+                            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                          </a>
+                        </div>
+                      </div>
+
+                      <StudioImageFrame />
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => navigateTo('/settings')}
-                        className="h-11 px-5 bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.14] text-sm font-medium text-white rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-                      >
-                        <span>Explore Owner Studio</span>
-                        <ArrowRight className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-                      </button>
-                      <a
-                        href="#capabilities"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          navigateTo('/', '#capabilities');
-                        }}
-                        className="h-11 px-4 text-sm font-medium text-slate-300 hover:text-white transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
-                      >
-                        <span>See capabilities</span>
-                      </a>
-                    </div>
-
-                    <div className="pt-4 border-t border-white/[0.1] grid grid-cols-3 gap-4 max-w-md text-xs">
-                      <div className="space-y-1">
-                        <p className="font-medium text-white">1080×1920</p>
-                        <p className="text-slate-400">Anti-call visual</p>
-                      </div>
-                      <div className="space-y-1 border-l border-white/[0.1] pl-4">
-                        <p className="font-medium text-white">Style 1 – 6</p>
-                        <p className="text-slate-400">Typewriter menus</p>
-                      </div>
-                      <div className="space-y-1 border-l border-white/[0.1] pl-4">
-                        <p className="font-medium text-white">Self-DM Only</p>
-                        <p className="text-slate-400">Auto-purge rec</p>
-                      </div>
-                    </div>
-                  </motion.div>
-
-                  {/* Primary Pairing Console Card */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-                    className="lg:col-span-6"
-                  >
-                    <div className="studio-glass-card rounded-2xl p-6 sm:p-8 space-y-6">
-                      <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] pb-5">
-                        <div className="space-y-1">
-                          <h2 className="font-display text-xl font-semibold tracking-tight text-white">
-                            Pair your WhatsApp number
-                          </h2>
-                          <p className="text-xs text-slate-400">
-                            Pakistani numbers (03XX) normalize automatically to 923XX.
+                    {/* Right Column: Working Live WhatsApp Pairing Console */}
+                    <div className="lg:col-span-5 flex flex-col">
+                      <div className="swiss-surface rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6 h-full">
+                        <div className="space-y-2 border-b border-[var(--border-hairline)] pb-5">
+                          <div className="flex items-center justify-between gap-3">
+                            <h2 className="font-display text-xl font-semibold text-[var(--ink-primary)] tracking-tight">
+                              Link WhatsApp Number
+                            </h2>
+                            <Smartphone className="w-5 h-5 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
+                          </div>
+                          <p className="text-sm text-[var(--ink-secondary)]">
+                            Enter your phone number to generate an 8-character WhatsApp pairing code.
                           </p>
                         </div>
-                        <KeyRound className="w-5 h-5 text-emerald-400/80 shrink-0 mt-0.5" aria-hidden="true" />
-                      </div>
 
-                      <form onSubmit={handleSubmit} className="space-y-4">
-                        <div className="space-y-2">
-                          <label
-                            htmlFor="phone-number"
-                            className="block text-xs font-medium text-slate-300"
-                          >
-                            WhatsApp Mobile Number
-                          </label>
-                          <div className="relative">
-                            <Smartphone
-                              className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                              aria-hidden="true"
-                            />
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                          <div className="space-y-1.5">
+                            <label htmlFor="pair-phone" className="block text-xs font-medium text-[var(--ink-primary)]">
+                              Phone Number
+                            </label>
                             <input
-                              id="phone-number"
+                              id="pair-phone"
                               type="tel"
-                              inputMode="tel"
-                              autoComplete="tel"
-                              placeholder="03299931199 or +923299931199"
                               value={phoneNumber}
                               onChange={(e) => setPhoneNumber(e.target.value)}
-                              disabled={loading || loggingOut}
-                              className="w-full h-12 pl-10 pr-4 studio-well rounded-xl text-sm font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80 transition-colors"
+                              placeholder="03299931199 or +923299931199"
+                              className="swiss-input w-full h-11 px-3.5 rounded-md text-sm font-mono tabular-nums"
+                              autoComplete="tel"
                             />
+                            {previewNormalized && (
+                              <p className="text-xs font-mono text-[var(--ink-secondary)] tabular-nums">
+                                Normalized target: +{previewNormalized}
+                              </p>
+                            )}
                           </div>
-                          {normalizedPreview.length >= 10 && phoneNumber.trim().startsWith('03') && (
-                            <p className="text-xs text-emerald-400 font-mono">
-                              Normalized target: +{normalizedPreview}
-                            </p>
-                          )}
-                        </div>
 
-                        {error && (
-                          <div
-                            role="alert"
-                            className="p-3.5 rounded-xl bg-red-950/45 border border-red-800/60 text-xs text-red-200 leading-relaxed"
-                          >
-                            {error}
-                          </div>
-                        )}
-
-                        {statusNote && !pairingCode && !connected && (
-                          <div
-                            role="status"
-                            className="p-3.5 rounded-xl bg-emerald-950/35 border border-emerald-700/50 text-xs text-emerald-200 leading-relaxed"
-                          >
-                            {statusNote}
-                          </div>
-                        )}
-
-                        <div className="flex flex-wrap items-center gap-2.5 pt-1">
                           <button
                             type="submit"
-                            disabled={loading || loggingOut}
-                            className="flex-1 min-w-[170px] h-11 px-5 studio-btn-primary disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                            disabled={loading}
+                            className="swiss-btn-primary w-full h-11 px-5 rounded-md text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                           >
                             {loading ? (
                               <>
                                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                                <span>Generating Code...</span>
+                                <span>Generating code...</span>
                               </>
                             ) : (
-                              <span>Generate Pairing Code</span>
+                              <>
+                                <KeyRound className="w-4 h-4" aria-hidden="true" />
+                                <span>Generate Pairing Code</span>
+                              </>
                             )}
                           </button>
+                        </form>
 
-                          {canLogoutNumber && (
+                        {/* Dynamic status / pairing result area */}
+                        <div className="flex-1 flex flex-col justify-end space-y-4">
+                          {error && (
+                            <div
+                              role="alert"
+                              className="rounded-md p-3.5 text-xs leading-relaxed border"
+                              style={{
+                                backgroundColor: 'var(--danger-bg)',
+                                borderColor: 'var(--danger-border)',
+                                color: 'var(--danger-text)',
+                              }}
+                            >
+                              {error}
+                            </div>
+                          )}
+
+                          {statusNote && !error && (
+                            <div className="swiss-well rounded-md p-3.5 text-xs text-[var(--ink-secondary)]">
+                              {statusNote}
+                            </div>
+                          )}
+
+                          {pairingCode && !connected && (
+                            <div className="swiss-well rounded-lg p-5 space-y-4">
+                              <div className="flex items-center justify-between gap-3">
+                                <span className="text-xs font-medium text-[var(--ink-secondary)]">
+                                  Pairing code for +{linkedNumber}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => copyText(rawCode || pairingCode, 'code')}
+                                  className="swiss-btn-secondary h-8 px-2.5 rounded text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                >
+                                  {copiedCode ? (
+                                    <>
+                                      <Check className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+                                      <span>Copied</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="w-3.5 h-3.5" />
+                                      <span>Copy</span>
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                              <p className="font-mono text-3xl sm:text-4xl font-bold tracking-[0.14em] text-[var(--ink-primary)] text-center tabular-nums">
+                                {pairingCode}
+                              </p>
+                              <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
+                                Open WhatsApp → Linked Devices → Link a Device → Link with phone number instead.
+                              </p>
+                            </div>
+                          )}
+
+                          {connected && (
+                            <div className="rounded-lg border border-[var(--accent-primary)]/35 bg-[var(--accent-soft)] p-5 space-y-3">
+                              <div className="flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-2 text-sm font-semibold text-[var(--accent-text)]">
+                                  <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                  <span>Connected · +{linkedNumber}</span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => navigate('/settings')}
+                                  className="text-xs font-semibold text-[var(--accent-text)] underline underline-offset-2 whitespace-nowrap cursor-pointer"
+                                >
+                                  Configure
+                                </button>
+                              </div>
+                              {sessionId && (
+                                <button
+                                  type="button"
+                                  onClick={() => copyText(sessionId, 'session')}
+                                  className="swiss-btn-secondary w-full h-9 px-3 rounded text-xs inline-flex items-center justify-between gap-2 cursor-pointer"
+                                >
+                                  <span className="font-mono truncate">{sessionId}</span>
+                                  {copiedSession ? (
+                                    <Check className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" />
+                                  ) : (
+                                    <Copy className="w-3.5 h-3.5 shrink-0" />
+                                  )}
+                                </button>
+                              )}
+                            </div>
+                          )}
+
+                          <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--border-hairline)]">
+                            <span className="text-xs text-[var(--ink-secondary)]">
+                              Need to reset an old link?
+                            </span>
                             <button
                               type="button"
-                              disabled={loading || loggingOut}
+                              disabled={loggingOut}
                               onClick={() => handleLogoutAndWipe()}
-                              className="h-11 px-4 bg-red-950/35 hover:bg-red-900/45 disabled:opacity-60 border border-red-800/60 text-red-200 text-sm font-medium rounded-xl transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+                              className="text-xs font-medium text-[var(--ink-primary)] hover:text-[var(--danger-text)] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                             >
                               {loggingOut ? (
-                                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
                               ) : (
-                                <LogOut className="w-4 h-4" aria-hidden="true" />
+                                <LogOut className="w-3.5 h-3.5" />
                               )}
-                              <span>{loggingOut ? 'Wiping...' : 'Logout'}</span>
+                              <span>Logout &amp; Wipe</span>
                             </button>
-                          )}
-
-                          {(pairingCode || connected) && (
-                            <button
-                              type="button"
-                              onClick={handleReset}
-                              disabled={loading || loggingOut}
-                              className="h-11 px-4 studio-well hover:border-white/[0.22] text-slate-200 text-sm font-medium rounded-xl transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
-                            >
-                              <RefreshCw className="w-4 h-4" aria-hidden="true" />
-                              <span>Reset</span>
-                            </button>
-                          )}
-                        </div>
-                      </form>
-
-                      {/* Animated Pairing Code Output */}
-                      <AnimatePresence>
-                        {(pairingCode || connected) && (
-                          <motion.div
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -4 }}
-                            transition={{ duration: 0.2 }}
-                            className="border-t border-white/[0.08] pt-6 space-y-5"
-                          >
-                            {pairingCode && (
-                              <div className="space-y-3">
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                  <div className="space-y-0.5">
-                                    <p className="text-xs font-medium text-slate-300">
-                                      Pairing code for <span className="font-mono text-white">+{linkedNumber}</span>
-                                    </p>
-                                    {statusNote && (
-                                      <p className="text-xs text-slate-400">{statusNote}</p>
-                                    )}
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => copyValue(rawCode || pairingCode.replace(/-/g, ''), 'code')}
-                                    className="h-8 px-3 text-xs font-medium text-slate-200 studio-well hover:border-white/[0.22] rounded-lg inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
-                                  >
-                                    {copiedCode ? (
-                                      <>
-                                        <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-                                        <span>Copied</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                                        <span>Copy Code</span>
-                                      </>
-                                    )}
-                                  </button>
-                                </div>
-
-                                <div className="grid grid-cols-8 gap-1.5 sm:gap-2">
-                                  {displayCharacters.map((char, idx) => (
-                                    <motion.div
-                                      key={`${char}-${idx}`}
-                                      initial={{ opacity: 0, scale: 0.88, y: 6 }}
-                                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                                      transition={{
-                                        duration: 0.18,
-                                        delay: idx * 0.03,
-                                        ease: [0.22, 1, 0.36, 1],
-                                      }}
-                                      className="h-12 sm:h-14 rounded-xl bg-black/50 border border-emerald-500/25 flex items-center justify-center font-mono text-lg sm:text-xl font-bold text-emerald-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                                    >
-                                      {char}
-                                    </motion.div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
-                            {connected && (
-                              <div className="p-4 sm:p-5 rounded-xl bg-emerald-950/28 border border-emerald-700/45 space-y-3">
-                                <div className="flex flex-wrap items-center justify-between gap-3">
-                                  <div className="space-y-0.5">
-                                    <p className="text-sm font-semibold text-emerald-300">
-                                      Connected · <span className="font-mono">+{linkedNumber}</span>
-                                    </p>
-                                    {statusNote && (
-                                      <p className="text-xs text-slate-300">{statusNote}</p>
-                                    )}
-                                  </div>
-                                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                                    <button
-                                      type="button"
-                                      onClick={() => navigateTo('/settings')}
-                                      className="h-8 px-3 text-xs font-semibold text-white studio-btn-primary rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
-                                    >
-                                      <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-                                      <span>Open Studio</span>
-                                    </button>
-                                    {sessionId && (
-                                      <button
-                                        type="button"
-                                        onClick={() => copyValue(sessionId, 'session')}
-                                        className="h-8 px-3 text-xs font-medium text-emerald-200 bg-emerald-950/60 border border-emerald-700/60 hover:bg-emerald-900/50 rounded-lg inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
-                                      >
-                                        {copiedSession ? (
-                                          <>
-                                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                                            <span>Copied ID</span>
-                                          </>
-                                        ) : (
-                                          <>
-                                            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                                            <span>Copy Session</span>
-                                          </>
-                                        )}
-                                      </button>
-                                    )}
-                                  </div>
-                                </div>
-                                {sessionId && (
-                                  <p className="font-mono text-[11px] text-slate-300 break-all studio-well rounded-lg p-3 leading-relaxed">
-                                    {sessionId}
-                                  </p>
-                                )}
-                              </div>
-                            )}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-
-                      <p className="text-[11px] text-slate-400 border-t border-white/[0.08] pt-4 leading-relaxed">
-                        Open WhatsApp → Linked Devices → Link with phone number, then enter your 8-character code.
-                      </p>
-                    </div>
-                  </motion.div>
-                </div>
-              </section>
-
-              {/* Editorial Capabilities Band */}
-              <section id="capabilities" className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-24">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-                  <div className="lg:col-span-5">
-                    <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#0a1016] border border-white/[0.1] shadow-[0_28px_60px_-24px_rgba(0,0,0,0.85)]">
-                      <img
-                        src="/src/assets/images/studio_feature_media_1797633226227.jpg"
-                        alt="Precision dark glass and anodized optical lens studio surface"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#060a0e]/90 to-transparent" />
-                      <p className="absolute left-5 bottom-4 text-xs font-medium text-slate-200 tracking-wide">
-                        Full HD media engine &amp; dual-stream routing
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="lg:col-span-7 space-y-8">
-                    <div className="space-y-3">
-                      <p className="text-xs font-medium tracking-[0.06em] text-emerald-400">
-                        Studio Capabilities
-                      </p>
-                      <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-white leading-[1.1] [text-wrap:balance]">
-                        Built for live calls, rich menus, and complete privacy.
-                      </h2>
-                    </div>
-
-                    <div className="divide-y divide-white/[0.08] border-t border-b border-white/[0.08]">
-                      {CAPABILITIES.map((cap) => {
-                        const Icon = cap.icon;
-                        return (
-                          <div key={cap.num} className="py-5 flex items-start gap-5 group">
-                            <span className="font-mono text-xs text-emerald-400/80 pt-1 shrink-0">
-                              {cap.num}
-                            </span>
-                            <div className="flex-1 space-y-1 min-w-0">
-                              <h3 className="text-base font-semibold text-white group-hover:text-emerald-300 transition-colors">
-                                {cap.title}
-                              </h3>
-                              <p className="text-sm text-slate-400 leading-relaxed">{cap.desc}</p>
-                            </div>
-                            <Icon
-                              className="w-4 h-4 text-slate-500 group-hover:text-emerald-400 transition-colors shrink-0 mt-1"
-                              aria-hidden="true"
-                            />
                           </div>
-                        );
-                      })}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </section>
 
-              {/* Interactive Menu Preview + How It Works Strip */}
-              <section id="guide" className="border-t border-white/[0.07] bg-black/25">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-                  <div className="lg:col-span-6">
-                    <MenuPreviewShowcase />
+              {/* Full-Width 4-Column Tabular Specs Strip */}
+              <section className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+                <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-hairline)]">
+                    {SPECS.map((spec) => (
+                      <div key={spec.label} className="py-7 lg:py-8 pr-6 lg:px-8 first:lg:pl-0 last:lg:pr-0">
+                        <p className="font-mono text-2xl sm:text-3xl font-bold text-[var(--ink-primary)] tabular-nums">
+                          {spec.value}
+                        </p>
+                        <p className="text-sm font-semibold text-[var(--ink-primary)] mt-1">{spec.label}</p>
+                        <p className="text-xs text-[var(--ink-secondary)] mt-0.5">{spec.detail}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* Asymmetric Capability Showcase */}
+              <section id="capabilities" className="border-b border-[var(--border-hairline)]">
+                <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-12">
+                  <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                    <div className="space-y-2 max-w-[60ch]">
+                      <p className="text-xs font-medium text-[var(--accent-text)]">Core Capabilities</p>
+                      <h2 className="font-display text-2xl sm:text-4xl font-bold text-[var(--ink-primary)] tracking-[-0.025em] text-balance">
+                        Built for daily operations, media, and long-running uptime.
+                      </h2>
+                    </div>
+                    <p className="text-sm text-[var(--ink-secondary)] max-w-[38ch]">
+                      Every module runs cleanly on WhatsApp Multi-Device with zero cluttered telemetry on your chats.
+                    </p>
                   </div>
 
-                  <div className="lg:col-span-6 flex flex-col justify-between space-y-8 py-1">
-                    <div className="space-y-3">
-                      <p className="text-xs font-medium tracking-[0.06em] text-emerald-400">
-                        Quick Setup
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    {/* Large Marquee Card 01 */}
+                    <div className="lg:col-span-7 swiss-surface rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+                      <div className="space-y-3">
+                        <p className="font-mono text-xs text-[var(--ink-muted)]">01 · Custom Calls &amp; Media</p>
+                        <h3 className="font-display text-xl sm:text-2xl font-semibold text-[var(--ink-primary)]">
+                          Live Call Media Changer &amp; Peer-Only Recording
+                        </h3>
+                        <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed max-w-[58ch]">
+                          Hot-swap Full HD portraits, looped videos, or custom audio mid-call. Video calls play the video file&apos;s built-in voice by default with a one-tap toggle to switch back to saved audio. Call recordings capture only the other person and deliver MP4 (or MP3 if their camera is off) directly to your linked DM.
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 border-t border-[var(--border-hairline)] text-xs font-mono text-[var(--ink-secondary)]">
+                        <span>Built-in video voice default</span>
+                        <span aria-hidden="true">·</span>
+                        <span>MP3 fallback when camera off</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Direct Self-DM delivery</span>
+                      </div>
+                    </div>
+
+                    {/* Interactive Preview Widget */}
+                    <div className="lg:col-span-5">
+                      <AlbumPreviewWidget />
+                    </div>
+
+                    {/* Capability 02 */}
+                    <div className="lg:col-span-4 swiss-surface rounded-xl p-6 space-y-3">
+                      <p className="font-mono text-xs text-[var(--ink-muted)]">02 · Swipeable Albums</p>
+                      <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
+                        Meta-Style Search Carousels
+                      </h3>
+                      <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
+                        Send <code className="font-mono text-xs text-[var(--ink-primary)]">.yts</code> or <code className="font-mono text-xs text-[var(--ink-primary)]">.xnxx</code> to browse up to 8 swipeable thumbnail cards, each with dedicated Audio MP3 and Video MP4 buttons.
                       </p>
-                      <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-white leading-[1.1]">
-                        Ready in three simple steps.
+                    </div>
+
+                    {/* Capability 03 */}
+                    <div className="lg:col-span-4 swiss-surface rounded-xl p-6 space-y-3">
+                      <p className="font-mono text-xs text-[var(--ink-muted)]">03 · SIM Intelligence</p>
+                      <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
+                        Pakistani SIM Lookup Albums
+                      </h3>
+                      <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
+                        Paste any Pakistani number to normalize it to local <code className="font-mono text-xs text-[var(--ink-primary)]">03XXXXXXXXX</code> format, fetch strictly from ft-simdb, strip promo links, show WhatsApp DP or cover art, and add a Copy button under every card.
+                      </p>
+                    </div>
+
+                    {/* Capability 04 */}
+                    <div className="lg:col-span-4 swiss-surface rounded-xl p-6 space-y-3">
+                      <p className="font-mono text-xs text-[var(--ink-muted)]">04 · Owner &amp; Sudo Suite</p>
+                      <h3 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
+                        View-Once, Clean Forward &amp; Trace
+                      </h3>
+                      <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
+                        Protected commands for owners and sudo users: <code className="font-mono text-xs text-[var(--ink-primary)]">.ov</code> sends view-once text or media, <code className="font-mono text-xs text-[var(--ink-primary)]">.fwd</code> strips forwarded tags and converts audio to live PTT notes, and <code className="font-mono text-xs text-[var(--ink-primary)]">.trace</code> sends real-time online/offline DM logs.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Interactive Searchable & Filterable Command Reference */}
+              <section id="commands" className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+                <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-8">
+                  <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-[var(--accent-text)]">Command Reference</p>
+                      <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--ink-primary)] tracking-[-0.025em]">
+                        Explore commands and copy usage examples.
                       </h2>
                     </div>
 
-                    <div className="space-y-5">
-                      <div className="flex items-start gap-4">
-                        <span className="font-mono text-xs text-slate-500 pt-0.5 shrink-0">01</span>
-                        <div className="space-y-0.5">
-                          <p className="text-sm font-semibold text-white">Generate your pairing code</p>
-                          <p className="text-xs text-slate-400 leading-relaxed">
-                            Enter your local 03XX or international number above to receive an 8-character code.
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-4">
-                        <span className="font-mono text-xs text-slate-500 pt-0.5 shrink-0">02</span>
-                        <div className="space-y-0.5">
-                          <p className="text-sm font-semibold text-white">Link from WhatsApp mobile</p>
-                          <p className="text-xs text-slate-400 leading-relaxed">
-                            Tap Linked Devices → Link with phone number, then type your generated code.
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-4">
-                        <span className="font-mono text-xs text-slate-500 pt-0.5 shrink-0">03</span>
-                        <div className="space-y-0.5">
-                          <p className="text-sm font-semibold text-white">Customize inside Owner Studio</p>
-                          <p className="text-xs text-slate-400 leading-relaxed">
-                            Upload dual menu media, configure your Full HD anti-call loop, and manage live calls effortlessly.
-                          </p>
-                        </div>
-                      </div>
+                    <div className="relative w-full lg:w-72">
+                      <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                      <input
+                        type="text"
+                        value={commandQuery}
+                        onChange={(e) => setCommandQuery(e.target.value)}
+                        placeholder="Search commands..."
+                        className="swiss-input w-full h-10 pl-9 pr-3 rounded-md text-sm"
+                      />
                     </div>
+                  </div>
 
-                    <div className="pt-2">
+                  {/* Interactive Filter Tabs (functional buttons) */}
+                  <div className="flex items-center gap-1 p-1 rounded-lg bg-[var(--bg-well)] border border-[var(--border-hairline)] overflow-x-auto w-fit max-w-full">
+                    {FILTER_TABS.map((tab) => (
                       <button
+                        key={tab.id}
                         type="button"
-                        onClick={() => navigateTo('/', '#pair')}
-                        className="h-10 px-5 studio-btn-primary text-xs font-semibold text-white rounded-xl inline-flex items-center gap-2 whitespace-nowrap"
+                        onClick={() => setCommandFilter(tab.id)}
+                        className={`h-8 px-3.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          commandFilter === tab.id
+                            ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-sm'
+                            : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                        }`}
                       >
-                        <span>Start Pairing</span>
-                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        {tab.label}
                       </button>
+                    ))}
+                  </div>
+
+                  {/* Clean Hairline Command Table */}
+                  <div className="overflow-x-auto border border-[var(--border-hairline)] rounded-lg bg-[var(--bg-surface)]">
+                    <table className="w-full text-left border-collapse min-w-[680px]">
+                      <thead>
+                        <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-well)] text-xs font-medium text-[var(--ink-secondary)]">
+                          <th className="py-3 px-4">Command</th>
+                          <th className="py-3 px-4">Category</th>
+                          <th className="py-3 px-4">Access</th>
+                          <th className="py-3 px-4">Description</th>
+                          <th className="py-3 px-4 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border-hairline)] text-sm">
+                        {filteredCommands.length === 0 ? (
+                          <tr>
+                            <td colSpan={5} className="py-10 px-4 text-center text-sm text-[var(--ink-secondary)]">
+                              No commands match &ldquo;{commandQuery}&rdquo;. Try clearing your search filter.
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredCommands.map((item) => (
+                            <tr key={item.cmd} className="hover:bg-[var(--bg-well)]/60 transition-colors">
+                              <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[var(--ink-primary)] whitespace-nowrap">
+                                {item.cmd}
+                              </td>
+                              <td className="py-3.5 px-4 text-xs text-[var(--ink-secondary)] whitespace-nowrap">
+                                {item.categoryLabel}
+                              </td>
+                              <td className="py-3.5 px-4 text-xs text-[var(--ink-secondary)] whitespace-nowrap">
+                                {item.access}
+                              </td>
+                              <td className="py-3.5 px-4 text-xs text-[var(--ink-secondary)] leading-relaxed max-w-[44ch]">
+                                {item.description}
+                              </td>
+                              <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                                <button
+                                  type="button"
+                                  onClick={() => copyText(item.example, 'cmd')}
+                                  className="swiss-btn-secondary h-8 px-2.5 rounded text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                                >
+                                  {copiedCmd === item.example ? (
+                                    <>
+                                      <Check className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+                                      <span>Copied</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="w-3.5 h-3.5" />
+                                      <span>Copy</span>
+                                    </>
+                                  )}
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+
+              {/* Railway Reliability & Live Health Panel */}
+              <section id="status" className="border-b border-[var(--border-hairline)]">
+                <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-10">
+                  <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-[var(--accent-text)]">Railway Stability &amp; Runtime</p>
+                      <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--ink-primary)] tracking-[-0.025em]">
+                        Hardened for continuous multi-day deployments.
+                      </h2>
                     </div>
+                    <button
+                      type="button"
+                      onClick={fetchHealth}
+                      disabled={healthLoading}
+                      className="swiss-btn-secondary h-9 px-4 rounded-md text-xs inline-flex items-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-60 w-fit"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${healthLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
+                      <span>Refresh Status</span>
+                    </button>
+                  </div>
+
+                  {/* Live Metrics Row from /api/health */}
+                  <div className="swiss-surface rounded-xl overflow-hidden">
+                    {healthError ? (
+                      <div className="p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-[var(--ink-secondary)]">
+                        <span>Runtime health endpoint unavailable right now ({healthError}).</span>
+                        <button
+                          type="button"
+                          onClick={fetchHealth}
+                          className="swiss-btn-secondary h-8 px-3 rounded text-xs w-fit cursor-pointer"
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-hairline)]">
+                        <div className="p-5 sm:p-6">
+                          <p className="text-xs text-[var(--ink-secondary)]">Uptime</p>
+                          <p className="font-mono text-xl font-bold text-[var(--ink-primary)] mt-1 tabular-nums">
+                            {health?.uptimeFormatted || (healthLoading ? 'Loading...' : '—')}
+                          </p>
+                        </div>
+                        <div className="p-5 sm:p-6">
+                          <p className="text-xs text-[var(--ink-secondary)]">Active Sessions</p>
+                          <p className="font-mono text-xl font-bold text-[var(--ink-primary)] mt-1 tabular-nums">
+                            {typeof health?.activeSessionsCount === 'number' ? health.activeSessionsCount : '—'}
+                          </p>
+                        </div>
+                        <div className="p-5 sm:p-6">
+                          <p className="text-xs text-[var(--ink-secondary)]">Memory RSS</p>
+                          <p className="font-mono text-xl font-bold text-[var(--ink-primary)] mt-1 tabular-nums">
+                            {typeof health?.memoryRssMb === 'number' ? `${health.memoryRssMb} MB` : '—'}
+                          </p>
+                        </div>
+                        <div className="p-5 sm:p-6">
+                          <p className="text-xs text-[var(--ink-secondary)]">JS Heap Used</p>
+                          <p className="font-mono text-xl font-bold text-[var(--ink-primary)] mt-1 tabular-nums">
+                            {typeof health?.heapUsedMb === 'number' ? `${health.heapUsedMb} MB` : '—'}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Stability Architecture Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {STABILITY_ITEMS.map((item) => (
+                      <div key={item.num} className="space-y-2 border-t border-[var(--border-hairline)] pt-5">
+                        <p className="font-mono text-xs text-[var(--ink-muted)]">{item.num}</p>
+                        <h3 className="font-display text-base font-semibold text-[var(--ink-primary)]">{item.title}</h3>
+                        <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">{item.desc}</p>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </section>
@@ -896,21 +1285,58 @@ export default function App() {
           )}
         </main>
 
-        {/* Minimalist Footer */}
-        <footer className="w-full border-t border-white/[0.07] bg-[#05080c]">
-          <div
-            className={`${
-              isSettings ? 'max-w-[1400px]' : 'max-w-6xl'
-            } mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500`}
-          >
-            <div className="flex items-center gap-2.5 text-slate-400">
-              <span className="w-2 h-2 rounded-[2px] bg-emerald-500/80" aria-hidden="true" />
-              <span className="font-display font-medium tracking-wide text-slate-200">ZAID MD</span>
+        {/* Quiet Swiss Footer */}
+        <footer className="bg-[var(--bg-surface)]">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--ink-secondary)]">
+            <div className="flex items-center gap-3">
+              <span className="font-display font-bold text-sm text-[var(--ink-primary)]">ZAID MD</span>
+              <span aria-hidden="true">·</span>
+              <span>Powered By Zaid LTD.</span>
             </div>
-            <span className="font-mono">Powered By ZAID LTD. · +92 329 9931199</span>
+            <div className="flex items-center gap-6">
+              <a
+                href="#pair"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/', '#pair');
+                }}
+                className="hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap"
+              >
+                Pair
+              </a>
+              <a
+                href="#capabilities"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/', '#capabilities');
+                }}
+                className="hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap"
+              >
+                Capabilities
+              </a>
+              <a
+                href="#commands"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/', '#commands');
+                }}
+                className="hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap"
+              >
+                Commands
+              </a>
+              <button
+                type="button"
+                onClick={() => navigate('/settings')}
+                className="hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Settings Studio
+              </button>
+            </div>
           </div>
         </footer>
       </div>
     </MotionConfig>
   );
 }
+
+export default App;

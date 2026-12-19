@@ -12,7 +12,7 @@
   "scripts": {
     "dev": "vite build && node server.js",
     "build": "vite build",
-    "start": "vite build && node server.js",
+    "start": "node server.js",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit && node -c server.js && node -c index.js && node -c lib/voipService.js && node -c lib/sessionManager.js && node -c lib/authState.js"

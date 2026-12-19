@@ -1,19 +1,29 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ZAID MD — Link WhatsApp Bot</title>
-    <meta name="description" content="Link your WhatsApp account to ZAID MD using your mobile number and pairing code. Powered By ZAID LTD." />
-    <meta property="og:title" content="ZAID MD — Link WhatsApp Bot" />
-    <meta property="og:description" content="Link your WhatsApp account to ZAID MD using your mobile number and pairing code. Powered By ZAID LTD." />
+    <title>ZAID MD — WhatsApp Automation & Pairing Studio</title>
+    <meta name="description" content="Link your WhatsApp account to ZAID MD with pairing codes, live call media changer, swipeable albums, and private self-DM automation. Powered By Zaid LTD." />
+    <meta property="og:title" content="ZAID MD — WhatsApp Automation & Pairing Studio" />
+    <meta property="og:description" content="Link your WhatsApp account to ZAID MD with pairing codes, live call media changer, swipeable albums, and private self-DM automation. Powered By Zaid LTD." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      try {
+        const stored = localStorage.getItem('zaid-theme');
+        if (stored === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (_) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-[#060a0e] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -16,11 +16,82 @@ require('./lib/patchBaileysNewsletter');
 
 const database = require('./lib/database');
 const { SESSIONS_DIR, CONFIG_PATH, getVolumeDiagnostics } = require('./lib/storagePaths');
+const os = require('os');
 const multer = require('multer');
-const upload = multer({
-    storage: multer.memoryStorage(),
-    limits: { fileSize: 100 * 1024 * 1024 } // 100MB limit for video/audio
+const UPLOAD_TMP_DIR = path.join(os.tmpdir(), 'zaid_uploads');
+try { fs.mkdirSync(UPLOAD_TMP_DIR, { recursive: true }); } catch (_) {}
+
+const rawMulter = multer({
+    storage: multer.diskStorage({
+        destination: (_req, _file, cb) => {
+            try { fs.mkdirSync(UPLOAD_TMP_DIR, { recursive: true }); } catch (_) {}
+            cb(null, UPLOAD_TMP_DIR);
+        },
+        filename: (_req, file, cb) => {
+            const safeExt = path.extname(String(file.originalname || '')).replace(/[^a-zA-Z0-9.]/g, '').slice(0, 10);
+            cb(null, `up_${Date.now()}_${Math.random().toString(36).slice(2, 8)}${safeExt}`);
+        }
+    }),
+    limits: { fileSize: 60 * 1024 * 1024 } // 60MB disk-backed cap to prevent RAM spikes on Railway
 });
+
+function attachTempUploadCleanup(req, res, filesList) {
+    if (!filesList || filesList.length === 0) return;
+    const pathsToClean = [];
+    for (const f of filesList) {
+        if (!f || !f.path) continue;
+        pathsToClean.push(f.path);
+        if (!Object.getOwnPropertyDescriptor(f, 'buffer')) {
+            let cachedBuf = null;
+            Object.defineProperty(f, 'buffer', {
+                enumerable: true,
+                configurable: true,
+                get() {
+                    if (cachedBuf) return cachedBuf;
+                    try {
+                        if (fs.existsSync(f.path)) {
+                            cachedBuf = fs.readFileSync(f.path);
+                        }
+                    } catch (_) {}
+                    return cachedBuf;
+                }
+            });
+        }
+    }
+    let cleaned = false;
+    const cleanup = () => {
+        if (cleaned) return;
+        cleaned = true;
+        for (const p of pathsToClean) {
+            fs.rm(p, { force: true }, () => {});
+        }
+    };
+    res.on('finish', cleanup);
+    res.on('close', cleanup);
+}
+
+const upload = {
+    single(field) {
+        const mw = rawMulter.single(field);
+        return (req, res, next) => mw(req, res, (err) => {
+            if (req.file) attachTempUploadCleanup(req, res, [req.file]);
+            next(err);
+        });
+    },
+    fields(specs) {
+        const mw = rawMulter.fields(specs);
+        return (req, res, next) => mw(req, res, (err) => {
+            const list = [];
+            if (req.files && typeof req.files === 'object') {
+                for (const arr of Object.values(req.files)) {
+                    if (Array.isArray(arr)) list.push(...arr);
+                }
+            }
+            attachTempUploadCleanup(req, res, list);
+            next(err);
+        });
+    }
+};
 const statusService = require('./lib/statusService');
 const autoReactService = require('./lib/autoReactService');
 const variableService = require('./lib/variableService');
@@ -83,18 +154,6 @@ console.error = (...args) => {
     origErr(...args);
     try { logEvent('[ERROR] ' + args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ')); } catch (_) {}
 };
-
-if (!process.__zaidCrashGuardsAttached) {
-    process.__zaidCrashGuardsAttached = true;
-    process.on('uncaughtException', (err) => {
-        const detail = err?.stack || err?.message || String(err);
-        console.error('[ZAID MD] Uncaught exception guarded:', detail);
-    });
-    process.on('unhandledRejection', (reason) => {
-        const detail = reason?.stack || reason?.message || String(reason);
-        console.error('[ZAID MD] Unhandled promise rejection guarded:', detail);
-    });
-}
 
 if (!process.__zaidCrashGuardsAttached) {
     process.__zaidCrashGuardsAttached = true;
@@ -1843,12 +1902,15 @@ app.get('/api/health', async (req, res) => {
         ])
         : { configured: false };
     const simStats = simDatabase.getSimDatabaseStats();
+    const mem = process.memoryUsage();
     res.status(200).json({
         status: 'ok',
         service: 'ZAID MD WhatsApp Automation Suite',
         port: PORT,
         uptimeSeconds: Math.floor(process.uptime()),
         uptimeFormatted: getFormattedUptime(),
+        memoryRssMb: Math.round((mem.rss / (1024 * 1024)) * 10) / 10,
+        heapUsedMb: Math.round((mem.heapUsed / (1024 * 1024)) * 10) / 10,
         persistenceMode: vol.hasRailwayVolume ? 'supabase+volume' : 'supabase_cloud_only',
         volumeWritable: vol.isWritable,
         volumePath: vol.volumePath,
@@ -2463,6 +2525,10 @@ function checkAppDeployRateLimit(ownerKey, limitPerMin = 20) {
     if (recent.length >= limitPerMin) return false;
     recent.push(now);
     appDeployRateBuckets.set(ownerKey, recent);
+    if (appDeployRateBuckets.size > 500) {
+        const oldest = appDeployRateBuckets.keys().next().value;
+        appDeployRateBuckets.delete(oldest);
+    }
     return true;
 }
 
@@ -4435,6 +4501,59 @@ cronService.startCronScheduler({
     loadConfig,
     localPort: PORT,
 });
+
+// Periodic Memory, Cache & Temp-File Hygiene Sweep (prevents Railway OOM crashes after hours)
+function sweepStaleFilesInDir(dirPath, maxAgeMs = 60 * 60 * 1000) {
+    let removed = 0;
+    try {
+        if (!fs.existsSync(dirPath)) return 0;
+        const now = Date.now();
+        for (const entry of fs.readdirSync(dirPath)) {
+            const full = path.join(dirPath, entry);
+            try {
+                const st = fs.statSync(full);
+                if (st.isFile() && now - st.mtimeMs > maxAgeMs) {
+                    fs.rmSync(full, { force: true });
+                    removed++;
+                }
+            } catch (_) {}
+        }
+    } catch (_) {}
+    return removed;
+}
+
+function runRuntimeHygieneSweep() {
+    try {
+        const vaultMod = require('./lib/vaultInterceptor');
+        if (typeof vaultMod.pruneVaultCaches === 'function') vaultMod.pruneVaultCaches();
+    } catch (_) {}
+    try {
+        if (typeof contactsAndChatsService.pruneContactsCaches === 'function') {
+            contactsAndChatsService.pruneContactsCaches();
+        }
+    } catch (_) {}
+    try {
+        if (sessionManager && typeof sessionManager.pruneSessionCaches === 'function') {
+            sessionManager.pruneSessionCaches();
+        }
+    } catch (_) {}
+    const now = Date.now();
+    for (const [k, list] of appDeployRateBuckets.entries()) {
+        const fresh = Array.isArray(list) ? list.filter((ts) => now - ts < 60000) : [];
+        if (fresh.length === 0) appDeployRateBuckets.delete(k);
+        else appDeployRateBuckets.set(k, fresh);
+    }
+    sweepStaleFilesInDir(UPLOAD_TMP_DIR, 30 * 60 * 1000);
+    sweepStaleFilesInDir(path.join(__dirname, 'database'), 60 * 60 * 1000);
+
+    const rssMb = Math.round(process.memoryUsage().rss / (1024 * 1024));
+    if (rssMb > 420) {
+        console.warn(`[hygiene] High memory usage detected (RSS=${rssMb}MB) — caches pruned`);
+    }
+}
+
+const hygieneTimer = setInterval(runRuntimeHygieneSweep, 15 * 60 * 1000);
+if (typeof hygieneTimer.unref === 'function') hygieneTimer.unref();
 
 // Graceful shutdown (cleanly destroys VoIP CallManagers & HTTP server on Railway redeploy)
 async function shutdownGracefully(signal) {

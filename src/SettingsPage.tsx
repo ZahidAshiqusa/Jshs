@@ -272,8 +272,8 @@ function Notice({ msg }: { msg: { type: 'ok' | 'err'; text: string } | null }) {
       role={msg.type === 'err' ? 'alert' : 'status'}
       className={`px-3.5 py-2.5 rounded-xl border text-xs leading-relaxed ${
         msg.type === 'ok'
-          ? 'bg-emerald-950/35 border-emerald-700/50 text-emerald-200'
-          : 'bg-red-950/40 border-red-800/60 text-red-200'
+          ? 'bg-[#E8F3EE] dark:bg-emerald-950/35 border-[#0E6B47]/30 dark:border-emerald-700/50 text-[#095236] dark:text-[#86E0BB]'
+          : 'bg-red-50 dark:bg-red-950/35 border-red-200 dark:border-red-800/60 text-red-800 dark:text-red-200'
       }`}
     >
       {msg.text}
@@ -297,12 +297,12 @@ function ToggleRow({
   hint?: string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-3 border-b border-white/[0.06] last:border-b-0">
+    <div className="flex items-center justify-between gap-4 py-3 border-b border-[#E3E3DD] dark:border-[#272A2D] last:border-b-0">
       <div className="space-y-0.5 min-w-0">
-        <label htmlFor={id} className="text-sm font-medium text-slate-100 block cursor-pointer">
+        <label htmlFor={id} className="text-sm font-medium text-[#141413] dark:text-[#F2F2EE] block cursor-pointer">
           {label}
         </label>
-        {hint && <p className="text-xs text-slate-400 leading-relaxed">{hint}</p>}
+        {hint && <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98] leading-relaxed">{hint}</p>}
       </div>
       <button
         id={id}
@@ -312,7 +312,7 @@ function ToggleRow({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus:outline-none disabled:opacity-50 ${
-          checked ? 'bg-emerald-600 border-emerald-500' : 'bg-[#0b111a] border-slate-700'
+          checked ? 'bg-emerald-600 border-emerald-500' : 'bg-[#EFEFEB] dark:bg-[#1D2022] border-[#D4D4CC] dark:border-[#31353A]'
         }`}
       >
         <span
@@ -1466,7 +1466,7 @@ export default function SettingsPage({
           className="studio-glass-card rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12"
         >
           {/* Architectural Obsidian Artwork Column */}
-          <div className="hidden md:flex md:col-span-5 relative bg-[#070b10] min-h-[460px] flex-col justify-end p-7 overflow-hidden">
+          <div className="hidden md:flex md:col-span-5 relative bg-[#EFEFEB] dark:bg-[#0E0F10] min-h-[460px] flex-col justify-end p-7 overflow-hidden">
             <img
               src="/src/assets/images/studio_login_backdrop_1797633227379.jpg"
               alt=""
@@ -1475,13 +1475,13 @@ export default function SettingsPage({
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#060a0e] via-[#060a0e]/45 to-transparent" />
             <div className="relative space-y-2.5">
-              <p className="text-xs font-medium tracking-[0.06em] text-emerald-400">
+              <p className="text-xs font-medium tracking-[0.06em] text-[#0B593B] dark:text-[#5FD1A2]">
                 Owner Console
               </p>
-              <h2 className="font-display text-2xl font-semibold tracking-tight text-white leading-tight">
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-[#141413] dark:text-[#F2F2EE] leading-tight">
                 Full control over calls, menus, and privacy.
               </h2>
-              <p className="text-xs text-slate-300/85 leading-relaxed">
+              <p className="text-xs text-[#3F3F3B] dark:text-[#CFCFC8] leading-relaxed">
                 Manage dual image &amp; video menus, live mid-call swaps, and private self-DM recordings.
               </p>
             </div>
@@ -1489,25 +1489,25 @@ export default function SettingsPage({
 
           {/* Frosted Sign-In Form */}
           <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-6">
-            <div className="space-y-2 border-b border-white/[0.08] pb-5">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/12 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div className="space-y-2 border-b border-[#E3E3DD] dark:border-[#272A2D] pb-5">
+              <div className="w-10 h-10 rounded-xl bg-[#E8F3EE] dark:bg-emerald-500/15 border border-[#0E6B47]/30 dark:border-emerald-500/35 flex items-center justify-center text-[#0B593B] dark:text-[#5FD1A2]">
                 <Lock className="w-4 h-4" aria-hidden="true" />
               </div>
-              <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-white pt-1">
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#141413] dark:text-[#F2F2EE] pt-1">
                 Owner Studio Sign In
               </h1>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98] leading-relaxed">
                 Enter your linked WhatsApp number and Settings password to unlock your live dashboard.
               </p>
             </div>
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
-                <label htmlFor="settings-phone" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="settings-phone" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                   WhatsApp Number
                 </label>
                 <div className="relative">
-                  <Smartphone className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                  <Smartphone className="w-4 h-4 text-[#6E6E68] dark:text-[#8C8C86] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                   <input
                     id="settings-phone"
                     type="tel"
@@ -1515,13 +1515,13 @@ export default function SettingsPage({
                     value={loginPhone}
                     onChange={(e) => setLoginPhone(e.target.value)}
                     placeholder="03299931199 or +923299931199"
-                    className="w-full h-11 pl-10 pr-4 studio-well rounded-xl text-sm font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80 transition-colors"
+                    className="w-full h-11 pl-10 pr-4 studio-well rounded-xl text-sm font-mono text-[#141413] dark:text-[#F2F2EE] placeholder:text-[#8E8E86] dark:placeholder:text-[#6B6E73] focus:outline-none focus:border-emerald-500/80 transition-colors"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="settings-pass" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="settings-pass" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                   Settings Password
                 </label>
                 <div className="relative">
@@ -1532,13 +1532,13 @@ export default function SettingsPage({
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Enter password (from .settings in DM)"
-                    className="w-full h-11 pl-3.5 pr-11 studio-well rounded-xl text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80 transition-colors"
+                    className="w-full h-11 pl-3.5 pr-11 studio-well rounded-xl text-sm text-[#141413] dark:text-[#F2F2EE] placeholder:text-[#8E8E86] dark:placeholder:text-[#6B6E73] focus:outline-none focus:border-emerald-500/80 transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((p) => !p)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5C5C56] dark:text-[#9E9E98] hover:text-[#141413] dark:hover:text-[#F2F2EE] transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -1595,20 +1595,20 @@ export default function SettingsPage({
               src={profile.avatarUrl}
               alt={profile.name || 'Owner'}
               referrerPolicy="no-referrer"
-              className="w-11 h-11 rounded-xl object-cover border border-white/[0.12] shrink-0"
+              className="w-11 h-11 rounded-xl object-cover border border-[#D4D4CC] dark:border-[#31353A] shrink-0"
             />
           ) : (
-            <div className="w-11 h-11 rounded-xl studio-well flex items-center justify-center text-slate-400 shrink-0">
+            <div className="w-11 h-11 rounded-xl studio-well flex items-center justify-center text-[#5C5C56] dark:text-[#9E9E98] shrink-0">
               <User className="w-5 h-5" aria-hidden="true" />
             </div>
           )}
           <div className="min-w-0 space-y-0.5">
-            <h1 className="font-display text-lg sm:text-xl font-semibold text-white truncate tracking-tight">
+            <h1 className="font-display text-lg sm:text-xl font-semibold text-[#141413] dark:text-[#F2F2EE] truncate tracking-tight">
               {profile.name || branding.botName}
             </h1>
-            <p className="text-xs text-slate-400 font-mono truncate">
+            <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98] font-mono truncate">
               +{cleanNumber || profile.phone || '—'} ·{' '}
-              <span className={connected ? 'text-emerald-400' : 'text-amber-400'}>
+              <span className={connected ? 'text-[#0B593B] dark:text-[#5FD1A2]' : 'text-amber-700 dark:text-amber-300'}>
                 {connected ? 'Connected' : 'Offline'}
               </span>
               {activeCall ? ' · Call Live' : ''}
@@ -1624,7 +1624,7 @@ export default function SettingsPage({
               fetchCallState();
             }}
             disabled={loadingState}
-            className="h-9 px-3 studio-well hover:border-white/[0.22] text-xs font-medium text-slate-200 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="h-9 px-3 studio-well hover:border-[#C9C9C0] dark:border-[#3E4349] text-xs font-medium text-[#262624] dark:text-[#E5E5DF] rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingState ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>Sync</span>
@@ -1635,7 +1635,7 @@ export default function SettingsPage({
               stopMicCapture(false);
               onLogout();
             }}
-            className="h-9 px-3 bg-red-950/35 hover:bg-red-900/45 border border-red-800/60 text-xs font-medium text-red-200 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="h-9 px-3 bg-red-50 dark:bg-red-950/35 hover:bg-red-100 dark:bg-red-900/45 border border-red-200 dark:border-red-800/60 text-xs font-medium text-red-800 dark:text-red-200 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Sign Out</span>
@@ -1658,15 +1658,15 @@ export default function SettingsPage({
                 onClick={() => setActiveTab(item.id)}
                 className={`relative isolate h-9 px-3.5 rounded-xl text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap border ${
                   active
-                    ? 'border-emerald-500/50 text-emerald-200'
-                    : 'bg-[#0c121a]/80 border-white/[0.08] text-slate-400 hover:text-slate-100'
+                    ? 'border-emerald-500/50 text-[#095236] dark:text-[#86E0BB]'
+                    : 'bg-white dark:bg-[#151718] border-[#E3E3DD] dark:border-[#272A2D] text-[#5C5C56] dark:text-[#9E9E98] hover:text-[#141413] dark:hover:text-[#F2F2EE]'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="studio-mobile-tab"
                     transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-xl bg-emerald-500/16 pointer-events-none"
+                    className="absolute inset-0 rounded-xl bg-[#E8F3EE] dark:bg-emerald-500/15 pointer-events-none"
                   />
                 )}
                 <Icon className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
@@ -1690,23 +1690,23 @@ export default function SettingsPage({
                   type="button"
                   onClick={() => setActiveTab(item.id)}
                   className={`relative isolate w-full text-left px-3.5 py-3 rounded-xl transition-colors flex items-start gap-3 ${
-                    active ? 'text-white' : 'text-slate-400 hover:text-slate-100'
+                    active ? 'text-[#141413] dark:text-[#F2F2EE]' : 'text-[#5C5C56] dark:text-[#9E9E98] hover:text-[#141413] dark:hover:text-[#F2F2EE]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="studio-desktop-tab"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-xl bg-emerald-500/14 border border-emerald-500/35 pointer-events-none"
+                      className="absolute inset-0 rounded-xl bg-[#E8F3EE] dark:bg-emerald-500/15 border border-[#0E6B47]/30 dark:border-emerald-500/35 pointer-events-none"
                     />
                   )}
                   <Icon
-                    className={`relative z-10 w-4 h-4 mt-0.5 shrink-0 transition-colors ${active ? 'text-emerald-400' : 'text-slate-500'}`}
+                    className={`relative z-10 w-4 h-4 mt-0.5 shrink-0 transition-colors ${active ? 'text-[#0B593B] dark:text-[#5FD1A2]' : 'text-[#6E6E68] dark:text-[#8C8C86]'}`}
                     aria-hidden="true"
                   />
                   <div className="relative z-10 min-w-0">
                     <p className="text-sm font-medium leading-tight">{item.label}</p>
-                    <p className="text-[11px] text-slate-500 mt-0.5 truncate">{item.desc}</p>
+                    <p className="text-[11px] text-[#6E6E68] dark:text-[#8C8C86] mt-0.5 truncate">{item.desc}</p>
                   </div>
                 </button>
               );
@@ -1715,24 +1715,24 @@ export default function SettingsPage({
 
           {/* Compact Recording & Animation Summary */}
           <div className="studio-surface rounded-2xl p-4 space-y-3 text-xs">
-            <p className="text-[11px] font-medium text-slate-400 border-b border-white/[0.06] pb-2">
+            <p className="text-[11px] font-medium text-[#5C5C56] dark:text-[#9E9E98] border-b border-[#E3E3DD] dark:border-[#272A2D] pb-2">
               Active Automation
             </p>
-            <div className="flex items-center justify-between text-slate-300">
+            <div className="flex items-center justify-between text-[#42423E] dark:text-[#C8C8C1]">
               <span>Menu Animation</span>
-              <span className="font-mono text-slate-100">
+              <span className="font-mono text-[#141413] dark:text-[#F2F2EE]">
                 {branding.menuTypewriter ? 'Typewriter' : 'Instant'}
               </span>
             </div>
-            <div className="flex items-center justify-between text-slate-300">
+            <div className="flex items-center justify-between text-[#42423E] dark:text-[#C8C8C1]">
               <span>Call Recording</span>
-              <span className="font-mono text-slate-100">
+              <span className="font-mono text-[#141413] dark:text-[#F2F2EE]">
                 {botSettings.callAutoRecord ? 'Self-DM + Purge' : 'Paused'}
               </span>
             </div>
-            <div className="flex items-center justify-between text-slate-300">
+            <div className="flex items-center justify-between text-[#42423E] dark:text-[#C8C8C1]">
               <span>Active Style</span>
-              <span className="font-mono text-slate-100">Style {botSettings.buttonStyle}</span>
+              <span className="font-mono text-[#141413] dark:text-[#F2F2EE]">Style {botSettings.buttonStyle}</span>
             </div>
           </div>
         </aside>
@@ -1752,10 +1752,10 @@ export default function SettingsPage({
               className="space-y-6"
             >
               <div className="studio-surface rounded-2xl p-5 sm:p-6 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E3DD] dark:border-[#272A2D] pb-4">
                   <div className="space-y-0.5">
-                    <h2 className="text-base font-semibold text-white">Core Bot Controls</h2>
-                    <p className="text-xs text-slate-400">
+                    <h2 className="text-base font-semibold text-[#141413] dark:text-[#F2F2EE]">Core Bot Controls</h2>
+                    <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98]">
                       Changes apply live to your connected WhatsApp session without restarting.
                     </p>
                   </div>
@@ -1771,7 +1771,7 @@ export default function SettingsPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="bot-prefix" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="bot-prefix" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Command Prefix
                     </label>
                     <input
@@ -1780,11 +1780,11 @@ export default function SettingsPage({
                       maxLength={5}
                       value={botSettings.prefix}
                       onChange={(e) => setBotSettings((p) => ({ ...p, prefix: e.target.value }))}
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm font-mono text-white focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm font-mono text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label htmlFor="cmd-mode" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="cmd-mode" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Command Access
                     </label>
                     <select
@@ -1796,14 +1796,14 @@ export default function SettingsPage({
                           commandMode: e.target.value === 'private' ? 'private' : 'public',
                         }))
                       }
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                     >
                       <option value="public">Public (Everyone)</option>
                       <option value="private">Private (Owner Only)</option>
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <label htmlFor="anticall-mode" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="anticall-mode" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Incoming Anti-Call Guard
                     </label>
                     <select
@@ -1815,7 +1815,7 @@ export default function SettingsPage({
                           antiCall: e.target.value as BotSettingsState['antiCall'],
                         }))
                       }
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                     >
                       <option value="custom">Custom Auto-Answer (Video/Audio)</option>
                       <option value="decline">Auto-Decline Silently</option>
@@ -1827,7 +1827,7 @@ export default function SettingsPage({
 
                 {/* Menu Style Selector */}
                 <div className="space-y-2.5 pt-2">
-                  <p className="text-xs font-medium text-slate-300">Interactive Menu Style</p>
+                  <p className="text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">Interactive Menu Style</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                     {STYLE_OPTIONS.map((opt) => {
                       const active = botSettings.buttonStyle === opt.id;
@@ -1844,19 +1844,19 @@ export default function SettingsPage({
                           }
                           className={`text-left p-3 rounded-xl border transition-colors ${
                             active
-                              ? 'bg-emerald-500/12 border-emerald-500/50 text-white'
-                              : 'studio-well text-slate-300 hover:border-white/[0.22]'
+                              ? 'bg-[#E8F3EE] dark:bg-emerald-500/15 border-emerald-500/50 text-[#141413] dark:text-[#F2F2EE]'
+                              : 'studio-well text-[#42423E] dark:text-[#C8C8C1] hover:border-[#C9C9C0] dark:border-[#3E4349]'
                           }`}
                         >
                           <p className="text-xs font-semibold">{opt.title}</p>
-                          <p className="text-[11px] text-slate-400 mt-0.5">{opt.desc}</p>
+                          <p className="text-[11px] text-[#5C5C56] dark:text-[#9E9E98] mt-0.5">{opt.desc}</p>
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                <div className="border-t border-white/[0.08] pt-2">
+                <div className="border-t border-[#E3E3DD] dark:border-[#272A2D] pt-2">
                   <ToggleRow
                     id="toggle-typewriter"
                     checked={branding.menuTypewriter}
@@ -1899,9 +1899,9 @@ export default function SettingsPage({
 
               {/* Auto React */}
               <div className="studio-surface rounded-2xl p-5 sm:p-6 space-y-4">
-                <h2 className="text-base font-semibold text-white">Auto Reactions</h2>
+                <h2 className="text-base font-semibold text-[#141413] dark:text-[#F2F2EE]">Auto Reactions</h2>
                 <div className="space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center border-b border-white/[0.06] pb-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center border-b border-[#E3E3DD] dark:border-[#272A2D] pb-3">
                     <div className="sm:col-span-9">
                       <ToggleRow
                         id="ar-status"
@@ -1916,10 +1916,10 @@ export default function SettingsPage({
                       value={autoReact.statusCustomEmoji}
                       onChange={(e) => setAutoReact((p) => ({ ...p, statusCustomEmoji: e.target.value }))}
                       aria-label="Status reaction emoji"
-                      className="sm:col-span-3 h-10 px-3 studio-well rounded-lg text-center text-sm text-white"
+                      className="sm:col-span-3 h-10 px-3 studio-well rounded-lg text-center text-sm text-[#141413] dark:text-[#F2F2EE]"
                     />
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center border-b border-white/[0.06] pb-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center border-b border-[#E3E3DD] dark:border-[#272A2D] pb-3">
                     <div className="sm:col-span-9">
                       <ToggleRow
                         id="ar-clients"
@@ -1934,7 +1934,7 @@ export default function SettingsPage({
                       value={autoReact.clientsCustomEmoji}
                       onChange={(e) => setAutoReact((p) => ({ ...p, clientsCustomEmoji: e.target.value }))}
                       aria-label="Client message reaction emoji"
-                      className="sm:col-span-3 h-10 px-3 studio-well rounded-lg text-center text-sm text-white"
+                      className="sm:col-span-3 h-10 px-3 studio-well rounded-lg text-center text-sm text-[#141413] dark:text-[#F2F2EE]"
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
@@ -1952,7 +1952,7 @@ export default function SettingsPage({
                       value={autoReact.everyCustomEmoji}
                       onChange={(e) => setAutoReact((p) => ({ ...p, everyCustomEmoji: e.target.value }))}
                       aria-label="Every message reaction emoji"
-                      className="sm:col-span-3 h-10 px-3 studio-well rounded-lg text-center text-sm text-white"
+                      className="sm:col-span-3 h-10 px-3 studio-well rounded-lg text-center text-sm text-[#141413] dark:text-[#F2F2EE]"
                     />
                   </div>
                 </div>
@@ -1971,10 +1971,10 @@ export default function SettingsPage({
               className="space-y-6"
             >
               <form onSubmit={handleSaveBranding} className="studio-surface rounded-2xl p-5 sm:p-6 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E3DD] dark:border-[#272A2D] pb-4">
                   <div className="space-y-0.5">
-                    <h2 className="text-base font-semibold text-white">Bot Identity &amp; Captions</h2>
-                    <p className="text-xs text-slate-400">
+                    <h2 className="text-base font-semibold text-[#141413] dark:text-[#F2F2EE]">Bot Identity &amp; Captions</h2>
+                    <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98]">
                       Applied live across menus, rich sheets, carousels, and auto-media captions.
                     </p>
                   </div>
@@ -1990,7 +1990,7 @@ export default function SettingsPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="brand-name" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="brand-name" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Bot Name
                     </label>
                     <input
@@ -1998,11 +1998,11 @@ export default function SettingsPage({
                       type="text"
                       value={branding.botName}
                       onChange={(e) => setBranding((p) => ({ ...p, botName: e.target.value }))}
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label htmlFor="brand-owner" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="brand-owner" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Owner / Brand Title
                     </label>
                     <input
@@ -2010,11 +2010,11 @@ export default function SettingsPage({
                       type="text"
                       value={branding.ownerName}
                       onChange={(e) => setBranding((p) => ({ ...p, ownerName: e.target.value }))}
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                     />
                   </div>
                   <div className="space-y-1.5 sm:col-span-2">
-                    <label htmlFor="brand-caption" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="brand-caption" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Footer &amp; Auto-Media Caption
                     </label>
                     <input
@@ -2022,11 +2022,11 @@ export default function SettingsPage({
                       type="text"
                       value={branding.caption}
                       onChange={(e) => setBranding((p) => ({ ...p, caption: e.target.value }))}
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                     />
                   </div>
                   <div className="space-y-1.5 sm:col-span-2">
-                    <label htmlFor="brand-menu-caption" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="brand-menu-caption" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Menu Intro Prompt (Optional)
                     </label>
                     <textarea
@@ -2035,11 +2035,11 @@ export default function SettingsPage({
                       value={branding.menuCaption}
                       onChange={(e) => setBranding((p) => ({ ...p, menuCaption: e.target.value }))}
                       placeholder="Short custom message shown on .menu and .metamenu headers..."
-                      className="w-full p-3 studio-well rounded-lg text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80"
+                      className="w-full p-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] placeholder:text-[#8E8E86] dark:placeholder:text-[#6B6E73] focus:outline-none focus:border-emerald-500/80"
                     />
                   </div>
                   <div className="space-y-1.5 sm:col-span-2">
-                    <label htmlFor="brand-status" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="brand-status" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Auto-Status Reply Text
                     </label>
                     <input
@@ -2047,14 +2047,14 @@ export default function SettingsPage({
                       type="text"
                       value={branding.autoStatusMsg}
                       onChange={(e) => setBranding((p) => ({ ...p, autoStatusMsg: e.target.value }))}
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                     />
                   </div>
                 </div>
 
                 {/* Display Mode + Typewriter */}
-                <div className="space-y-3 border-t border-white/[0.08] pt-4">
-                  <p className="text-xs font-medium text-slate-300">Menu Media Display Mode</p>
+                <div className="space-y-3 border-t border-[#E3E3DD] dark:border-[#272A2D] pt-4">
+                  <p className="text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">Menu Media Display Mode</p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {[
                       { id: 'both', title: 'Auto (Both)', desc: 'Video + Image in Carousel' },
@@ -2072,12 +2072,12 @@ export default function SettingsPage({
                         }
                         className={`text-left p-3 rounded-xl border transition-colors ${
                           branding.menuMediaMode === mode.id
-                            ? 'bg-emerald-500/12 border-emerald-500/50 text-white'
-                            : 'studio-well text-slate-300 hover:border-white/[0.22]'
+                            ? 'bg-[#E8F3EE] dark:bg-emerald-500/15 border-emerald-500/50 text-[#141413] dark:text-[#F2F2EE]'
+                            : 'studio-well text-[#42423E] dark:text-[#C8C8C1] hover:border-[#C9C9C0] dark:border-[#3E4349]'
                         }`}
                       >
                         <p className="text-xs font-semibold">{mode.title}</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">{mode.desc}</p>
+                        <p className="text-[11px] text-[#5C5C56] dark:text-[#9E9E98] mt-0.5">{mode.desc}</p>
                       </button>
                     ))}
                   </div>
@@ -2095,10 +2095,10 @@ export default function SettingsPage({
 
               {/* Dual Menu Media Slots */}
               <div className="studio-surface rounded-2xl p-5 sm:p-6 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E3DD] dark:border-[#272A2D] pb-4">
                   <div className="space-y-0.5">
-                    <h2 className="text-base font-semibold text-white">Dual Menu Media (Image + Video)</h2>
-                    <p className="text-xs text-slate-400">
+                    <h2 className="text-base font-semibold text-[#141413] dark:text-[#F2F2EE]">Dual Menu Media (Image + Video)</h2>
+                    <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98]">
                       Upload both assets to showcase them together in Style 5 Carousel &amp; .metamenu.
                     </p>
                   </div>
@@ -2117,17 +2117,17 @@ export default function SettingsPage({
                   {/* Menu Cover Image */}
                   <div className="studio-well rounded-xl p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5">
-                        <ImageIcon className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                      <span className="text-xs font-semibold text-[#262624] dark:text-[#E5E5DF] inline-flex items-center gap-1.5">
+                        <ImageIcon className="w-3.5 h-3.5 text-[#0B593B] dark:text-[#5FD1A2]" aria-hidden="true" />
                         Menu Cover Image
                       </span>
-                      <span className="text-[11px] font-mono text-slate-400">
+                      <span className="text-[11px] font-mono text-[#5C5C56] dark:text-[#9E9E98]">
                         {menuMedia.hasCustomImage
                           ? formatBytes(menuMedia.imageSize)
                           : `Default · ${formatBytes(menuMedia.defaultImageSize)}`}
                       </span>
                     </div>
-                    <div className="aspect-video rounded-lg overflow-hidden bg-[#070b10] border border-white/[0.06]">
+                    <div className="aspect-video rounded-lg overflow-hidden bg-[#EFEFEB] dark:bg-[#0E0F10] border border-[#E3E3DD] dark:border-[#272A2D]">
                       <img src={menuImageSrc} alt="Menu cover preview" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -2146,7 +2146,7 @@ export default function SettingsPage({
                       <button
                         type="button"
                         onClick={() => menuImageInputRef.current?.click()}
-                        className="flex-1 h-9 px-3 bg-[#101722] border border-white/[0.12] hover:border-white/[0.24] text-xs font-medium text-slate-200 rounded-lg transition-colors whitespace-nowrap"
+                        className="flex-1 h-9 px-3 bg-white dark:bg-[#1D2022] border border-[#D4D4CC] dark:border-[#31353A] hover:border-[#C9C9C0] dark:border-[#3E4349] text-xs font-medium text-[#262624] dark:text-[#E5E5DF] rounded-lg transition-colors whitespace-nowrap"
                       >
                         {menuImageFile ? menuImageFile.name.slice(0, 22) : 'Choose Image'}
                       </button>
@@ -2155,7 +2155,7 @@ export default function SettingsPage({
                           type="button"
                           onClick={() => handleResetMenuMedia('image')}
                           disabled={uploadingMenuMedia}
-                          className="h-9 px-3 bg-red-950/35 border border-red-800/60 text-xs text-red-200 rounded-lg hover:bg-red-900/45 transition-colors inline-flex items-center gap-1 whitespace-nowrap"
+                          className="h-9 px-3 bg-red-50 dark:bg-red-950/35 border border-red-200 dark:border-red-800/60 text-xs text-red-800 dark:text-red-200 rounded-lg hover:bg-red-100 dark:bg-red-900/45 transition-colors inline-flex items-center gap-1 whitespace-nowrap"
                         >
                           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                           Reset
@@ -2167,11 +2167,11 @@ export default function SettingsPage({
                   {/* Menu Header Video */}
                   <div className="studio-well rounded-xl p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5">
-                        <Film className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                      <span className="text-xs font-semibold text-[#262624] dark:text-[#E5E5DF] inline-flex items-center gap-1.5">
+                        <Film className="w-3.5 h-3.5 text-[#0B593B] dark:text-[#5FD1A2]" aria-hidden="true" />
                         Menu Header Video
                       </span>
-                      <span className="text-[11px] font-mono text-slate-400">
+                      <span className="text-[11px] font-mono text-[#5C5C56] dark:text-[#9E9E98]">
                         {menuMedia.hasCustomVideo
                           ? formatBytes(menuMedia.videoSize)
                           : menuMedia.hasDefaultVideo
@@ -2179,7 +2179,7 @@ export default function SettingsPage({
                           : 'Not uploaded'}
                       </span>
                     </div>
-                    <div className="aspect-video rounded-lg overflow-hidden bg-[#070b10] border border-white/[0.06] flex items-center justify-center">
+                    <div className="aspect-video rounded-lg overflow-hidden bg-[#EFEFEB] dark:bg-[#0E0F10] border border-[#E3E3DD] dark:border-[#272A2D] flex items-center justify-center">
                       {menuVideoSrc ? (
                         <video
                           src={menuVideoSrc}
@@ -2191,7 +2191,7 @@ export default function SettingsPage({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <p className="text-xs text-slate-500">Upload an MP4 video to preview here</p>
+                        <p className="text-xs text-[#6E6E68] dark:text-[#8C8C86]">Upload an MP4 video to preview here</p>
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -2210,7 +2210,7 @@ export default function SettingsPage({
                       <button
                         type="button"
                         onClick={() => menuVideoInputRef.current?.click()}
-                        className="flex-1 h-9 px-3 bg-[#101722] border border-white/[0.12] hover:border-white/[0.24] text-xs font-medium text-slate-200 rounded-lg transition-colors whitespace-nowrap"
+                        className="flex-1 h-9 px-3 bg-white dark:bg-[#1D2022] border border-[#D4D4CC] dark:border-[#31353A] hover:border-[#C9C9C0] dark:border-[#3E4349] text-xs font-medium text-[#262624] dark:text-[#E5E5DF] rounded-lg transition-colors whitespace-nowrap"
                       >
                         {menuVideoFile ? menuVideoFile.name.slice(0, 22) : 'Choose Video'}
                       </button>
@@ -2219,7 +2219,7 @@ export default function SettingsPage({
                           type="button"
                           onClick={() => handleResetMenuMedia('video')}
                           disabled={uploadingMenuMedia}
-                          className="h-9 px-3 bg-red-950/35 border border-red-800/60 text-xs text-red-200 rounded-lg hover:bg-red-900/45 transition-colors inline-flex items-center gap-1 whitespace-nowrap"
+                          className="h-9 px-3 bg-red-50 dark:bg-red-950/35 border border-red-200 dark:border-red-800/60 text-xs text-red-800 dark:text-red-200 rounded-lg hover:bg-red-100 dark:bg-red-900/45 transition-colors inline-flex items-center gap-1 whitespace-nowrap"
                         >
                           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                           Reset
@@ -2246,20 +2246,20 @@ export default function SettingsPage({
             >
               {/* Active Call Deck + Live Media Changer */}
               {activeCall && (
-                <div className="studio-glass-card rounded-2xl p-5 sm:p-6 space-y-5 border border-emerald-500/35">
-                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+                <div className="studio-glass-card rounded-2xl p-5 sm:p-6 space-y-5 border border-[#0E6B47]/30 dark:border-emerald-500/35">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E3E3DD] dark:border-[#272A2D] pb-4">
                     <div className="space-y-1">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0B593B] dark:text-[#5FD1A2]">
                         {activeCall.callKind === 'anticall_custom'
                           ? 'Active Anti-Call Custom Stream'
                           : 'Active Custom Call'}
                       </p>
-                      <h2 className="text-lg font-semibold text-white font-mono">
+                      <h2 className="text-lg font-semibold text-[#141413] dark:text-[#F2F2EE] font-mono">
                         {activeCall.peerDisplay}
                       </h2>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98]">
                         {activeCall.isVideo ? 'Video Call' : 'Audio Call'} ·{' '}
-                        <span className="font-mono text-slate-200">{formatClock(callElapsedSec)}</span>
+                        <span className="font-mono text-[#262624] dark:text-[#E5E5DF]">{formatClock(callElapsedSec)}</span>
                         {activeCall.videoResolution ? ` · ${activeCall.videoResolution}` : ''}
                         {activeCall.currentMediaLabel ? ` · Playing: ${activeCall.currentMediaLabel}` : ''}
                       </p>
@@ -2267,8 +2267,8 @@ export default function SettingsPage({
 
                     <div className="flex items-center gap-3">
                       {activeCall.recording && (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-300 font-mono">
-                          <Disc className="w-4 h-4 text-amber-400" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 font-mono">
+                          <Disc className="w-4 h-4 text-amber-700 dark:text-amber-300" aria-hidden="true" />
                           REC → Self-DM
                         </span>
                       )}
@@ -2292,7 +2292,7 @@ export default function SettingsPage({
                       className={`h-9 px-3.5 text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap border ${
                         swapDrawerOpen
                           ? 'bg-emerald-600 border-emerald-500 text-white'
-                          : 'bg-emerald-500/15 border-emerald-500/45 text-emerald-300 hover:bg-emerald-500/25'
+                          : 'bg-[#E8F3EE] dark:bg-emerald-500/15 border-emerald-500/45 text-[#0B593B] dark:text-[#5FD1A2] hover:bg-emerald-500/25'
                       }`}
                     >
                       <Film className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2303,9 +2303,9 @@ export default function SettingsPage({
                       type="button"
                       onClick={() => handleCallAction(activeCall.muted ? 'unmute' : 'mute')}
                       disabled={callActionBusy}
-                      className="h-9 px-3 studio-well hover:bg-[#141d2b] text-xs font-medium text-slate-200 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="h-9 px-3 studio-well hover:bg-[#E7E7E1] dark:bg-[#25292C] text-xs font-medium text-[#262624] dark:text-[#E5E5DF] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
-                      {activeCall.muted ? <MicOff className="w-3.5 h-3.5 text-amber-400" /> : <Mic className="w-3.5 h-3.5" />}
+                      {activeCall.muted ? <MicOff className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" /> : <Mic className="w-3.5 h-3.5" />}
                       <span>{activeCall.muted ? 'Unmute' : 'Mute'}</span>
                     </button>
 
@@ -2315,8 +2315,8 @@ export default function SettingsPage({
                       disabled={callActionBusy}
                       className={`h-9 px-3 border text-xs font-medium rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
                         micActive
-                          ? 'bg-emerald-600/20 border-emerald-500/50 text-emerald-300'
-                          : 'studio-well text-slate-200 hover:bg-[#141d2b]'
+                          ? 'bg-[#E8F3EE] dark:bg-emerald-500/20 border-emerald-500/50 text-[#0B593B] dark:text-[#5FD1A2]'
+                          : 'studio-well text-[#262624] dark:text-[#E5E5DF] hover:bg-[#E7E7E1] dark:bg-[#25292C]'
                       }`}
                     >
                       <Radio className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2330,7 +2330,7 @@ export default function SettingsPage({
                           handleCallAction(activeCall.screenSharing ? 'screenshare_off' : 'screenshare_on')
                         }
                         disabled={callActionBusy}
-                        className="h-9 px-3 studio-well hover:bg-[#141d2b] text-xs font-medium text-slate-200 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+                        className="h-9 px-3 studio-well hover:bg-[#E7E7E1] dark:bg-[#25292C] text-xs font-medium text-[#262624] dark:text-[#E5E5DF] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
                       >
                         <Monitor className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{activeCall.screenSharing ? 'Stop Share' : 'Share Screen'}</span>
@@ -2340,19 +2340,19 @@ export default function SettingsPage({
                     <button
                       type="button"
                       onClick={() => setListenEnabled((v) => !v)}
-                      className="h-9 px-3 studio-well hover:bg-[#141d2b] text-xs font-medium text-slate-200 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="h-9 px-3 studio-well hover:bg-[#E7E7E1] dark:bg-[#25292C] text-xs font-medium text-[#262624] dark:text-[#E5E5DF] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
-                      {listenEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 text-slate-500" />}
+                      {listenEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#0B593B] dark:text-[#5FD1A2]" /> : <VolumeX className="w-3.5 h-3.5 text-[#6E6E68] dark:text-[#8C8C86]" />}
                       <span>{listenEnabled ? 'Speaker On' : 'Muted Locally'}</span>
                     </button>
                   </div>
 
                   {/* Live Caller Voice Visualizer + Speaker Control */}
                   <div className="studio-well rounded-xl p-3.5 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
-                      <span className="font-medium text-slate-300">Caller Voice Monitor</span>
+                    <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#5C5C56] dark:text-[#9E9E98]">
+                      <span className="font-medium text-[#42423E] dark:text-[#C8C8C1]">Caller Voice Monitor</span>
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-emerald-400">{peerAudioLevel}%</span>
+                        <span className="font-mono text-[#0B593B] dark:text-[#5FD1A2]">{peerAudioLevel}%</span>
                         <input
                           type="range"
                           min={0}
@@ -2383,7 +2383,7 @@ export default function SettingsPage({
                       <button
                         type="button"
                         onClick={unlockSpeakerAudio}
-                        className="text-[11px] text-emerald-400 hover:underline"
+                        className="text-[11px] text-[#0B593B] dark:text-[#5FD1A2] hover:underline"
                       >
                         Click here to enable browser call audio playback
                       </button>
@@ -2399,21 +2399,21 @@ export default function SettingsPage({
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                       onSubmit={handleSwapMediaLive}
-                      className="studio-well rounded-xl p-4 space-y-3 border border-emerald-500/30"
+                      className="studio-well rounded-xl p-4 space-y-3 border border-[#0E6B47]/30 dark:border-emerald-500/35"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-semibold text-white">
+                        <p className="text-xs font-semibold text-[#141413] dark:text-[#F2F2EE]">
                           Swap Active Call Media (Zero Hangup)
                         </p>
                         <button
                           type="button"
                           onClick={() => setSwapDrawerOpen(false)}
-                          className="text-[11px] text-slate-400 hover:text-white"
+                          className="text-[11px] text-[#5C5C56] dark:text-[#9E9E98] hover:text-[#141413] dark:hover:text-[#F2F2EE]"
                         >
                           Close
                         </button>
                       </div>
-                      <p className="text-[11px] text-slate-400 leading-relaxed">
+                      <p className="text-[11px] text-[#5C5C56] dark:text-[#9E9E98] leading-relaxed">
                         Upload a new Video (MP4/MOV), Image (JPG/PNG — looped as HD video), or Audio (MP3/OGG), or paste a direct media URL to switch live mid-call.
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -2428,7 +2428,7 @@ export default function SettingsPage({
                           <button
                             type="button"
                             onClick={() => swapFileInputRef.current?.click()}
-                            className="w-full h-10 px-3 bg-[#101722] border border-white/[0.12] hover:border-white/[0.25] rounded-lg text-xs text-slate-200 truncate text-left"
+                            className="w-full h-10 px-3 bg-white dark:bg-[#1D2022] border border-[#D4D4CC] dark:border-[#31353A] hover:border-[#C9C9C0] dark:border-[#3E4349] rounded-lg text-xs text-[#262624] dark:text-[#E5E5DF] truncate text-left"
                           >
                             {swapFile ? swapFile.name : 'Choose Video, Image or Audio...'}
                           </button>
@@ -2439,7 +2439,7 @@ export default function SettingsPage({
                             value={swapUrl}
                             onChange={(e) => setSwapUrl(e.target.value)}
                             placeholder="Or paste media URL"
-                            className="w-full h-10 px-3 bg-[#101722] border border-white/[0.12] rounded-lg text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80"
+                            className="w-full h-10 px-3 bg-white dark:bg-[#1D2022] border border-[#D4D4CC] dark:border-[#31353A] rounded-lg text-xs text-[#141413] dark:text-[#F2F2EE] placeholder:text-[#8E8E86] dark:placeholder:text-[#6B6E73] focus:outline-none focus:border-emerald-500/80"
                           />
                         </div>
                         <div className="sm:col-span-3">
@@ -2463,7 +2463,7 @@ export default function SettingsPage({
                         </div>
                       </div>
                       {activeCall.isVideo && (
-                        <div className="flex items-center gap-2 text-[11px] text-slate-400">
+                        <div className="flex items-center gap-2 text-[11px] text-[#5C5C56] dark:text-[#9E9E98]">
                           <span>Orientation:</span>
                           {(['auto', 'portrait', 'landscape'] as const).map((ori) => (
                             <button
@@ -2472,8 +2472,8 @@ export default function SettingsPage({
                               onClick={() => setSwapOrientation(ori)}
                               className={`px-2 py-1 rounded border capitalize transition-colors ${
                                 swapOrientation === ori
-                                  ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
-                                  : 'border-white/[0.08] text-slate-400'
+                                  ? 'border-emerald-500/60 bg-[#E8F3EE] dark:bg-emerald-500/15 text-[#0B593B] dark:text-[#5FD1A2]'
+                                  : 'border-[#E3E3DD] dark:border-[#272A2D] text-[#5C5C56] dark:text-[#9E9E98]'
                               }`}
                             >
                               {ori}
@@ -2491,7 +2491,7 @@ export default function SettingsPage({
               {/* Pending Incoming Calls */}
               {callState.pendingIncoming.length > 0 && (
                 <div className="studio-surface rounded-2xl p-5 space-y-3 border border-amber-500/35">
-                  <h3 className="text-sm font-semibold text-amber-300 inline-flex items-center gap-2">
+                  <h3 className="text-sm font-semibold text-amber-700 dark:text-amber-300 inline-flex items-center gap-2">
                     <PhoneIncoming className="w-4 h-4" aria-hidden="true" />
                     Incoming Calls Waiting
                   </h3>
@@ -2502,8 +2502,8 @@ export default function SettingsPage({
                         className="studio-well rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3"
                       >
                         <div>
-                          <p className="text-sm font-mono font-semibold text-white">{inc.peerDisplay}</p>
-                          <p className="text-xs text-slate-400">
+                          <p className="text-sm font-mono font-semibold text-[#141413] dark:text-[#F2F2EE]">{inc.peerDisplay}</p>
+                          <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98]">
                             {inc.isVideo ? 'Incoming Video Call' : 'Incoming Audio Call'}
                           </p>
                         </div>
@@ -2527,7 +2527,7 @@ export default function SettingsPage({
                           <button
                             type="button"
                             onClick={() => handleCallAction('reject', { callId: inc.callId })}
-                            className="h-8 px-3 bg-red-950/50 border border-red-800/60 text-red-200 text-xs font-medium rounded-lg"
+                            className="h-8 px-3 bg-red-50 dark:bg-red-950/35 border border-red-200 dark:border-red-800/60 text-red-800 dark:text-red-200 text-xs font-medium rounded-lg"
                           >
                             Reject
                           </button>
@@ -2540,10 +2540,10 @@ export default function SettingsPage({
 
               {/* Outgoing Custom Call Studio */}
               <form onSubmit={handleStartCall} className="studio-surface rounded-2xl p-5 sm:p-6 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E3DD] dark:border-[#272A2D] pb-4">
                   <div className="space-y-0.5">
-                    <h2 className="text-base font-semibold text-white">Place Custom Audio / Video Call</h2>
-                    <p className="text-xs text-slate-400">
+                    <h2 className="text-base font-semibold text-[#141413] dark:text-[#F2F2EE]">Place Custom Audio / Video Call</h2>
+                    <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98]">
                       Local numbers (03XX) normalize to 923XX. Swap media anytime after connecting.
                     </p>
                   </div>
@@ -2555,8 +2555,8 @@ export default function SettingsPage({
                         onClick={() => setCallTypeInput(t)}
                         className={`h-8 px-3 rounded-lg border text-xs font-medium capitalize inline-flex items-center gap-1.5 transition-colors ${
                           callTypeInput === t
-                            ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'
-                            : 'studio-well text-slate-400'
+                            ? 'bg-[#E8F3EE] dark:bg-emerald-500/15 border-emerald-500/50 text-[#0B593B] dark:text-[#5FD1A2]'
+                            : 'studio-well text-[#5C5C56] dark:text-[#9E9E98]'
                         }`}
                       >
                         {t === 'video' ? <Video className="w-3.5 h-3.5" /> : <Phone className="w-3.5 h-3.5" />}
@@ -2568,7 +2568,7 @@ export default function SettingsPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                   <div className="sm:col-span-5 space-y-1.5">
-                    <label htmlFor="call-phone" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="call-phone" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Target Number
                     </label>
                     <input
@@ -2578,11 +2578,11 @@ export default function SettingsPage({
                       value={callPhoneInput}
                       onChange={(e) => setCallPhoneInput(e.target.value)}
                       placeholder="03299931199 or +923299931199"
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm font-mono text-[#141413] dark:text-[#F2F2EE] placeholder:text-[#8E8E86] dark:placeholder:text-[#6B6E73] focus:outline-none focus:border-emerald-500/80"
                     />
                   </div>
                   <div className="sm:col-span-3 space-y-1.5">
-                    <label htmlFor="call-duration" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="call-duration" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Max Duration (sec)
                     </label>
                     <input
@@ -2592,18 +2592,18 @@ export default function SettingsPage({
                       max={3600}
                       value={callDurationSec}
                       onChange={(e) => setCallDurationSec(Number(e.target.value) || 120)}
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm font-mono text-white focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm font-mono text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                     />
                   </div>
                   <div className="sm:col-span-4 space-y-1.5">
-                    <label htmlFor="call-orientation" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="call-orientation" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Video Framing
                     </label>
                     <select
                       id="call-orientation"
                       value={callOrientation}
                       onChange={(e) => setCallOrientation(e.target.value as 'portrait' | 'auto' | 'landscape')}
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                     >
                       <option value="portrait">Portrait (9:16 Full)</option>
                       <option value="landscape">Landscape (16:9)</option>
@@ -2611,7 +2611,7 @@ export default function SettingsPage({
                     </select>
                   </div>
                   <div className="sm:col-span-6 space-y-1.5">
-                    <span className="block text-xs font-medium text-slate-300">
+                    <span className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Upload {callTypeInput === 'video' ? 'Video File' : 'Audio / Voice File'}
                     </span>
                     <input
@@ -2624,13 +2624,13 @@ export default function SettingsPage({
                     <button
                       type="button"
                       onClick={() => callMediaInputRef.current?.click()}
-                      className="w-full h-10 px-3 studio-well hover:border-white/[0.22] rounded-lg text-xs text-slate-200 truncate text-left"
+                      className="w-full h-10 px-3 studio-well hover:border-[#C9C9C0] dark:border-[#3E4349] rounded-lg text-xs text-[#262624] dark:text-[#E5E5DF] truncate text-left"
                     >
                       {callMediaFile ? callMediaFile.name : `Choose ${callTypeInput} file...`}
                     </button>
                   </div>
                   <div className="sm:col-span-6 space-y-1.5">
-                    <label htmlFor="call-url" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="call-url" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Or Media / Video URL
                     </label>
                     <input
@@ -2639,12 +2639,12 @@ export default function SettingsPage({
                       value={callMediaUrl}
                       onChange={(e) => setCallMediaUrl(e.target.value)}
                       placeholder="https://example.com/clip.mp4"
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] placeholder:text-[#8E8E86] dark:placeholder:text-[#6B6E73] focus:outline-none focus:border-emerald-500/80"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-2 border-t border-white/[0.08] pt-4">
+                <div className="space-y-2 border-t border-[#E3E3DD] dark:border-[#272A2D] pt-4">
                   <ToggleRow
                     id="call-autorec-inline"
                     checked={Boolean(callState.autoRecordEnabled ?? botSettings.callAutoRecord)}
@@ -2681,13 +2681,13 @@ export default function SettingsPage({
                 {/* Anti-Call Custom Audio */}
                 <div className="studio-surface rounded-2xl p-5 space-y-4">
                   <div className="space-y-0.5">
-                    <h3 className="text-sm font-semibold text-white">Anti-Call Custom Answer Audio</h3>
-                    <p className="text-xs text-slate-400">
+                    <h3 className="text-sm font-semibold text-[#141413] dark:text-[#F2F2EE]">Anti-Call Custom Answer Audio</h3>
+                    <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98]">
                       Looped for both incoming audio &amp; video calls when Anti-Call is Custom.
                     </p>
                   </div>
                   <div className="studio-well rounded-xl p-3 space-y-2">
-                    <p className="text-xs text-slate-200 truncate">
+                    <p className="text-xs text-[#262624] dark:text-[#E5E5DF] truncate">
                       {customMedia?.hasVoice ? customMedia.voiceName : 'No custom audio saved'}
                     </p>
                     {customMedia?.hasVoice && (
@@ -2709,7 +2709,7 @@ export default function SettingsPage({
                     <button
                       type="button"
                       onClick={() => customVoiceInputRef.current?.click()}
-                      className="flex-1 h-9 px-3 studio-well hover:border-white/[0.22] rounded-lg text-xs text-slate-200 truncate"
+                      className="flex-1 h-9 px-3 studio-well hover:border-[#C9C9C0] dark:border-[#3E4349] rounded-lg text-xs text-[#262624] dark:text-[#E5E5DF] truncate"
                     >
                       {customVoiceFile ? customVoiceFile.name : 'Choose Audio/Video'}
                     </button>
@@ -2727,7 +2727,7 @@ export default function SettingsPage({
                         onClick={handleClearCustomCallAudio}
                         disabled={savingCustomCallMedia}
                         aria-label="Clear custom audio"
-                        className="h-9 w-9 bg-red-950/35 border border-red-800/60 text-red-200 rounded-lg inline-flex items-center justify-center"
+                        className="h-9 w-9 bg-red-50 dark:bg-red-950/35 border border-red-200 dark:border-red-800/60 text-red-800 dark:text-red-200 rounded-lg inline-flex items-center justify-center"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -2739,8 +2739,8 @@ export default function SettingsPage({
                 {/* Anti-Call Custom Full HD Visual Loop */}
                 <div className="studio-surface rounded-2xl p-5 space-y-4">
                   <div className="space-y-0.5">
-                    <h3 className="text-sm font-semibold text-white">Anti-Call Full HD Video / Image Loop</h3>
-                    <p className="text-xs text-slate-400">
+                    <h3 className="text-sm font-semibold text-[#141413] dark:text-[#F2F2EE]">Anti-Call Full HD Video / Image Loop</h3>
+                    <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98]">
                       Edge-to-edge 1080×1920 loop for incoming video calls.{' '}
                       {customMedia?.visualKind === 'video'
                         ? (customMedia?.visualHasAudio
@@ -2749,8 +2749,8 @@ export default function SettingsPage({
                         : 'Still image loop.'}
                     </p>
                   </div>
-                  <div className="studio-well rounded-xl p-2 flex items-center justify-center bg-[#070b10]">
-                    <div className="w-36 aspect-[9/16] rounded-lg overflow-hidden border border-white/[0.08] bg-black">
+                  <div className="studio-well rounded-xl p-2 flex items-center justify-center bg-[#EFEFEB] dark:bg-[#0E0F10]">
+                    <div className="w-36 aspect-[9/16] rounded-lg overflow-hidden border border-[#E3E3DD] dark:border-[#272A2D] bg-black">
                       {showAnticallVideoPreview ? (
                         <video
                           src={anticallVisualSrc}
@@ -2786,7 +2786,7 @@ export default function SettingsPage({
                     <button
                       type="button"
                       onClick={() => anticallVisualInputRef.current?.click()}
-                      className="flex-1 h-9 px-3 studio-well hover:border-white/[0.22] rounded-lg text-xs text-slate-200 truncate"
+                      className="flex-1 h-9 px-3 studio-well hover:border-[#C9C9C0] dark:border-[#3E4349] rounded-lg text-xs text-[#262624] dark:text-[#E5E5DF] truncate"
                     >
                       {anticallVisualFile ? anticallVisualFile.name : 'Change Video / Image'}
                     </button>
@@ -2804,7 +2804,7 @@ export default function SettingsPage({
                         onClick={handleResetAnticallVisual}
                         disabled={savingAnticallVisual}
                         aria-label="Reset anti-call visual to default"
-                        className="h-9 px-2.5 bg-red-950/35 border border-red-800/60 text-red-200 rounded-lg text-xs inline-flex items-center gap-1"
+                        className="h-9 px-2.5 bg-red-50 dark:bg-red-950/35 border border-red-200 dark:border-red-800/60 text-red-800 dark:text-red-200 rounded-lg text-xs inline-flex items-center gap-1"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>
@@ -2817,18 +2817,18 @@ export default function SettingsPage({
               {/* Call History with Self-DM Delivery & Deletion Status */}
               <div className="studio-surface rounded-2xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-white">Recent Calls &amp; Self-DM Recordings</h3>
-                  <span className="text-xs font-mono text-slate-500">
+                  <h3 className="text-sm font-semibold text-[#141413] dark:text-[#F2F2EE]">Recent Calls &amp; Self-DM Recordings</h3>
+                  <span className="text-xs font-mono text-[#6E6E68] dark:text-[#8C8C86]">
                     {callState.history.length} recent
                   </span>
                 </div>
                 {callState.history.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-4">No completed calls recorded in this session yet.</p>
+                  <p className="text-xs text-[#6E6E68] dark:text-[#8C8C86] py-4">No completed calls recorded in this session yet.</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-white/[0.08] text-slate-500">
+                        <tr className="border-b border-[#E3E3DD] dark:border-[#272A2D] text-[#6E6E68] dark:text-[#8C8C86]">
                           <th className="py-2 pr-3 font-medium">Peer</th>
                           <th className="py-2 pr-3 font-medium">Type</th>
                           <th className="py-2 pr-3 font-medium">Duration</th>
@@ -2838,8 +2838,8 @@ export default function SettingsPage({
                       </thead>
                       <tbody className="divide-y divide-white/[0.06]">
                         {callState.history.map((item) => (
-                          <tr key={`${item.callId}-${item.endedAt}`} className="text-slate-300">
-                            <td className="py-2.5 pr-3 font-mono text-white whitespace-nowrap">{item.peerDisplay}</td>
+                          <tr key={`${item.callId}-${item.endedAt}`} className="text-[#42423E] dark:text-[#C8C8C1]">
+                            <td className="py-2.5 pr-3 font-mono text-[#141413] dark:text-[#F2F2EE] whitespace-nowrap">{item.peerDisplay}</td>
                             <td className="py-2.5 pr-3 whitespace-nowrap">
                               {item.callKind === 'anticall_custom' ? 'Anti-Call ' : ''}
                               {item.isVideo ? 'Video' : 'Audio'}
@@ -2858,7 +2858,7 @@ export default function SettingsPage({
                                 ? 'Packaging...'
                                 : 'No Peer Media'}
                             </td>
-                            <td className="py-2.5 text-slate-400 capitalize whitespace-nowrap">{item.reason}</td>
+                            <td className="py-2.5 text-[#5C5C56] dark:text-[#9E9E98] capitalize whitespace-nowrap">{item.reason}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -2881,7 +2881,7 @@ export default function SettingsPage({
             >
               {/* Profile Info & Avatar */}
               <div className="studio-surface rounded-2xl p-5 sm:p-6 space-y-5">
-                <h2 className="text-base font-semibold text-white border-b border-white/[0.08] pb-4">
+                <h2 className="text-base font-semibold text-[#141413] dark:text-[#F2F2EE] border-b border-[#E3E3DD] dark:border-[#272A2D] pb-4">
                   WhatsApp Profile &amp; Photo
                 </h2>
                 <div className="flex flex-wrap items-center gap-4">
@@ -2889,11 +2889,11 @@ export default function SettingsPage({
                     {previewUrl || profile.avatarUrl ? (
                       <img src={previewUrl || profile.avatarUrl || ''} alt="Profile" className="w-full h-full object-cover" />
                     ) : (
-                      <Camera className="w-6 h-6 text-slate-500" aria-hidden="true" />
+                      <Camera className="w-6 h-6 text-[#6E6E68] dark:text-[#8C8C86]" aria-hidden="true" />
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="h-9 px-3.5 studio-well hover:border-white/[0.22] text-xs font-medium text-slate-200 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
+                    <label className="h-9 px-3.5 studio-well hover:border-[#C9C9C0] dark:border-[#3E4349] text-xs font-medium text-[#262624] dark:text-[#E5E5DF] rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
                       <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Select Photo</span>
                       <input
@@ -2920,7 +2920,7 @@ export default function SettingsPage({
                       type="button"
                       onClick={handleRemoveProfilePic}
                       disabled={savingProfilePic}
-                      className="h-9 px-3 bg-red-950/35 border border-red-800/60 text-xs text-red-200 rounded-lg"
+                      className="h-9 px-3 bg-red-50 dark:bg-red-950/35 border border-red-200 dark:border-red-800/60 text-xs text-red-800 dark:text-red-200 rounded-lg"
                     >
                       Remove
                     </button>
@@ -2929,7 +2929,7 @@ export default function SettingsPage({
 
                 <form onSubmit={handleSaveProfileInfo} className="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-2">
                   <div className="sm:col-span-5 space-y-1.5">
-                    <label htmlFor="prof-name" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="prof-name" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Display Name
                     </label>
                     <input
@@ -2938,11 +2938,11 @@ export default function SettingsPage({
                       maxLength={25}
                       value={profileNameInput}
                       onChange={(e) => setProfileNameInput(e.target.value)}
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                     />
                   </div>
                   <div className="sm:col-span-5 space-y-1.5">
-                    <label htmlFor="prof-about" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="prof-about" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       About Bio
                     </label>
                     <input
@@ -2951,7 +2951,7 @@ export default function SettingsPage({
                       maxLength={139}
                       value={profileAboutInput}
                       onChange={(e) => setProfileAboutInput(e.target.value)}
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                     />
                   </div>
                   <div className="sm:col-span-2 flex items-end">
@@ -2970,8 +2970,8 @@ export default function SettingsPage({
 
               {/* Privacy Controls */}
               <form onSubmit={handleSavePrivacy} className="studio-surface rounded-2xl p-5 sm:p-6 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-                  <h2 className="text-base font-semibold text-white">WhatsApp Privacy Controls</h2>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E3DD] dark:border-[#272A2D] pb-4">
+                  <h2 className="text-base font-semibold text-[#141413] dark:text-[#F2F2EE]">WhatsApp Privacy Controls</h2>
                   <button
                     type="submit"
                     disabled={savingPrivacy}
@@ -2985,14 +2985,14 @@ export default function SettingsPage({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {PRIVACY_SELECT_FIELDS.map((field) => (
                     <div key={field.key} className="space-y-1.5">
-                      <label htmlFor={`priv-${field.key}`} className="block text-xs font-medium text-slate-300">
+                      <label htmlFor={`priv-${field.key}`} className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                         {field.label}
                       </label>
                       <select
                         id={`priv-${field.key}`}
                         value={privacy[field.key]}
                         onChange={(e) => setPrivacy((p) => ({ ...p, [field.key]: e.target.value }))}
-                        className="w-full h-10 px-3 studio-well rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500/80"
+                        className="w-full h-10 px-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                       >
                         {field.options.map((o) => (
                           <option key={o.value} value={o.value}>
@@ -3003,14 +3003,14 @@ export default function SettingsPage({
                     </div>
                   ))}
                   <div className="space-y-1.5">
-                    <label htmlFor="priv-disappear" className="block text-xs font-medium text-slate-300">
+                    <label htmlFor="priv-disappear" className="block text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">
                       Default Disappearing Timer
                     </label>
                     <select
                       id="priv-disappear"
                       value={disappearingDuration}
                       onChange={(e) => setDisappearingDuration(Number(e.target.value))}
-                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500/80"
+                      className="w-full h-10 px-3 studio-well rounded-lg text-sm text-[#141413] dark:text-[#F2F2EE] focus:outline-none focus:border-emerald-500/80"
                     >
                       <option value={0}>Off</option>
                       <option value={86400}>24 Hours</option>
@@ -3036,22 +3036,22 @@ export default function SettingsPage({
                 {cronStatus && (
                   <div className="studio-surface rounded-2xl p-5 space-y-4">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-white inline-flex items-center gap-1.5">
-                        <Activity className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                      <h3 className="text-sm font-semibold text-[#141413] dark:text-[#F2F2EE] inline-flex items-center gap-1.5">
+                        <Activity className="w-4 h-4 text-[#0B593B] dark:text-[#5FD1A2]" aria-hidden="true" />
                         Keep-Alive Cron
                       </h3>
-                      <span className="text-xs font-mono text-slate-400">
+                      <span className="text-xs font-mono text-[#5C5C56] dark:text-[#9E9E98]">
                         Up {formatUptime(cronStatus.uptimeSeconds)}
                       </span>
                     </div>
-                    <div className="space-y-2 text-xs text-slate-400">
+                    <div className="space-y-2 text-xs text-[#5C5C56] dark:text-[#9E9E98]">
                       <div className="flex justify-between">
                         <span>Total Runs</span>
-                        <span className="font-mono text-slate-200">{cronStatus.totalRuns}</span>
+                        <span className="font-mono text-[#262624] dark:text-[#E5E5DF]">{cronStatus.totalRuns}</span>
                       </div>
                       <div className="flex justify-between">
                         <span>Interval</span>
-                        <span className="font-mono text-slate-200">{cronStatus.intervalMinutes} min</span>
+                        <span className="font-mono text-[#262624] dark:text-[#E5E5DF]">{cronStatus.intervalMinutes} min</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -3075,9 +3075,9 @@ export default function SettingsPage({
                               // ignore
                             }
                           }}
-                          className="h-9 px-3 studio-well rounded-lg text-xs text-slate-200 inline-flex items-center gap-1"
+                          className="h-9 px-3 studio-well rounded-lg text-xs text-[#262624] dark:text-[#E5E5DF] inline-flex items-center gap-1"
                         >
-                          {copiedCronUrl ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedCronUrl ? <Check className="w-3.5 h-3.5 text-[#0B593B] dark:text-[#5FD1A2]" /> : <Copy className="w-3.5 h-3.5" />}
                           URL
                         </button>
                       )}
@@ -3086,10 +3086,10 @@ export default function SettingsPage({
                   </div>
                 )}
 
-                <div className="studio-surface rounded-2xl p-5 space-y-4 border border-red-900/40">
+                <div className="studio-surface rounded-2xl p-5 space-y-4 border border-red-200 dark:border-red-800/60">
                   <div className="space-y-1">
-                    <h3 className="text-sm font-semibold text-red-300">Unlink &amp; Wipe Session</h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <h3 className="text-sm font-semibold text-red-700 dark:text-red-300">Unlink &amp; Wipe Session</h3>
+                    <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98] leading-relaxed">
                       Disconnects this WhatsApp session and wipes credentials so you can relink freshly from the Pairing Portal.
                     </p>
                   </div>
@@ -3097,7 +3097,7 @@ export default function SettingsPage({
                     <button
                       type="button"
                       onClick={() => setConfirmWipeSession(true)}
-                      className="h-9 px-4 bg-red-950/40 hover:bg-red-900/50 border border-red-800/60 text-xs font-semibold text-red-200 rounded-lg"
+                      className="h-9 px-4 bg-red-50 dark:bg-red-950/35 hover:bg-red-100 dark:bg-red-900/45 border border-red-200 dark:border-red-800/60 text-xs font-semibold text-red-800 dark:text-red-200 rounded-lg"
                     >
                       Unlink &amp; Wipe Session
                     </button>
@@ -3114,7 +3114,7 @@ export default function SettingsPage({
                       <button
                         type="button"
                         onClick={() => setConfirmWipeSession(false)}
-                        className="h-9 px-3 studio-well text-xs text-slate-300 rounded-lg"
+                        className="h-9 px-3 studio-well text-xs text-[#42423E] dark:text-[#C8C8C1] rounded-lg"
                       >
                         Cancel
                       </button>
