@@ -47,6 +47,7 @@ interface BotSettingsState {
   buttonMode: boolean;
   buttonStyle: '1' | '2' | '3' | '4' | '5' | '6';
   callAutoRecord: boolean;
+  videoCallUseSavedAudio: boolean;
 }
 
 interface AutoReactState {
@@ -104,7 +105,9 @@ interface CustomCallMediaInfo {
   visualName?: string | null;
   visualSize?: number;
   visualUpdatedAt?: number | null;
+  visualHasAudio?: boolean;
   autoRecordEnabled?: boolean;
+  videoCallUseSavedAudio?: boolean;
   updatedAt: number | null;
   syncedToSupabase?: boolean;
   supabaseConfigured?: boolean;
@@ -204,6 +207,7 @@ interface CallHistoryItem {
   talkSeconds: number;
   recordingQueued?: boolean;
   recordingSent?: boolean;
+  recordingMode?: 'video' | 'audio' | null;
   localDeleted?: boolean;
   endedAt: number;
 }
@@ -214,6 +218,7 @@ interface CallStateSnapshot {
   incomingMode: 'menu' | 'auto' | 'outgoing';
   antiCall: 'decline' | 'block' | 'custom' | 'off';
   autoRecordEnabled?: boolean;
+  videoCallUseSavedAudio?: boolean;
   customCallMedia?: CustomCallMediaInfo;
   history: CallHistoryItem[];
 }
@@ -454,6 +459,7 @@ export default function SettingsPage({
     buttonMode: true,
     buttonStyle: '6',
     callAutoRecord: true,
+    videoCallUseSavedAudio: false,
   });
 
   const [autoReact, setAutoReact] = useState<AutoReactState>({
@@ -547,6 +553,7 @@ export default function SettingsPage({
     incomingMode: 'menu',
     antiCall: 'custom',
     autoRecordEnabled: true,
+    videoCallUseSavedAudio: false,
     history: [],
   });
   const [callPhoneInput, setCallPhoneInput] = useState('');
@@ -767,11 +774,16 @@ export default function SettingsPage({
           incomingMode: data.incomingMode || 'menu',
           antiCall: data.antiCall || 'custom',
           autoRecordEnabled: typeof data.autoRecordEnabled === 'boolean' ? data.autoRecordEnabled : true,
+          videoCallUseSavedAudio: typeof data.videoCallUseSavedAudio === 'boolean' ? data.videoCallUseSavedAudio : false,
           customCallMedia: data.customCallMedia,
           history: data.history || [],
         });
-        if (typeof data.autoRecordEnabled === 'boolean') {
-          setBotSettings((prev) => ({ ...prev, callAutoRecord: data.autoRecordEnabled as boolean }));
+        if (typeof data.autoRecordEnabled === 'boolean' || typeof data.videoCallUseSavedAudio === 'boolean') {
+          setBotSettings((prev) => ({
+            ...prev,
+            ...(typeof data.autoRecordEnabled === 'boolean' ? { callAutoRecord: data.autoRecordEnabled } : {}),
+            ...(typeof data.videoCallUseSavedAudio === 'boolean' ? { videoCallUseSavedAudio: data.videoCallUseSavedAudio } : {}),
+          }));
         }
       }
     } catch {
@@ -805,6 +817,7 @@ export default function SettingsPage({
         setBotSettings({
           ...data.botSettings,
           callAutoRecord: data.botSettings.callAutoRecord !== false,
+          videoCallUseSavedAudio: Boolean(data.botSettings.videoCallUseSavedAudio),
         });
       }
       if (data.branding) {
@@ -847,8 +860,12 @@ export default function SettingsPage({
       try {
         const snap = JSON.parse(evt.data) as CallStateSnapshot;
         setCallState(snap);
-        if (typeof snap.autoRecordEnabled === 'boolean') {
-          setBotSettings((prev) => ({ ...prev, callAutoRecord: snap.autoRecordEnabled as boolean }));
+        if (typeof snap.autoRecordEnabled === 'boolean' || typeof snap.videoCallUseSavedAudio === 'boolean') {
+          setBotSettings((prev) => ({
+            ...prev,
+            ...(typeof snap.autoRecordEnabled === 'boolean' ? { callAutoRecord: snap.autoRecordEnabled } : {}),
+            ...(typeof snap.videoCallUseSavedAudio === 'boolean' ? { videoCallUseSavedAudio: snap.videoCallUseSavedAudio } : {}),
+          }));
         }
         if (!snap.activeCall && micActive) {
           stopMicCapture(false);
@@ -1061,6 +1078,7 @@ export default function SettingsPage({
         incomingMode: data.incomingMode || callState.incomingMode,
         antiCall: data.antiCall || callState.antiCall,
         autoRecordEnabled: typeof data.autoRecordEnabled === 'boolean' ? data.autoRecordEnabled : callState.autoRecordEnabled,
+        videoCallUseSavedAudio: typeof data.videoCallUseSavedAudio === 'boolean' ? data.videoCallUseSavedAudio : callState.videoCallUseSavedAudio,
         customCallMedia: data.customCallMedia || callState.customCallMedia,
         history: data.history || callState.history,
       });
@@ -1098,11 +1116,15 @@ export default function SettingsPage({
         incomingMode: data.incomingMode || callState.incomingMode,
         antiCall: data.antiCall || callState.antiCall,
         autoRecordEnabled: typeof data.autoRecordEnabled === 'boolean' ? data.autoRecordEnabled : callState.autoRecordEnabled,
+        videoCallUseSavedAudio: typeof data.videoCallUseSavedAudio === 'boolean' ? data.videoCallUseSavedAudio : callState.videoCallUseSavedAudio,
         customCallMedia: data.customCallMedia || callState.customCallMedia,
         history: data.history || callState.history,
       });
       if (action === 'set_auto_record' && typeof extraPayload.enabled === 'boolean') {
         setBotSettings((prev) => ({ ...prev, callAutoRecord: extraPayload.enabled as boolean }));
+      }
+      if (action === 'set_video_audio_source' && typeof extraPayload.useSavedAudio === 'boolean') {
+        setBotSettings((prev) => ({ ...prev, videoCallUseSavedAudio: extraPayload.useSavedAudio as boolean }));
       }
     } catch (err) {
       setCallFeedback({ type: 'err', text: err instanceof Error ? err.message : 'Action failed.' });
@@ -1846,8 +1868,15 @@ export default function SettingsPage({
                     id="toggle-autorecord"
                     checked={botSettings.callAutoRecord}
                     onChange={(v) => setBotSettings((p) => ({ ...p, callAutoRecord: v }))}
-                    label="Auto-Record Custom & Anti-Call Calls"
-                    hint="Captures caller audio with your outgoing video/audio, sends strictly to your linked number's personal self-DM, and immediately deletes the local server file."
+                    label="Auto-Record Other Person Only"
+                    hint="Records strictly the caller's audio and video (never your voice or video), sends MP4 or MP3 to your self-DM, and deletes server copies."
+                  />
+                  <ToggleRow
+                    id="toggle-video-saved-audio"
+                    checked={botSettings.videoCallUseSavedAudio}
+                    onChange={(v) => setBotSettings((p) => ({ ...p, videoCallUseSavedAudio: v }))}
+                    label="Use Saved Audio on Video Calls"
+                    hint="Off by default so video calls play the video's own built-in voice. Turn on to override video calls with your saved Anti-Call audio."
                   />
                   <ToggleRow
                     id="toggle-online"
@@ -2615,23 +2644,33 @@ export default function SettingsPage({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-4">
+                <div className="space-y-2 border-t border-white/[0.08] pt-4">
                   <ToggleRow
                     id="call-autorec-inline"
                     checked={Boolean(callState.autoRecordEnabled ?? botSettings.callAutoRecord)}
                     onChange={(enabled) => handleCallAction('set_auto_record', { enabled })}
                     disabled={callActionBusy}
-                    label="Record & Send to My Self-DM"
-                    hint="Auto-deletes local copy from server immediately after delivery."
+                    label="Record Other Person Only → Self-DM"
+                    hint="Captures strictly the caller's audio & camera (MP4 if video received, MP3 otherwise) and immediately deletes server files."
                   />
-                  <button
-                    type="submit"
-                    disabled={startingCall || !connected}
-                    className="h-10 px-5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-                  >
-                    {startingCall ? <Loader2 className="w-4 h-4 animate-spin" /> : <PhoneCall className="w-4 h-4" />}
-                    <span>{startingCall ? 'Dialing...' : `Start ${callTypeInput === 'video' ? 'Video' : 'Audio'} Call`}</span>
-                  </button>
+                  <ToggleRow
+                    id="call-video-audio-inline"
+                    checked={Boolean(callState.videoCallUseSavedAudio ?? botSettings.videoCallUseSavedAudio)}
+                    onChange={(useSavedAudio) => handleCallAction('set_video_audio_source', { useSavedAudio })}
+                    disabled={callActionBusy}
+                    label="Use Saved Audio on Video Calls"
+                    hint="Off = play each video's own built-in voice. On = override video calls with your saved Anti-Call audio."
+                  />
+                  <div className="pt-2 flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={startingCall || !connected}
+                      className="h-10 px-5 studio-btn-primary disabled:opacity-50 text-white text-sm font-semibold rounded-xl inline-flex items-center gap-2 whitespace-nowrap"
+                    >
+                      {startingCall ? <Loader2 className="w-4 h-4 animate-spin" /> : <PhoneCall className="w-4 h-4" />}
+                      <span>{startingCall ? 'Dialing...' : `Start ${callTypeInput === 'video' ? 'Video' : 'Audio'} Call`}</span>
+                    </button>
+                  </div>
                 </div>
 
                 <Notice msg={callFeedback} />
@@ -2702,7 +2741,12 @@ export default function SettingsPage({
                   <div className="space-y-0.5">
                     <h3 className="text-sm font-semibold text-white">Anti-Call Full HD Video / Image Loop</h3>
                     <p className="text-xs text-slate-400">
-                      Edge-to-edge 1080×1920 loop shown on incoming video anti-call auto-answers.
+                      Edge-to-edge 1080×1920 loop for incoming video calls.{' '}
+                      {customMedia?.visualKind === 'video'
+                        ? (customMedia?.visualHasAudio
+                          ? 'Built-in video voice extracted and active.'
+                          : 'Silent video (enable saved audio toggle if needed).')
+                        : 'Still image loop.'}
                     </p>
                   </div>
                   <div className="studio-well rounded-xl p-2 flex items-center justify-center bg-[#070b10]">
@@ -2805,10 +2849,14 @@ export default function SettingsPage({
                             </td>
                             <td className="py-2.5 pr-3 whitespace-nowrap">
                               {item.recordingSent
-                                ? 'Sent to Self-DM · Deleted'
+                                ? (item.recordingMode === 'video'
+                                  ? 'Peer Video MP4 → Self-DM · Deleted'
+                                  : item.recordingMode === 'audio'
+                                  ? 'Peer Audio MP3 → Self-DM · Deleted'
+                                  : 'Sent to Self-DM · Deleted')
                                 : item.recordingQueued
                                 ? 'Packaging...'
-                                : 'None'}
+                                : 'No Peer Media'}
                             </td>
                             <td className="py-2.5 text-slate-400 capitalize whitespace-nowrap">{item.reason}</td>
                           </tr>

@@ -3387,6 +3387,7 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
                 buttonMode: cfg.BUTTONMODE !== 'off',
                 buttonStyle: resolvedButtonStyle,
                 callAutoRecord: String(cfg.CALL_AUTO_RECORD ?? 'true').toLowerCase() !== 'false',
+                videoCallUseSavedAudio: String(cfg.VIDEO_CALL_USE_SAVED_AUDIO ?? 'false').toLowerCase() === 'true',
             },
             branding: {
                 botName: String(cfg.BOT_NAME || 'ZAID MD'),
@@ -3527,6 +3528,9 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
         if (body.callAutoRecord !== undefined) {
             cfg.CALL_AUTO_RECORD = Boolean(body.callAutoRecord) ? 'true' : 'false';
         }
+        if (body.videoCallUseSavedAudio !== undefined) {
+            cfg.VIDEO_CALL_USE_SAVED_AUDIO = Boolean(body.videoCallUseSavedAudio) ? 'true' : 'false';
+        }
 
         saveConfig(cfg, cleanNumber);
 
@@ -3568,6 +3572,7 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
                 buttonMode: cfg.BUTTONMODE !== 'off',
                 buttonStyle: savedButtonStyle,
                 callAutoRecord: String(cfg.CALL_AUTO_RECORD ?? 'true').toLowerCase() !== 'false',
+                videoCallUseSavedAudio: String(cfg.VIDEO_CALL_USE_SAVED_AUDIO ?? 'false').toLowerCase() === 'true',
             },
             branding: {
                 botName: String(cfg.BOT_NAME || 'ZAID MD'),
@@ -3951,7 +3956,7 @@ app.post('/api/settings/call/action', requireSettingsAuth, async (req, res) => {
         if (!action) {
             return res.status(400).json({ success: false, error: 'Call action is required.' });
         }
-        if (action !== 'set_incoming_mode' && action !== 'set_auto_record' && (!sock || !sock.user?.id)) {
+        if (action !== 'set_incoming_mode' && action !== 'set_auto_record' && action !== 'set_video_audio_source' && (!sock || !sock.user?.id)) {
             return res.status(400).json({
                 success: false,
                 error: 'Your WhatsApp bot is offline.',
@@ -4326,10 +4331,10 @@ app.delete('/api/settings/menu-media', requireSettingsAuth, async (req, res) => 
 
 // Direct Android APK Download Endpoint
 app.get('/download/apk', (req, res) => {
-    const apkPath = path.join(__dirname, 'public/downloads/dani-md.apk');
+    const apkPath = path.join(__dirname, 'public/downloads/zaid-md.apk');
     if (fs.existsSync(apkPath)) {
         res.setHeader('Content-Type', 'application/vnd.android.package-archive');
-        res.setHeader('Content-Disposition', 'attachment; filename="dani-md-v1.1.apk"');
+        res.setHeader('Content-Disposition', 'attachment; filename="zaid-md-v1.1.apk"');
         res.sendFile(apkPath);
     } else {
         res.status(404).send('APK file not found');

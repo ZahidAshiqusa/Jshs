@@ -9,7 +9,7 @@ const path = require('path');
 const { downloadContentFromMessage } = require('baileys');
 const { getLang } = require('../lib/lang');
 
-const tempDir = path.join(os.tmpdir(), 'dani_temp');
+const tempDir = path.join(os.tmpdir(), 'zaid_temp');
 try { if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true }); } catch (_) {}
 
 const scheduleFileDeletion = (filePath) => {

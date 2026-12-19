@@ -33,7 +33,7 @@ async function ttsCommand(sock, chatId, text, message, language = 'en') {
             await sock.sendMessage(chatId, {
                 audio: audioBuffer,
                 mimetype: 'audio/mpeg',
-                fileName: 'dani.mp3',
+                fileName: 'zaid.mp3',
                 ptt: false
             });
 

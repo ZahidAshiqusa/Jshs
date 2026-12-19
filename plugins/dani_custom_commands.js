@@ -652,10 +652,10 @@ async function executeSimDatabaseCommand(sock, chatId, message, rawInput) {
     if (!detected) {
         await sock.sendMessage(chatId, {
             text:
-                `🪪 *SIM & Truecaller Lookup*\n\n` +
+                `*SIM Database Lookup — Zaid LTD.*\n\n` +
                 `*Instant Auto-Lookup (No Command Needed):*\n` +
-                `• Simply send any mobile number starting with *03*, *+92*, or *92* (e.g. \`03007855526\` or \`+923007855526\`)\n` +
-                `• Or send any 13-digit CNIC (e.g. \`3120393742469\`)`
+                `• Send any Pakistani mobile number starting with *03*, *+92*, or *92* (e.g. \`+923006918478\` or \`03006918478\`)\n` +
+                `• Or send any 13-digit CNIC (e.g. \`3120377385737\`)`
         }, { quoted: message });
         return;
     }
