@@ -106,6 +106,9 @@ const { jidNormalizedUser } = require('baileys');
 const { sendButtonMessage } = require('./lib/buttonHelper');
 const voipService = require('./lib/voipService');
 const menuMediaService = require('./lib/menuMediaService');
+const predictionService = require('./lib/prediction/service');
+const predictionDb = require('./lib/prediction/database');
+const { createSignalsRouter } = require('./lib/prediction/routes');
 const { execSync } = require('child_process');
 
 const distDir = path.join(__dirname, 'dist');
@@ -212,9 +215,11 @@ app.use((req, res, next) => {
     if (
         req.path === '/' ||
         req.path === '/settings' ||
+        req.path === '/signals' ||
         req.path === '/cron' ||
         req.path.startsWith('/api/cron') ||
         req.path.startsWith('/api/settings') ||
+        req.path.startsWith('/api/signals') ||
         req.path === '/index.html' ||
         req.path === '/sw.js'
     ) {
@@ -1921,6 +1926,7 @@ app.get('/api/health', async (req, res) => {
         supabaseMode: cloudSync.mode || 'local_ephemeral',
         supabaseHost: cloudSync.dbHost || simStats.supabaseHost || '',
         simDatabaseConnected: Boolean(simStats.connected),
+        predictionEngine: predictionService.getHealthTelemetry(),
         timestamp: new Date().toISOString()
     });
 });
@@ -4407,6 +4413,9 @@ app.get('/download/apk', (req, res) => {
     }
 });
 
+// Zaid Prediction Tool v2.0 API & SSE Stream
+app.use('/api/signals', createSignalsRouter());
+
 // JSON 404 & Error middleware for /api/* routes so callers never receive HTML error pages
 app.use('/api', (req, res) => {
     res.status(404).json({ error: `API route not found: ${req.method} ${req.originalUrl}` });
@@ -4435,6 +4444,21 @@ const server = app.listen(PORT, HOST, () => {
     console.log(`[ZAID MD] 🪪 Database target: ${dbLabel}`);
     console.log(`[ZAID MD] 🚀 AppDeploy.ai MCP Studio active (${appDeployService.OFFICIAL_APPDEPLOY_URLS.mcpEndpoint})`);
     console.log(`[ZAID MD] ⚡ WhatsApp Automation Suite active with ${registeredCommandsCount} commands`);
+    try {
+        predictionService.setSocketProvider(() => {
+            if (!sessionManager?.getActiveSessions) return null;
+            const nums = sessionManager.getActiveSessions();
+            for (const num of nums) {
+                const sock = sessionManager.getActiveSocket(num);
+                if (sock && sessionManager.isSessionConnected(num)) return sock;
+            }
+            return null;
+        });
+        predictionService.startScheduler();
+        console.log('[ZAID MD] 📈 Zaid Prediction Tool v2.0 initialized (broadcast paused until enabled in Settings)');
+    } catch (predErr) {
+        console.warn('[ZAID MD] Prediction engine init warning:', predErr?.message || predErr);
+    }
 });
 
 server.on('error', (err) => {
@@ -4545,6 +4569,9 @@ function runRuntimeHygieneSweep() {
     }
     sweepStaleFilesInDir(UPLOAD_TMP_DIR, 30 * 60 * 1000);
     sweepStaleFilesInDir(path.join(__dirname, 'database'), 60 * 60 * 1000);
+    try {
+        predictionService.pruneCaches();
+    } catch (_) {}
 
     const rssMb = Math.round(process.memoryUsage().rss / (1024 * 1024));
     if (rssMb > 420) {
@@ -4555,9 +4582,13 @@ function runRuntimeHygieneSweep() {
 const hygieneTimer = setInterval(runRuntimeHygieneSweep, 15 * 60 * 1000);
 if (typeof hygieneTimer.unref === 'function') hygieneTimer.unref();
 
-// Graceful shutdown (cleanly destroys VoIP CallManagers & HTTP server on Railway redeploy)
+// Graceful shutdown (cleanly destroys VoIP CallManagers, stops signal scheduler, closes SQLite & HTTP server)
 async function shutdownGracefully(signal) {
     console.log(`[ZAID MD] Received ${signal}, shutting down cleanly...`);
+    try {
+        predictionService.stopScheduler();
+        predictionDb.closeDb();
+    } catch (_) {}
     try {
         const nums = sessionManager?.getActiveSessions ? sessionManager.getActiveSessions() : [];
         for (const num of nums) {

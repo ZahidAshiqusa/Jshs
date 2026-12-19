@@ -36,7 +36,9 @@ import {
   VolumeX,
 } from 'lucide-react';
 
-type StudioTab = 'overview' | 'branding' | 'calls' | 'privacy';
+import SignalsBroadcastSettings from './SignalsBroadcastSettings';
+
+type StudioTab = 'overview' | 'branding' | 'calls' | 'privacy' | 'signals';
 
 interface BotSettingsState {
   prefix: string;
@@ -417,6 +419,7 @@ const NAV_ITEMS: Array<{ id: StudioTab; label: string; desc: string; icon: typeo
   { id: 'branding', label: 'Branding & Media', desc: 'Name, image & video', icon: Sparkles },
   { id: 'calls', label: 'Live Call Studio', desc: 'Swap media & record', icon: PhoneCall },
   { id: 'privacy', label: 'Privacy & Account', desc: 'Profile, cron & session', icon: Shield },
+  { id: 'signals', label: 'Signals Broadcast', desc: 'Channel JID & thresholds', icon: Radio },
 ];
 
 export default function SettingsPage({
@@ -3123,6 +3126,19 @@ export default function SettingsPage({
                   <Notice msg={wipeMessage} />
                 </div>
               </div>
+            </motion.div>
+          )}
+
+          {activeTab === 'signals' && (
+            <motion.div
+              key="tab-signals"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
+              <SignalsBroadcastSettings />
             </motion.div>
           )}
           </AnimatePresence>

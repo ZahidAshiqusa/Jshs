@@ -20,9 +20,10 @@ import {
   X,
 } from 'lucide-react';
 import SettingsPage from './SettingsPage';
+import SignalsPage from './SignalsPage';
 
 type ThemeMode = 'light' | 'dark';
-type CommandCategory = 'all' | 'albums' | 'sim' | 'calls' | 'owner';
+type CommandCategory = 'all' | 'albums' | 'sim' | 'calls' | 'owner' | 'signals';
 
 interface PairResponse {
   success?: boolean;
@@ -160,6 +161,30 @@ const COMMANDS: CommandEntry[] = [
     description: 'Stops active presence tracking for a single target or clears all watched numbers for the session.',
     example: '.trace stop all',
   },
+  {
+    cmd: '.sig',
+    category: 'signals',
+    categoryLabel: 'Signals & AI',
+    access: 'Public',
+    description: 'Opens interactive OTC Forex pair selector buttons for the hybrid Twelve Data + Yahoo Finance prediction engine.',
+    example: '.sig',
+  },
+  {
+    cmd: '.sig top',
+    category: 'signals',
+    categoryLabel: 'Signals & AI',
+    access: 'Public',
+    description: 'Scans the 8-pair Major Forex watchlist and returns only the top high-confidence CALL/PUT setups meeting threshold.',
+    example: '.sig top',
+  },
+  {
+    cmd: '.sig <pair>',
+    category: 'signals',
+    categoryLabel: 'Signals & AI',
+    access: 'Public',
+    description: 'Runs live dual-source reconciliation and ensemble prediction for a specific Forex pair with confidence and indicators.',
+    example: '.sig EUR/USD',
+  },
 ];
 
 const FILTER_TABS: { id: CommandCategory; label: string }[] = [
@@ -168,6 +193,7 @@ const FILTER_TABS: { id: CommandCategory; label: string }[] = [
   { id: 'sim', label: 'SIM & Lookup' },
   { id: 'calls', label: 'Calls & VoIP' },
   { id: 'owner', label: 'Owner & Sudo' },
+  { id: 'signals', label: 'Signals & AI' },
 ];
 
 const SPECS = [
@@ -396,9 +422,12 @@ export function App() {
     }
   });
 
-  const [currentPath, setCurrentPath] = useState<string>(() =>
-    typeof window !== 'undefined' && window.location.pathname.startsWith('/settings') ? '/settings' : '/'
-  );
+  const [currentPath, setCurrentPath] = useState<string>(() => {
+    if (typeof window === 'undefined') return '/';
+    if (window.location.pathname.startsWith('/settings')) return '/settings';
+    if (window.location.pathname.startsWith('/signals')) return '/signals';
+    return '/';
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Pairing state
@@ -430,6 +459,7 @@ export function App() {
   const [healthError, setHealthError] = useState<string | null>(null);
 
   const isSettings = currentPath === '/settings';
+  const isSignals = currentPath === '/signals';
 
   useEffect(() => {
     const root = document.documentElement;
@@ -447,7 +477,10 @@ export function App() {
 
   useEffect(() => {
     const onPopState = () => {
-      setCurrentPath(window.location.pathname.startsWith('/settings') ? '/settings' : '/');
+      const p = window.location.pathname;
+      if (p.startsWith('/settings')) setCurrentPath('/settings');
+      else if (p.startsWith('/signals')) setCurrentPath('/signals');
+      else setCurrentPath('/');
       setMobileMenuOpen(false);
     };
     window.addEventListener('popstate', onPopState);
@@ -703,6 +736,18 @@ export function App() {
               >
                 Status
               </a>
+              <a
+                href="/signals"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/signals');
+                }}
+                className={`hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 ${
+                  isSignals ? 'text-[var(--ink-primary)] font-semibold' : ''
+                }`}
+              >
+                Signals
+              </a>
             </nav>
 
             {/* Zone 3: Theme toggle + single primary action */}
@@ -722,10 +767,10 @@ export function App() {
 
               <button
                 type="button"
-                onClick={() => navigate(isSettings ? '/' : '/settings')}
+                onClick={() => navigate(isSettings || isSignals ? '/' : '/settings')}
                 className="swiss-btn-primary h-9 px-4 rounded-md text-xs sm:text-sm inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {isSettings ? (
+                {isSettings || isSignals ? (
                   <span>Back to Home</span>
                 ) : (
                   <>
@@ -768,6 +813,18 @@ export function App() {
                     {section}
                   </a>
                 ))}
+                <a
+                  href="/signals"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/signals');
+                  }}
+                  className={`text-sm font-medium hover:text-[var(--ink-primary)] whitespace-nowrap shrink-0 py-1 ${
+                    isSignals ? 'text-[var(--ink-primary)] font-semibold' : 'text-[var(--ink-secondary)]'
+                  }`}
+                >
+                  Signals
+                </a>
               </motion.div>
             )}
           </AnimatePresence>
@@ -795,6 +852,10 @@ export function App() {
                   setSessionId(null);
                 }}
               />
+            </div>
+          ) : isSignals ? (
+            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+              <SignalsPage />
             </div>
           ) : (
             <>
