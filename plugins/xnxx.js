@@ -264,11 +264,11 @@ async function xnxxSearchCommand(sock, chatId, message, args, query) {
                 headerTitle: 'Media Search',
                 heading: 'Enter Search Keyword',
                 description: 'Type a keyword below and tap Search to browse results.',
-                bodyText: 'Tap *Enter Keyword* below to open the popup and fetch results directly in this chat.',
+                bodyText: 'Tap *Enter Keyword* below to enter your search keyword and tap *Send Answer*.',
                 ctaLabel: 'Enter Keyword',
                 fieldLabel: 'Search Keyword',
                 helperText: 'Enter keyword (no links)',
-                submitLabel: 'Search Now',
+                submitLabel: 'Send Answer',
                 example: 'keyword',
                 footer: 'Powered By ZAID LTD.',
             }, message);

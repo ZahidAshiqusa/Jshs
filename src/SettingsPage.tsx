@@ -37,9 +37,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 
-import SignalsBroadcastSettings from './SignalsBroadcastSettings';
-
-type StudioTab = 'overview' | 'branding' | 'calls' | 'privacy' | 'signals';
+type StudioTab = 'overview' | 'branding' | 'calls' | 'privacy';
 
 interface BotSettingsState {
   prefix: string;
@@ -59,8 +57,8 @@ interface FlowInputStatus {
   metaFlowConfigured?: boolean;
   flowVersion: string;
   screenId: string;
-  publicBaseUrl?: string;
-  urlSource?: string;
+  externalWebsiteRemoved?: boolean;
+  promptTtlMinutes?: number;
   plainReplyFallback: boolean;
   allowedCommandsCount?: number;
 }
@@ -345,9 +343,11 @@ const DEFAULT_FLOW_STATUS: FlowInputStatus = {
   configured: true,
   flowVersion: '3',
   screenId: 'QUERY_SCREEN',
-  mode: 'builtin_popup',
+  mode: 'in_chat_boxed',
   metaFlowConfigured: false,
-  plainReplyFallback: false,
+  externalWebsiteRemoved: true,
+  promptTtlMinutes: 5,
+  plainReplyFallback: true,
 };
 
 const PRIVACY_SELECT_FIELDS: Array<{
@@ -433,7 +433,6 @@ const NAV_ITEMS: Array<{ id: StudioTab; label: string; desc: string; icon: typeo
   { id: 'branding', label: 'Branding & Media', desc: 'Name, image & video', icon: Sparkles },
   { id: 'calls', label: 'Live Call Studio', desc: 'Swap media & record', icon: PhoneCall },
   { id: 'privacy', label: 'Privacy & Account', desc: 'Profile, cron & session', icon: Shield },
-  { id: 'signals', label: 'Signals Broadcast', desc: 'Channel JID & thresholds', icon: Radio },
 ];
 
 export default function SettingsPage({
@@ -1808,9 +1807,9 @@ export default function SettingsPage({
               <span className="font-mono text-[#141413] dark:text-[#F2F2EE]">Selector Only</span>
             </div>
             <div className="flex items-center justify-between text-[#42423E] dark:text-[#C8C8C1]">
-              <span>Popup Input</span>
+              <span>Input Prompts</span>
               <span className="font-mono text-emerald-600 dark:text-emerald-400">
-                {flowInput.metaFlowConfigured ? 'Meta + Popup' : 'Ready'}
+                {flowInput.metaFlowConfigured ? 'Meta + Boxed' : 'In-Chat Boxed'}
               </span>
             </div>
           </div>
@@ -1919,34 +1918,32 @@ export default function SettingsPage({
 
                     <div className="p-4 rounded-xl studio-well space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-semibold text-[#141413] dark:text-[#F2F2EE]">Built-In Popup Input Form</p>
+                        <p className="text-xs font-semibold text-[#141413] dark:text-[#F2F2EE]">In-Chat Boxed Input Prompt</p>
                         <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
-                          {flowInput.metaFlowConfigured ? 'Meta Flow + Popup' : 'Ready · Zero Setup'}
+                          {flowInput.metaFlowConfigured ? 'Meta Flow Active' : 'Ready · In-Chat'}
                         </span>
                       </div>
                       <p className="text-[11px] text-[#5C5C56] dark:text-[#9E9E98]">
-                        Empty media commands send a boxed button that opens a single-use popup input form and delivers results straight back to chat — no Meta secrets or Flow ID required.
+                        Empty media commands stay inside WhatsApp with a boxed prompt card, a Cancel button, and a 5-minute expiry. Group chats require quoting the boxed card.
                       </p>
-                      {flowInput.publicBaseUrl && (
-                        <p className="text-[11px] text-[#5C5C56] dark:text-[#9E9E98] truncate">
-                          Link host: <span className="font-mono text-[#141413] dark:text-[#F2F2EE]">{flowInput.publicBaseUrl}</span>
-                        </p>
-                      )}
+                      <p className="text-[11px] text-[#5C5C56] dark:text-[#9E9E98] tabular-nums">
+                        In-Chat Boxed Input · No External Website · Optional Meta Flow (Send Answer)
+                      </p>
                       <div className="flex flex-wrap items-center gap-2 pt-1">
                         <button
                           type="button"
                           disabled={flowSchemaBusy}
                           onClick={() => handleFlowSchemaAction('copy')}
-                          className="h-8 px-3 rounded-lg bg-[#141413] dark:bg-[#F2F2EE] text-white dark:text-[#141413] text-[11px] font-semibold inline-flex items-center gap-1.5 hover:opacity-90 disabled:opacity-60 transition-opacity"
+                          className="h-8 px-3 rounded-lg bg-[#141413] dark:bg-[#F2F2EE] text-white dark:text-[#141413] text-[11px] font-semibold inline-flex items-center gap-1.5 hover:opacity-90 disabled:opacity-60 transition-opacity whitespace-nowrap shrink-0"
                         >
                           {flowSchemaBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Copy className="w-3.5 h-3.5" />}
-                          <span>Optional Meta JSON</span>
+                          <span>Copy Meta Flow JSON</span>
                         </button>
                         <button
                           type="button"
                           disabled={flowSchemaBusy}
                           onClick={() => handleFlowSchemaAction('download')}
-                          className="h-8 px-3 rounded-lg border border-[#D4D4CC] dark:border-[#34383D] text-[#141413] dark:text-[#F2F2EE] text-[11px] font-medium inline-flex items-center gap-1.5 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-60 transition-colors"
+                          className="h-8 px-3 rounded-lg border border-[#D4D4CC] dark:border-[#34383D] text-[#141413] dark:text-[#F2F2EE] text-[11px] font-medium inline-flex items-center gap-1.5 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>Download JSON</span>
@@ -3224,19 +3221,6 @@ export default function SettingsPage({
                   <Notice msg={wipeMessage} />
                 </div>
               </div>
-            </motion.div>
-          )}
-
-          {activeTab === 'signals' && (
-            <motion.div
-              key="tab-signals"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-6"
-            >
-              <SignalsBroadcastSettings />
             </motion.div>
           )}
           </AnimatePresence>

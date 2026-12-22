@@ -46,8 +46,14 @@ try {
     console.warn('[ZAID MD] main.js load notice:', err.message);
 }
 
+const { parseNativeFlowReply, handlePendingInChatInput } = require('./lib/flowInputHelper');
+
 function extractInteractiveButtonCommand(messageObj) {
     if (!messageObj || typeof messageObj !== 'object') return '';
+    const flowSubmission = parseNativeFlowReply(messageObj);
+    if (flowSubmission?.command) {
+        return flowSubmission.command;
+    }
     let m = messageObj;
     if (m.ephemeralMessage?.message) m = m.ephemeralMessage.message;
     if (m.viewOnceMessage?.message) m = m.viewOnceMessage.message;
@@ -217,6 +223,9 @@ async function startZaidMdBot() {
                                 }
                             } else if (msg.key?.remoteJid) {
                                 try {
+                                    if (await handlePendingInChatInput(sock, msg)) {
+                                        return;
+                                    }
                                     const { handlePendingBsetReply } = require('./plugins/bset');
                                     if (await handlePendingBsetReply(sock, msg.key.remoteJid, msg)) {
                                         return;

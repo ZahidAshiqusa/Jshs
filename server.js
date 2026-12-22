@@ -103,20 +103,13 @@ const settingsAuthService = require('./lib/settingsAuthService');
 const cronService = require('./lib/cronService');
 const { loadConfig, saveConfig, restoreSessionSettingsFromSupabase } = require('./lib/config');
 const { jidNormalizedUser } = require('baileys');
-const { sendButtonMessage, runWithSessionContext } = require('./lib/buttonHelper');
+const { sendButtonMessage } = require('./lib/buttonHelper');
 const {
-    setRuntimeBaseUrl,
     getFlowInputStatus,
     getWhatsAppFlowJsonSchema,
-    getPopupSessionState,
-    consumePopupSession,
 } = require('./lib/flowInputHelper');
-const { pluginMap } = require('./lib/pluginLoader');
 const voipService = require('./lib/voipService');
 const menuMediaService = require('./lib/menuMediaService');
-const predictionService = require('./lib/prediction/service');
-const predictionDb = require('./lib/prediction/database');
-const { createSignalsRouter } = require('./lib/prediction/routes');
 const { execSync } = require('child_process');
 
 const distDir = path.join(__dirname, 'dist');
@@ -189,7 +182,6 @@ app.use((req, res, next) => {
         const detectedBase = `${forwardedProto}://${reqHost}`;
         settingsAuthService.setDetectedPublicBaseUrl(detectedBase);
         cronService.setCronPublicBaseUrl(detectedBase);
-        setRuntimeBaseUrl(detectedBase);
     }
 
     if (isSettingsApi) {
@@ -224,11 +216,9 @@ app.use((req, res, next) => {
     if (
         req.path === '/' ||
         req.path === '/settings' ||
-        req.path === '/signals' ||
         req.path === '/cron' ||
         req.path.startsWith('/api/cron') ||
         req.path.startsWith('/api/settings') ||
-        req.path.startsWith('/api/signals') ||
         req.path === '/index.html' ||
         req.path === '/sw.js'
     ) {
@@ -1935,8 +1925,6 @@ app.get('/api/health', async (req, res) => {
         supabaseMode: cloudSync.mode || 'local_ephemeral',
         supabaseHost: cloudSync.dbHost || simStats.supabaseHost || '',
         simDatabaseConnected: Boolean(simStats.connected),
-        predictionEngine: predictionService.getHealthTelemetry(),
-        predictionStorageMode: typeof predictionDb.getStorageMode === 'function' ? predictionDb.getStorageMode() : 'unknown',
         flowInputConfigured: getFlowInputStatus().configured,
         timestamp: new Date().toISOString()
     });
@@ -3523,188 +3511,6 @@ app.get('/api/settings/flow-schema', requireSettingsAuth, (_req, res) => {
     }
 });
 
-// ── Zero-Secret Built-In WhatsApp Popup Input Endpoints ──────────────────
-const flowPopupRateBuckets = new Map();
-function checkFlowPopupRateLimit(req, bucketName, maxPerMinute) {
-    const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-    const key = `${bucketName}:${ip}`;
-    const now = Date.now();
-    const windowMs = 60_000;
-    const prev = flowPopupRateBuckets.get(key) || [];
-    const fresh = prev.filter((ts) => now - ts < windowMs);
-    if (fresh.length >= maxPerMinute) {
-        flowPopupRateBuckets.set(key, fresh);
-        return false;
-    }
-    fresh.push(now);
-    flowPopupRateBuckets.set(key, fresh);
-    if (flowPopupRateBuckets.size > 1000) {
-        for (const [k, arr] of flowPopupRateBuckets.entries()) {
-            if (!arr.length || now - arr[arr.length - 1] > windowMs) {
-                flowPopupRateBuckets.delete(k);
-            }
-        }
-    }
-    return true;
-}
-
-app.get('/api/flow-input/session', (req, res) => {
-    if (!checkFlowPopupRateLimit(req, 'session', 45)) {
-        return res.status(429).json({
-            success: false,
-            reason: 'rate_limited',
-            error: 'Too many requests. Please wait a moment and try again.',
-        });
-    }
-    const token = String(req.query.t || req.query.token || '').trim();
-    if (!token) {
-        return res.status(400).json({
-            success: false,
-            reason: 'missing_token',
-            error: 'Missing popup link token. Send the command again in WhatsApp.',
-        });
-    }
-    const state = getPopupSessionState(token);
-    if (!state.ok) {
-        return res.status(state.reason === 'already_used' ? 409 : 404).json({
-            success: false,
-            reason: state.reason,
-            error: state.message,
-        });
-    }
-    return res.json({
-        success: true,
-        session: state.session,
-    });
-});
-
-app.post('/api/flow-input/submit', async (req, res) => {
-    if (!checkFlowPopupRateLimit(req, 'submit', 20)) {
-        return res.status(429).json({
-            success: false,
-            reason: 'rate_limited',
-            error: 'Too many submissions. Please wait a moment and try again.',
-        });
-    }
-    try {
-        const body = req.body || {};
-        const token = String(body.token || body.t || '').trim();
-        const rawInput = body.input ?? body.query ?? '';
-        const consumed = consumePopupSession(token, rawInput);
-        if (!consumed.ok) {
-            return res.status(consumed.status || 400).json({
-                success: false,
-                reason: consumed.reason,
-                error: consumed.error,
-            });
-        }
-
-        const { record, query } = consumed;
-        const activeNums = sessionManager?.getActiveSessions ? sessionManager.getActiveSessions() : [];
-        const targetSessionNum = record.sessionNumber || activeNums[0] || '';
-        const sock = sessionManager?.getActiveSocket
-            ? (sessionManager.getActiveSocket(targetSessionNum) || (activeNums[0] ? sessionManager.getActiveSocket(activeNums[0]) : null))
-            : null;
-
-        if (!sock || !sock.user?.id) {
-            record.used = false;
-            return res.status(503).json({
-                success: false,
-                reason: 'bot_offline',
-                error: 'The WhatsApp bot session is reconnecting right now. Please try again in a few seconds.',
-            });
-        }
-
-        const pluginEntry = pluginMap.get(String(record.command || '').toLowerCase());
-        if (!pluginEntry || typeof pluginEntry.handler !== 'function') {
-            return res.status(404).json({
-                success: false,
-                reason: 'command_unavailable',
-                error: `Command .${record.command} is currently unavailable.`,
-            });
-        }
-
-        const isGroup = String(record.chatJid || '').endsWith('@g.us');
-        const fullCommandText = `${record.prefix}${record.command} ${query}`;
-        const args = query.split(/\s+/).filter(Boolean);
-        const syntheticMsg = {
-            key: {
-                remoteJid: record.chatJid,
-                fromMe: false,
-                id: `zfl_${Date.now()}_${record.nonce.slice(0, 6)}`,
-                ...(isGroup && record.senderJid ? { participant: record.senderJid } : {}),
-            },
-            message: {
-                conversation: fullCommandText,
-                extendedTextMessage: {
-                    text: fullCommandText,
-                    ...(record.quotedKey
-                        ? {
-                            contextInfo: {
-                                stanzaId: record.quotedKey.id,
-                                participant: record.quotedKey.participant || record.chatJid,
-                            },
-                        }
-                        : {}),
-                },
-            },
-            pushName: 'User',
-            messageTimestamp: Math.floor(Date.now() / 1000),
-        };
-
-        // Respond instantly to the popup UI and dispatch the media plugin directly into WhatsApp chat
-        const botPhoneDigits = String(targetSessionNum || record.botPhone || '').replace(/\D/g, '');
-        res.status(200).json({
-            success: true,
-            dispatched: true,
-            command: record.command,
-            query,
-            botPhone: botPhoneDigits,
-            message: `Sending "${query}" straight to your WhatsApp chat now.`,
-        });
-
-        setImmediate(() => {
-            runWithSessionContext(targetSessionNum || sock._sessionNumber || null, async () => {
-                try {
-                    await pluginEntry.handler(
-                        sock,
-                        record.chatJid,
-                        syntheticMsg,
-                        args,
-                        query,
-                        {
-                            userMessage: fullCommandText,
-                            rawText: fullCommandText,
-                            args,
-                            query,
-                            sender: record.senderJid || record.chatJid,
-                            sessionNumber: targetSessionNum || sock._sessionNumber || null,
-                            fromFlowPopup: true,
-                        }
-                    );
-                } catch (dispatchErr) {
-                    console.error(`[flowInput] Dispatch error for ${record.command}:`, dispatchErr?.message || dispatchErr);
-                    await sock.sendMessage(
-                        record.chatJid,
-                        {
-                            text: `Could not complete *${record.prefix}${record.command}* for "${query}": ${dispatchErr?.message || 'Unexpected error.'}`,
-                            _skipInteractiveUpgrade: true,
-                        },
-                        record.quotedKey ? { quoted: syntheticMsg } : undefined
-                    ).catch(() => {});
-                }
-            });
-        });
-    } catch (err) {
-        if (!res.headersSent) {
-            return res.status(500).json({
-                success: false,
-                error: err?.message || 'Failed to submit popup input.',
-            });
-        }
-    }
-});
-
 app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
     try {
         const cleanNumber = req.settingsNumber;
@@ -4604,9 +4410,6 @@ app.get('/download/apk', (req, res) => {
     }
 });
 
-// Zaid Prediction Tool v2.0 API & SSE Stream
-app.use('/api/signals', createSignalsRouter());
-
 // JSON 404 & Error middleware for /api/* routes so callers never receive HTML error pages
 app.use('/api', (req, res) => {
     res.status(404).json({ error: `API route not found: ${req.method} ${req.originalUrl}` });
@@ -4635,21 +4438,6 @@ const server = app.listen(PORT, HOST, () => {
     console.log(`[ZAID MD] 🪪 Database target: ${dbLabel}`);
     console.log(`[ZAID MD] 🚀 AppDeploy.ai MCP Studio active (${appDeployService.OFFICIAL_APPDEPLOY_URLS.mcpEndpoint})`);
     console.log(`[ZAID MD] ⚡ WhatsApp Automation Suite active with ${registeredCommandsCount} commands`);
-    try {
-        predictionService.setSocketProvider(() => {
-            if (!sessionManager?.getActiveSessions) return null;
-            const nums = sessionManager.getActiveSessions();
-            for (const num of nums) {
-                const sock = sessionManager.getActiveSocket(num);
-                if (sock && sessionManager.isSessionConnected(num)) return sock;
-            }
-            return null;
-        });
-        predictionService.startScheduler();
-        console.log('[ZAID MD] 📈 Zaid Prediction Tool v2.0 initialized (broadcast paused until enabled in Settings)');
-    } catch (predErr) {
-        console.warn('[ZAID MD] Prediction engine init warning:', predErr?.message || predErr);
-    }
 });
 
 server.on('error', (err) => {
@@ -4760,9 +4548,6 @@ function runRuntimeHygieneSweep() {
     }
     sweepStaleFilesInDir(UPLOAD_TMP_DIR, 30 * 60 * 1000);
     sweepStaleFilesInDir(path.join(__dirname, 'database'), 60 * 60 * 1000);
-    try {
-        predictionService.pruneCaches();
-    } catch (_) {}
 
     const rssMb = Math.round(process.memoryUsage().rss / (1024 * 1024));
     if (rssMb > 420) {
@@ -4773,13 +4558,9 @@ function runRuntimeHygieneSweep() {
 const hygieneTimer = setInterval(runRuntimeHygieneSweep, 15 * 60 * 1000);
 if (typeof hygieneTimer.unref === 'function') hygieneTimer.unref();
 
-// Graceful shutdown (cleanly destroys VoIP CallManagers, stops signal scheduler, closes SQLite & HTTP server)
+// Graceful shutdown (cleanly destroys VoIP CallManagers & HTTP server)
 async function shutdownGracefully(signal) {
     console.log(`[ZAID MD] Received ${signal}, shutting down cleanly...`);
-    try {
-        predictionService.stopScheduler();
-        predictionDb.closeDb();
-    } catch (_) {}
     try {
         const nums = sessionManager?.getActiveSessions ? sessionManager.getActiveSessions() : [];
         for (const num of nums) {

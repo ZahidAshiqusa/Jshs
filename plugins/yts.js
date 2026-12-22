@@ -40,11 +40,11 @@ async function ytsCommand(sock, chatId, message, args, query) {
                 headerTitle: 'YouTube Search',
                 heading: 'Search YouTube',
                 description: 'Type the song or video name below and tap Submit to view results.',
-                bodyText: 'Tap *Enter Song Name* below to open the popup and search YouTube directly in this chat.',
+                bodyText: 'Tap *Enter Song Name* below to enter your search and tap *Send Answer*.',
                 ctaLabel: 'Enter Song Name',
                 fieldLabel: 'Song Name',
                 helperText: 'e.g. Alan Walker Faded',
-                submitLabel: 'Search Now',
+                submitLabel: 'Send Answer',
                 example: 'Alan Walker Faded',
                 footer: 'Powered By ZAID LTD.',
             }, message);

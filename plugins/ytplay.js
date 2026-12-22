@@ -12,11 +12,11 @@ async function ytplayCommand(sock, chatId, query, message) {
             headerTitle: 'YouTube Play',
             heading: 'YouTube Play',
             description: 'Enter a song or video name to choose Audio or Video quality.',
-            bodyText: 'Tap *Enter Song Name* below to open the popup and pick your format.',
+            bodyText: 'Tap *Enter Song Name* below to enter your song name and tap *Send Answer*.',
             ctaLabel: 'Enter Song Name',
             fieldLabel: 'Song Name or URL',
             helperText: 'e.g. Faded',
-            submitLabel: 'Continue',
+            submitLabel: 'Send Answer',
             example: 'Faded',
             footer: 'Powered By ZAID LTD.',
         }, message);

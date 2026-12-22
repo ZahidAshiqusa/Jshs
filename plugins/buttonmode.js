@@ -19,7 +19,7 @@ async function buttonmodeCommand(sock, chatId, message) {
         `Selector Menu Theme is active for all bot menus.\n\n` +
         `• *Menu Style:* Selector Drawer (single_select)\n` +
         `• *Legacy Styles:* Removed\n` +
-        `• *Popup Input Form:* ${flowStatus.metaFlowConfigured ? 'Meta Flow + Built-In Popup Ready' : 'Built-In Popup Ready (Zero Setup)'}\n\n` +
+        `• *Input Prompts:* ${flowStatus.metaFlowConfigured ? 'Meta Flow + In-Chat Boxed Ready' : 'In-Chat Boxed Card (No Website)'}\n\n` +
         `_Media search results (.yts, .xnxx, .sim) continue to support swipeable cards._`;
 
     await sendButtonMessage(

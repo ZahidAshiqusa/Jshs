@@ -44,11 +44,11 @@ async function instagramCommand(sock, chatId, message) {
                 headerTitle: 'Instagram Downloader',
                 heading: 'Enter Instagram Link',
                 description: 'Paste an Instagram post, reel, or video link below to download it.',
-                bodyText: 'Tap *Enter IG Link* below to open the popup and download Instagram media.',
+                bodyText: 'Tap *Enter IG Link* below to paste your Instagram link and tap *Send Answer*.',
                 ctaLabel: 'Enter IG Link',
                 fieldLabel: 'Instagram URL',
                 helperText: 'https://instagram.com/reel/...',
-                submitLabel: 'Download',
+                submitLabel: 'Send Answer',
                 example: 'https://instagram.com/reel/...',
                 footer: 'Powered By ZAID LTD.',
             }, message);

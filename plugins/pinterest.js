@@ -24,11 +24,11 @@ async function pinterestCommand(sock, chatId, message) {
                 headerTitle: 'Pinterest Downloader',
                 heading: 'Enter Pinterest Link',
                 description: 'Paste a Pinterest pin URL below to download the video.',
-                bodyText: 'Tap *Enter Pin Link* below to open the popup and download Pinterest media.',
+                bodyText: 'Tap *Enter Pin Link* below to paste your Pinterest link and tap *Send Answer*.',
                 ctaLabel: 'Enter Pin Link',
                 fieldLabel: 'Pinterest URL',
                 helperText: 'https://pinterest.com/pin/...',
-                submitLabel: 'Download',
+                submitLabel: 'Send Answer',
                 example: 'https://pin.it/...',
                 footer: 'Powered By ZAID LTD.',
             }, message);

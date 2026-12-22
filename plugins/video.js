@@ -36,11 +36,11 @@ async function videoCommand(sock, chatId, message, args, query) {
                 headerTitle: 'YouTube Video HD',
                 heading: 'Download Video',
                 description: 'Type the video title or paste a YouTube link to download MP4.',
-                bodyText: 'Tap *Enter Video Name* below to open the popup and get the HD video in this chat.',
+                bodyText: 'Tap *Enter Video Name* below to enter your video title and tap *Send Answer*.',
                 ctaLabel: 'Enter Video Name',
                 fieldLabel: 'Video Title or URL',
                 helperText: 'e.g. Alan Walker Faded',
-                submitLabel: 'Send Video',
+                submitLabel: 'Send Answer',
                 example: 'Alan Walker Faded',
                 footer: 'Powered By ZAID LTD.',
             }, message);

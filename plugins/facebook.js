@@ -35,11 +35,11 @@ async function facebookCommand(sock, chatId, message) {
                 headerTitle: 'Facebook Downloader',
                 heading: 'Enter Facebook Link',
                 description: 'Paste a Facebook video or fb.watch link below to download it.',
-                bodyText: 'Tap *Enter FB Link* below to open the popup and download Facebook video + MP3.',
+                bodyText: 'Tap *Enter FB Link* below to paste your Facebook link and tap *Send Answer*.',
                 ctaLabel: 'Enter FB Link',
                 fieldLabel: 'Facebook URL',
                 helperText: 'https://facebook.com/...',
-                submitLabel: 'Download',
+                submitLabel: 'Send Answer',
                 example: 'https://fb.watch/...',
                 footer: 'Powered By ZAID LTD.',
             }, message);

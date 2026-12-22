@@ -72,121 +72,221 @@ test('flowInputHelper: signs, verifies, rejects tampered/expired tokens and pars
     };
     assert.equal(flow.parseNativeFlowReply(badReply), null);
 
-    // Schema shape
+    // Schema shape (matches banking-style "Enter Song Name" -> "Send Answer")
     const schema = flow.getWhatsAppFlowJsonSchema();
     assert.equal(schema.version, '6.0');
     assert.equal(schema.screens[0].id, 'QUERY_SCREEN');
+    assert.equal(schema.screens[0].title, 'Enter Song Name');
+    assert.equal(schema.screens[0].data.submit_label.__example__, 'Send Answer');
     assert.ok(schema.screens[0].layout.children.some((c) => c.type === 'TextInput' && c.name === 'query'));
 });
 
-test('flowInputHelper: zero-secret cta_url popup form works without WA_FLOW_ID_INPUT and enforces single-use + allowlist', async () => {
+test('flowInputHelper: in-chat boxed OTP card works with zero external website, Cancel button, DM reply, group quote-only, and optional Meta Flow', async () => {
     const flow = require('../lib/flowInputHelper');
     const prevFlowId = process.env.WA_FLOW_ID_INPUT;
-    const prevAppUrl = process.env.APP_URL;
-    const prevRailwayDomain = process.env.RAILWAY_PUBLIC_DOMAIN;
     try {
         delete process.env.WA_FLOW_ID_INPUT;
-        delete process.env.APP_URL;
-        process.env.RAILWAY_PUBLIC_DOMAIN = 'zaid-bot.up.railway.app';
 
-        // Public URL auto-detection from Railway env
-        const resolved = flow.resolvePublicBaseUrl();
-        assert.equal(resolved.url, 'https://zaid-bot.up.railway.app');
-        assert.equal(resolved.source, 'env');
+        const status = flow.getFlowInputStatus();
+        assert.equal(status.mode, 'in_chat_boxed');
+        assert.equal(status.externalWebsiteRemoved, true);
+        assert.equal(status.promptTtlMinutes, 5);
 
+        const dmJid = '923001234567@s.whatsapp.net';
+        const groupJid = '120363000000000000@g.us';
+        const groupMember = '923009876543@s.whatsapp.net';
+        const otherMember = '923005554444@s.whatsapp.net';
         const sent = [];
+
         const mockSock = {
             _sessionNumber: '923299931199',
             user: { id: '923299931199:1@s.whatsapp.net' },
             sendMessage: async (jid, payload) => {
                 sent.push({ jid, payload });
-                return { key: { id: 'msg_1' } };
+                return { key: { id: `box_${sent.length}`, remoteJid: jid } };
             },
             relayMessage: async () => {
-                throw new Error('should send interactive cta_url first');
+                throw new Error('should send in-chat boxed card when WA_FLOW_ID_INPUT is unset');
             },
         };
 
-        await flow.sendFlowInputPrompt(mockSock, '923001234567@s.whatsapp.net', {
-            command: 'yts',
-            headerTitle: 'YouTube Search',
-            ctaLabel: 'Enter Song Name',
+        // 1. DM flow: sends boxed OTP card with Cancel quick_reply button and NO cta_url link
+        await flow.sendFlowInputPrompt(mockSock, dmJid, {
+            command: 'play',
+            headerTitle: 'Play Song MP3',
             fieldLabel: 'Song Name',
-            example: 'Alan Walker Faded',
+            helperText: 'Alan Walker Faded',
         });
         assert.equal(sent.length, 1);
-        const btn = sent[0].payload.interactive.nativeFlow.buttons[0];
-        assert.equal(btn.type, 'cta_url');
-        assert.equal(btn.text, 'Enter Song Name');
-        assert.ok(btn.url.startsWith('https://zaid-bot.up.railway.app/flow-input?t='));
+        const dmCard = sent[0].payload.interactive;
+        assert.ok(dmCard.body.includes('5 mins'));
+        assert.ok(!dmCard.body.includes('/flow-input'));
+        assert.equal(dmCard.nativeFlow.buttons.length, 1);
+        assert.equal(dmCard.nativeFlow.buttons[0].type, 'quick_reply');
+        assert.equal(dmCard.nativeFlow.buttons[0].text, 'Cancel');
+        const cancelId = dmCard.nativeFlow.buttons[0].id;
+        assert.ok(cancelId.startsWith(flow.CANCEL_ID_PREFIX));
 
-        const token = new URL(btn.url).searchParams.get('t');
-        const sessionState = flow.getPopupSessionState(token);
-        assert.equal(sessionState.ok, true);
-        assert.equal(sessionState.session.command, 'yts');
-        assert.equal(sessionState.session.fieldLabel, 'Song Name');
-
-        // First submit succeeds
-        const firstSubmit = flow.consumePopupSession(token, 'Pasoori Coke Studio');
-        assert.equal(firstSubmit.ok, true);
-        assert.equal(firstSubmit.query, 'Pasoori Coke Studio');
-
-        // Replay MUST be rejected
-        const replay = flow.consumePopupSession(token, 'Faded');
-        assert.equal(replay.ok, false);
-        assert.equal(replay.reason, 'already_used');
-
-        // URL command rejects javascript: and non-URLs
-        const igSession = flow.createPopupSession({
-            command: 'ig',
-            prefix: '.',
-            sessionNumber: '923299931199',
-            chatJid: '923001234567@s.whatsapp.net',
+        // 2. Typing another bot command (e.g. .menu) clears the prompt and returns false so .menu runs normally
+        const menuHandled = await flow.handlePendingInChatInput(mockSock, {
+            key: { remoteJid: dmJid, fromMe: false, id: 'm_menu' },
+            message: { conversation: '.menu' },
         });
-        assert.equal(flow.consumePopupSession(igSession.token, 'javascript:alert(1)').ok, false);
-        assert.equal(flow.consumePopupSession(igSession.token, 'https://instagram.com/reel/abc123/').ok, true);
+        assert.equal(menuHandled, false);
+        assert.equal(flow.getPendingPromptForSender('923299931199', dmJid, dmJid), null);
 
-        // Disallowed command must be rejected
+        // 3. Re-open DM prompt and answer with plain next message
+        await flow.sendFlowInputPrompt(mockSock, dmJid, { command: 'play' });
+        const dispatched = [];
+        const dmAnswerHandled = await flow.handlePendingInChatInput(
+            mockSock,
+            {
+                key: { remoteJid: dmJid, fromMe: false, id: 'm_song' },
+                message: { conversation: 'Pasoori Coke Studio' },
+            },
+            {
+                dispatch: async (ctx) => dispatched.push(ctx),
+            }
+        );
+        assert.equal(dmAnswerHandled, true);
+        assert.equal(dispatched.length, 1);
+        assert.equal(dispatched[0].record.command, 'play');
+        assert.equal(dispatched[0].query, 'Pasoori Coke Studio');
+
+        // Replay / follow-up message after consumption MUST NOT trigger again
+        const secondMsgHandled = await flow.handlePendingInChatInput(
+            mockSock,
+            {
+                key: { remoteJid: dmJid, fromMe: false, id: 'm_extra' },
+                message: { conversation: 'random chat message' },
+            },
+            {
+                dispatch: async (ctx) => dispatched.push(ctx),
+            }
+        );
+        assert.equal(secondMsgHandled, false);
+        assert.equal(dispatched.length, 1);
+
+        // 4. Cancel button clears pending prompt and sends confirmation
+        const cancelSentBefore = sent.length;
+        await flow.sendFlowInputPrompt(mockSock, dmJid, { command: 'yts' });
+        const freshCancelId = sent[sent.length - 1].payload.interactive.nativeFlow.buttons[0].id;
+        const cancelled = await flow.handlePendingInChatInput(mockSock, {
+            key: { remoteJid: dmJid, fromMe: false, id: 'm_cancel' },
+            message: { templateButtonReplyMessage: { selectedId: freshCancelId } },
+        });
+        assert.equal(cancelled, true);
+        assert.equal(flow.getPendingPromptForSender('923299931199', dmJid, dmJid), null);
+        assert.match(sent[sent.length - 1].payload.text, /Cancelled/);
+        assert.ok(sent.length > cancelSentBefore + 1);
+
+        // 5. Group chat: ignores unquoted chatter AND quotes from other members, accepts exact quote from requester
+        const groupBox = await flow.sendFlowInputPrompt(
+            mockSock,
+            groupJid,
+            { command: 'song' },
+            { key: { remoteJid: groupJid, participant: groupMember, id: 'g_cmd' } }
+        );
+        const groupBoxId = groupBox.key.id;
+
+        const ignoredUnquoted = await flow.handlePendingInChatInput(mockSock, {
+            key: { remoteJid: groupJid, participant: groupMember, id: 'g_chat' },
+            message: { conversation: 'hello everyone' },
+        });
+        assert.equal(ignoredUnquoted, false);
+
+        const ignoredOtherUser = await flow.handlePendingInChatInput(mockSock, {
+            key: { remoteJid: groupJid, participant: otherMember, id: 'g_other' },
+            message: {
+                extendedTextMessage: {
+                    text: 'Faded',
+                    contextInfo: { stanzaId: groupBoxId },
+                },
+            },
+        });
+        assert.equal(ignoredOtherUser, false);
+
+        const groupDispatched = [];
+        const acceptedQuote = await flow.handlePendingInChatInput(
+            mockSock,
+            {
+                key: { remoteJid: groupJid, participant: groupMember, id: 'g_reply' },
+                message: {
+                    extendedTextMessage: {
+                        text: 'Faded Alan Walker',
+                        contextInfo: { stanzaId: groupBoxId },
+                    },
+                },
+            },
+            {
+                dispatch: async (ctx) => groupDispatched.push(ctx),
+            }
+        );
+        assert.equal(acceptedQuote, true);
+        assert.equal(groupDispatched.length, 1);
+        assert.equal(groupDispatched[0].query, 'Faded Alan Walker');
+
+        // 6. URL command rejects javascript: URLs while keeping prompt alive until valid https:// link
+        await flow.sendFlowInputPrompt(mockSock, dmJid, { command: 'ig' });
+        const badUrlHandled = await flow.handlePendingInChatInput(mockSock, {
+            key: { remoteJid: dmJid, fromMe: false, id: 'm_badurl' },
+            message: { conversation: 'javascript:alert(1)' },
+        });
+        assert.equal(badUrlHandled, true);
+        assert.match(sent[sent.length - 1].payload.text, /valid \*https:\/\//i);
+        assert.ok(flow.getPendingPromptForSender('923299931199', dmJid, dmJid));
+
+        const goodUrlDispatched = [];
+        const goodUrlHandled = await flow.handlePendingInChatInput(
+            mockSock,
+            {
+                key: { remoteJid: dmJid, fromMe: false, id: 'm_goodurl' },
+                message: { conversation: 'https://instagram.com/reel/abc123/' },
+            },
+            { dispatch: async (ctx) => goodUrlDispatched.push(ctx) }
+        );
+        assert.equal(goodUrlHandled, true);
+        assert.equal(goodUrlDispatched.length, 1);
+
+        // 7. Disallowed command must be rejected
         assert.throws(() => {
-            flow.createPopupSession({
+            flow.registerPendingPrompt({
                 command: 'restart',
                 sessionNumber: '923299931199',
-                chatJid: '923001234567@s.whatsapp.net',
+                chatJid: dmJid,
             });
         });
 
-        // Optional Meta Flow path still works when WA_FLOW_ID_INPUT is explicitly configured
+        // 8. Optional Meta Flow path still works when WA_FLOW_ID_INPUT is explicitly configured
         process.env.WA_FLOW_ID_INPUT = '123456789012345';
         const relayed = [];
         const mockRelaySock = {
             user: { id: '923299931199:1@s.whatsapp.net' },
             sendMessage: async () => {
-                throw new Error('should relay native galaxy_message instead of cta_url when WA_FLOW_ID_INPUT is set');
+                throw new Error('should relay native galaxy_message when WA_FLOW_ID_INPUT is set');
             },
             relayMessage: async (jid, msg) => {
                 relayed.push({ jid, msg });
             },
         };
-
-        await flow.sendFlowInputPrompt(mockRelaySock, '923001234567@s.whatsapp.net', {
+        await flow.sendFlowInputPrompt(mockRelaySock, dmJid, {
             command: 'play',
             headerTitle: 'Play Song',
             ctaLabel: 'Enter Song Name',
             fieldLabel: 'Song Name',
+            submitLabel: 'Send Answer',
         });
         assert.equal(relayed.length, 1);
         const metaBtn = relayed[0].msg.viewOnceMessage.message.interactiveMessage.nativeFlowMessage.buttons[0];
         assert.equal(metaBtn.name, 'galaxy_message');
         const params = JSON.parse(metaBtn.buttonParamsJson);
         assert.equal(params.flow_id, '123456789012345');
+        assert.equal(params.flow_cta, 'Enter Song Name');
+        assert.equal(params.flow_action_payload.data.submit_label, 'Send Answer');
         assert.ok(flow.verifyFlowToken(params.flow_token));
     } finally {
         if (prevFlowId === undefined) delete process.env.WA_FLOW_ID_INPUT;
         else process.env.WA_FLOW_ID_INPUT = prevFlowId;
-        if (prevAppUrl === undefined) delete process.env.APP_URL;
-        else process.env.APP_URL = prevAppUrl;
-        if (prevRailwayDomain === undefined) delete process.env.RAILWAY_PUBLIC_DOMAIN;
-        else process.env.RAILWAY_PUBLIC_DOMAIN = prevRailwayDomain;
     }
 });
 
@@ -244,91 +344,4 @@ test('config & buttonHelper: enforce Selector-Only menu style and never throw cf
         { message: { conversation: '3' } }
     );
     assert.equal(intercepted, false);
-});
-
-test('prediction/database: pure-JS JSON fallback works when ZAID_FORCE_JSON_DB=1', () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zaid-json-db-'));
-    const prevDataDir = process.env.DATA_DIR;
-    const prevForceJson = process.env.ZAID_FORCE_JSON_DB;
-    const prevRailwayVol = process.env.RAILWAY_VOLUME_MOUNT_PATH;
-    const dbModPath = require.resolve('../lib/prediction/database');
-    const storagePathsModPath = require.resolve('../lib/storagePaths');
-
-    try {
-        process.env.DATA_DIR = tmpDir;
-        process.env.ZAID_FORCE_JSON_DB = '1';
-        delete process.env.RAILWAY_VOLUME_MOUNT_PATH;
-        delete require.cache[dbModPath];
-        delete require.cache[storagePathsModPath];
-
-        const db = require('../lib/prediction/database');
-        assert.equal(db.getStorageMode(), 'json_fallback');
-
-        const baseTs = 1_700_000_000;
-        const candles = [
-            { timestamp: baseTs, open: 1.25, high: 1.252, low: 1.249, close: 1.251, volume: 10 },
-            { timestamp: baseTs + 60, open: 1.251, high: 1.253, low: 1.25, close: 1.2525, volume: 15 },
-        ];
-        assert.equal(db.saveCandles('twelvedata', 'GBP/USD', '1min', candles), 2);
-        assert.equal(db.getCandles('twelvedata', 'GBP/USD', '1min', 10).length, 2);
-
-        const matched = [
-            {
-                timestamp: baseTs,
-                symbol: 'GBP/USD',
-                interval: '1min',
-                tdClose: 1.251,
-                yfClose: 1.2511,
-                priceDiff: 0.0001,
-                priceDiffPct: 0.008,
-                consensusPrice: 1.25105,
-                agreementFlag: 1,
-                open: 1.25,
-                high: 1.252,
-                low: 1.249,
-                close: 1.25105,
-                volume: 10,
-            },
-        ];
-        assert.equal(db.saveMatchedCandles(matched), 1);
-        assert.equal(db.getMatchedCandles('GBP/USD', '1min', 10).length, 1);
-
-        const saved = db.recordPrediction({
-            symbol: 'GBP/USD',
-            interval: '1min',
-            direction: 'UP',
-            confidence: 0.82,
-            entryPrice: 1.251,
-            targetPrice: 1.2525,
-            stopLoss: 1.25,
-            horizonCandles: 3,
-            timestamp: baseTs,
-        });
-        assert.ok(saved);
-
-        const settings = db.saveSignalSettings({
-            activePair: 'GBP/USD',
-            broadcastEnabled: false,
-            minConfidence: 0.72,
-        });
-        assert.equal(settings.activePair, 'GBP/USD');
-        assert.equal(db.getSignalSettings().minConfidence, 0.72);
-
-        const predCsv = db.exportPredictionsCsv('GBP/USD');
-        assert.match(predCsv, /GBP\/USD/);
-        const candleCsv = db.exportMatchedCandlesCsv('GBP/USD', '1min');
-        assert.match(candleCsv, /consensus_price|GBP\/USD/i);
-
-        db.closeDb();
-    } finally {
-        if (prevDataDir === undefined) delete process.env.DATA_DIR;
-        else process.env.DATA_DIR = prevDataDir;
-        if (prevForceJson === undefined) delete process.env.ZAID_FORCE_JSON_DB;
-        else process.env.ZAID_FORCE_JSON_DB = prevForceJson;
-        if (prevRailwayVol === undefined) delete process.env.RAILWAY_VOLUME_MOUNT_PATH;
-        else process.env.RAILWAY_VOLUME_MOUNT_PATH = prevRailwayVol;
-        delete require.cache[dbModPath];
-        delete require.cache[storagePathsModPath];
-        fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
 });

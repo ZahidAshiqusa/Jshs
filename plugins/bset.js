@@ -20,7 +20,7 @@ async function bsetCommand(sock, chatId, message) {
         `All menus now use the unified *Selector Drawer (single_select)* theme.\n\n` +
         `• *Menu Style:* Selector-Only\n` +
         `• *Other Menu Styles:* Removed\n` +
-        `• *Popup Input Form:* ${flowStatus.metaFlowConfigured ? 'Meta Flow + Built-In Popup Ready' : 'Built-In Popup Ready (Zero Setup)'}`;
+        `• *Input Prompts:* ${flowStatus.metaFlowConfigured ? 'Meta Flow + In-Chat Boxed Ready' : 'In-Chat Boxed Card (No Website)'}`;
 
     await sendButtonMessage(
         sock,

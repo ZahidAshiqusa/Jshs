@@ -24,11 +24,11 @@ async function playCommand(sock, chatId, message, args, query) {
                 headerTitle: 'Download Audio MP3',
                 heading: 'Download Song MP3',
                 description: 'Enter a song name or YouTube URL to receive the MP3 directly.',
-                bodyText: 'Tap *Enter Song Name* below to open the popup and download MP3 audio in this chat.',
+                bodyText: 'Tap *Enter Song Name* below to enter your song name and tap *Send Answer*.',
                 ctaLabel: 'Enter Song Name',
                 fieldLabel: 'Song Name or URL',
                 helperText: 'e.g. Alan Walker Faded',
-                submitLabel: 'Get MP3',
+                submitLabel: 'Send Answer',
                 example: 'Alan Walker Faded',
                 footer: 'Powered By ZAID LTD.',
             }, message);
