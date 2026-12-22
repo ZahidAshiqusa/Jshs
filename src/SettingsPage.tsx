@@ -6,6 +6,7 @@ import {
   Check,
   Copy,
   Disc,
+  Download,
   Eye,
   EyeOff,
   Film,
@@ -47,9 +48,21 @@ interface BotSettingsState {
   commandMode: 'public' | 'private';
   antiCall: 'decline' | 'block' | 'custom' | 'off';
   buttonMode: boolean;
-  buttonStyle: '1' | '2' | '3' | '4' | '5' | '6';
+  buttonStyle: '2';
   callAutoRecord: boolean;
   videoCallUseSavedAudio: boolean;
+}
+
+interface FlowInputStatus {
+  configured: boolean;
+  mode: string;
+  metaFlowConfigured?: boolean;
+  flowVersion: string;
+  screenId: string;
+  publicBaseUrl?: string;
+  urlSource?: string;
+  plainReplyFallback: boolean;
+  allowedCommandsCount?: number;
 }
 
 interface AutoReactState {
@@ -168,6 +181,7 @@ interface SettingsApiResponse {
   disappearingDuration?: number;
   disableLinkPreviews?: boolean;
   cron?: CronStatusState;
+  flowInput?: FlowInputStatus;
   warnings?: string[];
 }
 
@@ -327,14 +341,14 @@ function ToggleRow({
   );
 }
 
-const STYLE_OPTIONS: Array<{ id: BotSettingsState['buttonStyle']; title: string; desc: string }> = [
-  { id: '1', title: 'Style 1 · Native Flow', desc: 'Interactive quick-reply cards' },
-  { id: '2', title: 'Style 2 · List Drawer', desc: 'Clean sectioned selector sheet' },
-  { id: '3', title: 'Style 3 · Reply Pills', desc: 'Classic reply buttons' },
-  { id: '4', title: 'Style 4 · Plain Text', desc: 'Single classic text menu' },
-  { id: '5', title: 'Style 5 · Carousel', desc: 'Video + Image swipe cards' },
-  { id: '6', title: 'Style 6 · Rich Buttons', desc: 'Meta-style media & native flow' },
-];
+const DEFAULT_FLOW_STATUS: FlowInputStatus = {
+  configured: true,
+  flowVersion: '3',
+  screenId: 'QUERY_SCREEN',
+  mode: 'builtin_popup',
+  metaFlowConfigured: false,
+  plainReplyFallback: false,
+};
 
 const PRIVACY_SELECT_FIELDS: Array<{
   key: keyof PrivacyState;
@@ -460,10 +474,13 @@ export default function SettingsPage({
     commandMode: 'public',
     antiCall: 'custom',
     buttonMode: true,
-    buttonStyle: '6',
+    buttonStyle: '2',
     callAutoRecord: true,
     videoCallUseSavedAudio: false,
   });
+  const [flowInput, setFlowInput] = useState<FlowInputStatus>(DEFAULT_FLOW_STATUS);
+  const [flowSchemaBusy, setFlowSchemaBusy] = useState(false);
+  const [flowSchemaNotice, setFlowSchemaNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [autoReact, setAutoReact] = useState<AutoReactState>({
     statusReact: true,
@@ -819,9 +836,14 @@ export default function SettingsPage({
       if (data.botSettings) {
         setBotSettings({
           ...data.botSettings,
+          buttonMode: true,
+          buttonStyle: '2',
           callAutoRecord: data.botSettings.callAutoRecord !== false,
           videoCallUseSavedAudio: Boolean(data.botSettings.videoCallUseSavedAudio),
         });
+      }
+      if (data.flowInput) {
+        setFlowInput(data.flowInput);
       }
       if (data.branding) {
         setBranding({
@@ -956,7 +978,14 @@ export default function SettingsPage({
       });
       const data = await safeJson<SettingsApiResponse>(res);
       if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save bot settings.');
-      if (data.botSettings) setBotSettings(data.botSettings);
+      if (data.botSettings) {
+        setBotSettings({
+          ...data.botSettings,
+          buttonMode: true,
+          buttonStyle: '2',
+        });
+      }
+      if (data.flowInput) setFlowInput(data.flowInput);
       if (data.branding) setBranding(data.branding);
       if (data.autoReact) setAutoReact(data.autoReact);
       if (data.customCallMedia) setCallState((prev) => ({ ...prev, customCallMedia: data.customCallMedia }));
@@ -965,6 +994,47 @@ export default function SettingsPage({
       setBotMessage({ type: 'err', text: err instanceof Error ? err.message : 'Failed to save settings.' });
     } finally {
       setSavingBot(false);
+    }
+  }
+
+  async function handleFlowSchemaAction(mode: 'copy' | 'download') {
+    if (!token) return;
+    setFlowSchemaBusy(true);
+    setFlowSchemaNotice(null);
+    try {
+      const res = await fetch('/api/settings/flow-schema', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await safeJson<{
+        success?: boolean;
+        status?: FlowInputStatus;
+        schema?: Record<string, unknown>;
+        error?: string;
+      }>(res);
+      if (!res.ok || !data.success || !data.schema) {
+        throw new Error(data.error || 'Could not load WhatsApp Flow JSON schema.');
+      }
+      if (data.status) setFlowInput(data.status);
+      const formatted = JSON.stringify(data.schema, null, 2);
+      if (mode === 'copy') {
+        await navigator.clipboard.writeText(formatted);
+        setFlowSchemaNotice({ type: 'ok', text: 'WhatsApp Flow v6 JSON copied to clipboard.' });
+      } else {
+        const blob = new Blob([formatted], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'zaid-whatsapp-flow-input.json';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+        setFlowSchemaNotice({ type: 'ok', text: 'Downloaded zaid-whatsapp-flow-input.json.' });
+      }
+    } catch (err) {
+      setFlowSchemaNotice({ type: 'err', text: err instanceof Error ? err.message : 'Flow schema action failed.' });
+    } finally {
+      setFlowSchemaBusy(false);
     }
   }
 
@@ -1734,8 +1804,14 @@ export default function SettingsPage({
               </span>
             </div>
             <div className="flex items-center justify-between text-[#42423E] dark:text-[#C8C8C1]">
-              <span>Active Style</span>
-              <span className="font-mono text-[#141413] dark:text-[#F2F2EE]">Style {botSettings.buttonStyle}</span>
+              <span>Menu Theme</span>
+              <span className="font-mono text-[#141413] dark:text-[#F2F2EE]">Selector Only</span>
+            </div>
+            <div className="flex items-center justify-between text-[#42423E] dark:text-[#C8C8C1]">
+              <span>Popup Input</span>
+              <span className="font-mono text-emerald-600 dark:text-emerald-400">
+                {flowInput.metaFlowConfigured ? 'Meta + Popup' : 'Ready'}
+              </span>
             </div>
           </div>
         </aside>
@@ -1828,34 +1904,56 @@ export default function SettingsPage({
                   </div>
                 </div>
 
-                {/* Menu Style Selector */}
-                <div className="space-y-2.5 pt-2">
-                  <p className="text-xs font-medium text-[#42423E] dark:text-[#C8C8C1]">Interactive Menu Style</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                    {STYLE_OPTIONS.map((opt) => {
-                      const active = botSettings.buttonStyle === opt.id;
-                      return (
+                {/* Unified Selector-Only Menu & Native Flow Popup Input */}
+                <div className="space-y-3 pt-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="p-4 rounded-xl border border-emerald-500/40 bg-[#E8F3EE] dark:bg-emerald-500/10 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[#141413] dark:text-[#F2F2EE]">Selector-Only Menu Theme</p>
+                        <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300">Active</span>
+                      </div>
+                      <p className="text-[11px] text-[#42423E] dark:text-[#C8C8C1]">
+                        All bot menus and category drawers use the native WhatsApp <span className="font-mono">single_select</span> selector. Media search results (.yts, .xnxx, .sim) keep swipeable albums.
+                      </p>
+                    </div>
+
+                    <div className="p-4 rounded-xl studio-well space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[#141413] dark:text-[#F2F2EE]">Built-In Popup Input Form</p>
+                        <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+                          {flowInput.metaFlowConfigured ? 'Meta Flow + Popup' : 'Ready · Zero Setup'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#5C5C56] dark:text-[#9E9E98]">
+                        Empty media commands send a boxed button that opens a single-use popup input form and delivers results straight back to chat — no Meta secrets or Flow ID required.
+                      </p>
+                      {flowInput.publicBaseUrl && (
+                        <p className="text-[11px] text-[#5C5C56] dark:text-[#9E9E98] truncate">
+                          Link host: <span className="font-mono text-[#141413] dark:text-[#F2F2EE]">{flowInput.publicBaseUrl}</span>
+                        </p>
+                      )}
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
                         <button
-                          key={opt.id}
                           type="button"
-                          onClick={() =>
-                            setBotSettings((p) => ({
-                              ...p,
-                              buttonStyle: opt.id,
-                              buttonMode: opt.id !== '4',
-                            }))
-                          }
-                          className={`text-left p-3 rounded-xl border transition-colors ${
-                            active
-                              ? 'bg-[#E8F3EE] dark:bg-emerald-500/15 border-emerald-500/50 text-[#141413] dark:text-[#F2F2EE]'
-                              : 'studio-well text-[#42423E] dark:text-[#C8C8C1] hover:border-[#C9C9C0] dark:border-[#3E4349]'
-                          }`}
+                          disabled={flowSchemaBusy}
+                          onClick={() => handleFlowSchemaAction('copy')}
+                          className="h-8 px-3 rounded-lg bg-[#141413] dark:bg-[#F2F2EE] text-white dark:text-[#141413] text-[11px] font-semibold inline-flex items-center gap-1.5 hover:opacity-90 disabled:opacity-60 transition-opacity"
                         >
-                          <p className="text-xs font-semibold">{opt.title}</p>
-                          <p className="text-[11px] text-[#5C5C56] dark:text-[#9E9E98] mt-0.5">{opt.desc}</p>
+                          {flowSchemaBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Copy className="w-3.5 h-3.5" />}
+                          <span>Optional Meta JSON</span>
                         </button>
-                      );
-                    })}
+                        <button
+                          type="button"
+                          disabled={flowSchemaBusy}
+                          onClick={() => handleFlowSchemaAction('download')}
+                          className="h-8 px-3 rounded-lg border border-[#D4D4CC] dark:border-[#34383D] text-[#141413] dark:text-[#F2F2EE] text-[11px] font-medium inline-flex items-center gap-1.5 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-60 transition-colors"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Download JSON</span>
+                        </button>
+                      </div>
+                      <Notice msg={flowSchemaNotice} />
+                    </div>
                   </div>
                 </div>
 
@@ -1864,8 +1962,8 @@ export default function SettingsPage({
                     id="toggle-typewriter"
                     checked={branding.menuTypewriter}
                     onChange={(v) => setBranding((p) => ({ ...p, menuTypewriter: v }))}
-                    label="Meta-Style Typewriter Menu Animation"
-                    hint="Play a quick animated typing reveal before delivering Style 5, Style 6, .metamenu, .richsheet, and .codesheet messages."
+                    label="Rich Sheet Typewriter Animation"
+                    hint="Play a quick animated typing reveal before delivering .metamenu, .richsheet, and .codesheet messages."
                   />
                   <ToggleRow
                     id="toggle-autorecord"
@@ -2089,7 +2187,7 @@ export default function SettingsPage({
                     checked={branding.menuTypewriter}
                     onChange={(v) => setBranding((p) => ({ ...p, menuTypewriter: v }))}
                     label="Animated Typewriter Loading"
-                    hint="Stream Meta-style progress edits before Style 5/6 menus and rich sheets render."
+                    hint="Stream progress edits before .metamenu, .richsheet, and .codesheet messages render."
                   />
                 </div>
 
@@ -2102,7 +2200,7 @@ export default function SettingsPage({
                   <div className="space-y-0.5">
                     <h2 className="text-base font-semibold text-[#141413] dark:text-[#F2F2EE]">Dual Menu Media (Image + Video)</h2>
                     <p className="text-xs text-[#5C5C56] dark:text-[#9E9E98]">
-                      Upload both assets to showcase them together in Style 5 Carousel &amp; .metamenu.
+                      Upload both assets to showcase them together in Selector Menu headers &amp; .metamenu.
                     </p>
                   </div>
                   <button

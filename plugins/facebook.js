@@ -6,6 +6,7 @@ const path = require('path');
 const { downloadFacebook } = require('../lib/media');
 const { toMp3 } = require('../lib/mp3converter');
 const { getLang } = require('../lib/lang');
+const { sendFlowInputPrompt } = require('../lib/flowInputHelper');
 
 async function facebookCommand(sock, chatId, message) {
     try {
@@ -29,9 +30,19 @@ async function facebookCommand(sock, chatId, message) {
         }
 
         if (!url) {
-            return await sock.sendMessage(chatId, {
-                text: getLang(sock).dl_no_facebook
-            });
+            return await sendFlowInputPrompt(sock, chatId, {
+                command: 'fb',
+                headerTitle: 'Facebook Downloader',
+                heading: 'Enter Facebook Link',
+                description: 'Paste a Facebook video or fb.watch link below to download it.',
+                bodyText: 'Tap *Enter FB Link* below to open the popup and download Facebook video + MP3.',
+                ctaLabel: 'Enter FB Link',
+                fieldLabel: 'Facebook URL',
+                helperText: 'https://facebook.com/...',
+                submitLabel: 'Download',
+                example: 'https://fb.watch/...',
+                footer: 'Powered By ZAID LTD.',
+            }, message);
         }
 
         if (!url.includes('facebook.com') && !url.includes('fb.watch')) {

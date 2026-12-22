@@ -2,6 +2,7 @@
 
 const { igdl } = require("ruhend-scraper");
 const { getLang } = require('../lib/lang');
+const { sendFlowInputPrompt } = require('../lib/flowInputHelper');
 
 // Store processed message IDs to prevent duplicates
 const processedMessages = new Set();
@@ -38,10 +39,19 @@ async function instagramCommand(sock, chatId, message) {
 
         // ✅ Step 3: If still no text
         if (!url) {
-            return await sock.sendMessage(
-                chatId,
-                { text: getLang(sock).dl_no_instagram }
-            );
+            return await sendFlowInputPrompt(sock, chatId, {
+                command: 'ig',
+                headerTitle: 'Instagram Downloader',
+                heading: 'Enter Instagram Link',
+                description: 'Paste an Instagram post, reel, or video link below to download it.',
+                bodyText: 'Tap *Enter IG Link* below to open the popup and download Instagram media.',
+                ctaLabel: 'Enter IG Link',
+                fieldLabel: 'Instagram URL',
+                helperText: 'https://instagram.com/reel/...',
+                submitLabel: 'Download',
+                example: 'https://instagram.com/reel/...',
+                footer: 'Powered By ZAID LTD.',
+            }, message);
         }
 
         // ✅ Step 4: Validate Instagram link

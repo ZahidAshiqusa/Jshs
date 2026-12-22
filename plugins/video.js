@@ -2,6 +2,7 @@
 const { executeYtDownload } = require('../lib/ytPariApi');
 const { getLang } = require('../lib/lang');
 const { sendButtonMessage } = require('../lib/buttonHelper');
+const { sendFlowInputPrompt } = require('../lib/flowInputHelper');
 const { bot } = require('../lib/pluginLoader');
 
 async function videoCommand(sock, chatId, message, args, query) {
@@ -30,14 +31,18 @@ async function videoCommand(sock, chatId, message, args, query) {
             rawText.split(/\s+/).slice(1).join(' ').trim();
 
         if (!searchQuery) {
-            return await sendButtonMessage(sock, chatId, {
-                text: `🎬 *${getLang(sock).dl_no_video || 'Please provide a video title or YouTube URL!'}*\n\nExample: \`.video Alan Walker Faded\``,
+            return await sendFlowInputPrompt(sock, chatId, {
+                command: 'video',
+                headerTitle: 'YouTube Video HD',
+                heading: 'Download Video',
+                description: 'Type the video title or paste a YouTube link to download MP4.',
+                bodyText: 'Tap *Enter Video Name* below to open the popup and get the HD video in this chat.',
+                ctaLabel: 'Enter Video Name',
+                fieldLabel: 'Video Title or URL',
+                helperText: 'e.g. Alan Walker Faded',
+                submitLabel: 'Send Video',
+                example: 'Alan Walker Faded',
                 footer: 'Powered By ZAID LTD.',
-                menuTitle: 'Menu',
-                buttons: [
-                    { id: '.help download', text: '📥 Download Menu' },
-                    { id: '.menu', text: '📋 Main Menu' }
-                ]
             }, message);
         }
 

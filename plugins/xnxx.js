@@ -9,6 +9,7 @@ const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const { sendButtonMessage } = require('../lib/buttonHelper');
+const { sendFlowInputPrompt } = require('../lib/flowInputHelper');
 const { getMenuImageBuffer } = require('../lib/menuMediaService');
 const { readRandomBrandImage } = require('../lib/imagePicker');
 const { bot } = require('../lib/pluginLoader');
@@ -258,14 +259,18 @@ async function xnxxSearchCommand(sock, chatId, message, args, query) {
             rawText.split(/\s+/).slice(1).join(' ').trim();
 
         if (!searchQuery) {
-            return await sendButtonMessage(sock, chatId, {
-                text: `Please provide a search keyword.\n\nExample: \`.xnxx <keyword>\``,
-                footer: 'Powered By Zaid LTD.',
-                menuTitle: 'Menu',
-                buttons: [
-                    { id: '.help download', text: 'Download Menu' },
-                    { id: '.menu', text: 'Main Menu' },
-                ],
+            return await sendFlowInputPrompt(sock, chatId, {
+                command: 'xnxx',
+                headerTitle: 'Media Search',
+                heading: 'Enter Search Keyword',
+                description: 'Type a keyword below and tap Search to browse results.',
+                bodyText: 'Tap *Enter Keyword* below to open the popup and fetch results directly in this chat.',
+                ctaLabel: 'Enter Keyword',
+                fieldLabel: 'Search Keyword',
+                helperText: 'Enter keyword (no links)',
+                submitLabel: 'Search Now',
+                example: 'keyword',
+                footer: 'Powered By ZAID LTD.',
             }, message);
         }
 

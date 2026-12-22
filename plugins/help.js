@@ -1,15 +1,12 @@
-// ZAID LTD. Categorized Menu & Single-Style Interactive / Selector / Rich AI Menu
-// Sends STRICTLY ONE message matching the active button style (.bset 1-5 / .button1-5 / .buttonmode off).
+// ZAID LTD. Categorized Menu — Selector-Only Theme (`nativeFlow.single_select`)
+// Renders a clean, unified sectioned Selector Drawer for all menus and categories.
 
 const settings = require('../settings');
 const { getLang } = require('../lib/lang');
-const fs = require('fs');
-const path = require('path');
 const { pluginMap, bot } = require('../lib/pluginLoader');
 const { loadConfig } = require('../lib/config');
 const { readRandomBrandImage } = require('../lib/imagePicker');
-const { sendButtonMessage, getButtonConfig } = require('../lib/buttonHelper');
-const { sendRichMenu, playTypewriterLoader } = require('../lib/richMenuHelper');
+const { sendButtonMessage } = require('../lib/buttonHelper');
 const menuMediaService = require('../lib/menuMediaService');
 
 const MEDIA_BANNER_IMAGE = menuMediaService.DEFAULT_MENU_IMAGE_PATH;
@@ -227,19 +224,15 @@ function buildMainCyberMenuText(pushname, prefix, totalCommands = null, branding
 }
 
 function buildInteractiveMenuCardText(branding = null) {
-    const customIntro = branding?.menuCaption;
-    return customIntro || 'Select a category below to browse commands.';
+    const brand = branding || getSessionBranding(null);
+    const customIntro = brand?.menuCaption;
+    return customIntro || 'Tap *Select Category* below to open the command selector drawer.';
 }
 
-function getCategoryCompactPrompt(key, catTitle, count, style = '1') {
+function getCategoryCompactPrompt(key, catTitle, count) {
     const meta = CATEGORY_META[key];
     const desc = meta?.prompt || `Browse ${catTitle.toLowerCase()} commands.`;
-    const hint = (style === '2' || style === '6')
-        ? 'Tap *Open Commands* below to select a command.'
-        : style === '5'
-            ? 'Swipe cards below to run a command.'
-            : 'Select a command below to run it.';
-    return `${meta?.emoji || '📂'} *${catTitle}* (${count})\n_${desc} ${hint}_`;
+    return `${meta?.emoji || '📂'} *${catTitle}* (${count})\n_${desc} Tap *Open Commands* below to select a command._`;
 }
 
 function getCatTitle(key, sock) {
@@ -402,11 +395,9 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
     const mediaMode = brand.mediaMode; // 'both' | 'video' | 'image'
     const preferSingleVideo = mediaMode === 'video' && Boolean(menuVideo);
     const prefix = extractMessagePrefix(message);
-    const pushname = extractPushname(message, chatId);
     const normalizedSub = String(subCategory || '').toLowerCase().replace(/menu$/, '').trim();
-    const btnCfg = getButtonConfig(sessionNum);
 
-    // ── 1. Subcategory Menu (.help calling / .ownermenu / etc.) -> Single Message Only ──
+    // ── 1. Subcategory Menu (.help calling / .ownermenu / etc.) -> Selector Drawer Only ──
     if (normalizedSub && (CATEGORY_META[normalizedSub] || getCommandsByCategory(normalizedSub).length > 0)) {
         const cmds = getCommandsByCategory(normalizedSub);
         if (!cmds.length) {
@@ -415,227 +406,10 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
         }
 
         const catTitle = getCatTitle(normalizedSub, sock) || `${normalizedSub.toUpperCase()} MENU`;
-
-        // Plain Text mode (Style 4 / OFF) -> 1 single plain-text/media menu message with full cyber-box
-        if (!btnCfg.enabled || btnCfg.style === '4') {
-            const catText = [
-                getCyberBanner(pushname, cmds.length, brand),
-                '',
-                formatCyberBox(`${CATEGORY_META[normalizedSub]?.emoji || '📂'} ${catTitle}`, cmds, prefix),
-                '',
-                brand.poweredCaption,
-            ].join('\n');
-            await sendSinglePlainMenu(sock, chatId, catText, message, {
-                preferVideo: preferSingleVideo,
-                sessionNumber: sessionNum,
-            });
-            return;
-        }
-
         const catEmoji = CATEGORY_META[normalizedSub]?.emoji || '📂';
-        const compactCategoryPrompt = getCategoryCompactPrompt(normalizedSub, catTitle, cmds.length, btnCfg.style);
+        const compactCategoryPrompt = getCategoryCompactPrompt(normalizedSub, catTitle, cmds.length);
+        const categorySections = buildCategoryDrawerSections(normalizedSub, catTitle, prefix);
 
-        if (btnCfg.style === '5') {
-            const carouselButtons = buildCategoryInteractiveButtons(normalizedSub, prefix, 24);
-            const includeVideoInCarousel = Boolean(menuVideo) && mediaMode !== 'image';
-            await sendRichMenu(
-                sock,
-                chatId,
-                {
-                    title: `${catEmoji} ${catTitle}`,
-                    subtitle: compactCategoryPrompt,
-                    bodyText: compactCategoryPrompt,
-                    image: menuImage || undefined,
-                    video: includeVideoInCarousel ? menuVideo : undefined,
-                    mediaMode,
-                    menus: [
-                        {
-                            title: catTitle.slice(0, 24),
-                            buttons: carouselButtons.map((b) => ({
-                                label: b.text,
-                                id: b.id,
-                                toast: b.description || catTitle,
-                            })),
-                        },
-                    ],
-                    footer: brand.poweredCaption,
-                },
-                { quoted: message }
-            );
-            return;
-        }
-
-        const catButtons = buildCategoryInteractiveButtons(normalizedSub, prefix, 10);
-        const categorySections = (btnCfg.style === '2' || btnCfg.style === '6')
-            ? buildCategoryDrawerSections(normalizedSub, catTitle, prefix)
-            : undefined;
-
-        const cleanupCatLoader = btnCfg.style === '6'
-            ? await playTypewriterLoader(sock, chatId, {
-                title: `${catEmoji} ${catTitle}`,
-                subtitle: `Loading ${cmds.length} interactive commands…`,
-                kind: 'rich',
-                quoted: message,
-            })
-            : async () => {};
-        try {
-            await sendButtonMessage(
-                sock,
-                chatId,
-                {
-                    forceButtons: true,
-                    singleMessage: true,
-                    image: menuImage || undefined,
-                    video: menuVideo || undefined,
-                    preferVideo: preferSingleVideo,
-                    mediaMode,
-                    title: `${catEmoji} ${catTitle}`,
-                    subtitle: `${cmds.length} commands • ${CATEGORY_META[normalizedSub]?.prompt || catTitle}`,
-                    text: compactCategoryPrompt,
-                    compactText: compactCategoryPrompt,
-                    footer: brand.poweredCaption,
-                    buttons: catButtons,
-                    ...(categorySections ? { sections: categorySections } : {}),
-                    menuTitle: (btnCfg.style === '2' || btnCfg.style === '6') ? 'Open Commands' : 'Commands',
-                    richMenuTitle: '✨ Open Commands',
-                    sectionTitle: catTitle.slice(0, 24),
-                    _skipAutoCaption: true,
-                },
-                { quoted: message }
-            );
-        } finally {
-            await cleanupCatLoader();
-        }
-        return;
-    }
-
-    // ── 2. Full Categorized Main Menu (.menu / .help) -> Strictly ONE Message Matching Active Style ──
-    const allCats = getAllCategoriesWithCommands();
-    const totalCommands = allCats.reduce((acc, c) => acc + c.commands.length, 0);
-
-    // Style 4 / Button Mode OFF -> Strictly ONE Plain-Text Categorized Menu message (never dual-dispatched)
-    if (!btnCfg.enabled || btnCfg.style === '4') {
-        const fullMenuText = buildMainCyberMenuText(pushname, prefix, totalCommands, brand);
-        await sendSinglePlainMenu(sock, chatId, fullMenuText, message, {
-            preferVideo: mediaMode !== 'image' && Boolean(menuVideo),
-            sessionNumber: sessionNum,
-        });
-        return;
-    }
-
-    const interactiveCardText = buildInteractiveMenuCardText(brand);
-
-    const categoryTapButtons = allCats.slice(0, 10).map((cat) => {
-        const cleanLabel = cat.title
-            .replace(/\s*MENU\s*/i, ' ')
-            .replace(/\s*\(Owner Only\)/i, '')
-            .replace(/\s+/g, ' ')
-            .trim();
-        return {
-            id: `${prefix}help ${cat.key}`,
-            text: `${cat.emoji} ${cleanLabel}`.slice(0, 24),
-        };
-    });
-
-    const categoryRows = allCats.map((cat) => ({
-        id: `${prefix}help ${cat.key}`,
-        title: `${cat.emoji} ${cat.title.replace(/\s*\(Owner Only\)/i, '')}`.slice(0, 24),
-        description: cat.prompt || `${cat.commands.length} command${cat.commands.length === 1 ? '' : 's'}`,
-    }));
-
-    const sections = [
-        {
-            title: 'Main & Owner Categories',
-            rows: categoryRows.slice(0, 8),
-        },
-    ];
-    if (categoryRows.length > 8) {
-        sections.push({
-            title: 'More Categories',
-            rows: categoryRows.slice(8),
-        });
-    }
-
-    // Style 5: Rich Multi-Card Swipeable Carousel (1 single interactive carouselMessage showcasing Video + Image!)
-    if (btnCfg.style === '5') {
-        const mediaInfo = menuMediaService.getMenuMediaInfo(sessionNum);
-        const includeLeadVideo = Boolean(menuVideo) && mediaMode !== 'image';
-        const cards = [];
-
-        if (includeLeadVideo) {
-            cards.push({
-                title: `${brand.botName} • Featured`,
-                subtitle: `${brand.ownerName} • ${totalCommands} Commands`,
-                video: menuVideo,
-                body: interactiveCardText,
-                footer: brand.poweredCaption,
-                buttons: allCats.slice(0, 3).map((cat) => ({
-                    id: `${prefix}help ${cat.key}`,
-                    text: `${cat.emoji} ${cat.title.replace(/\s*MENU\s*/i, '').replace(/\s*\(Owner Only\)/i, '').trim()}`.slice(0, 24),
-                })),
-            });
-        }
-
-        const catSliceStart = includeLeadVideo ? 3 : 0;
-        const remainingCats = allCats.slice(catSliceStart);
-        for (let i = 0; i < remainingCats.length && cards.length < 9; i += 3) {
-            const slice = remainingCats.slice(i, i + 3);
-            cards.push({
-                title: cards.length === 0 ? `${brand.botName} • Command Menu` : `${brand.botName} • Categories`,
-                subtitle: `${allCats.length} Categories • ${totalCommands} Commands`,
-                image: menuImage || undefined,
-                body: slice.map((c) => `• *${c.emoji} ${c.title.replace(/\s*\(Owner Only\)/i, '')}* (${c.commands.length})`).join('\n'),
-                footer: brand.poweredCaption,
-                buttons: slice.map((cat) => ({
-                    id: `${prefix}help ${cat.key}`,
-                    text: `${cat.emoji} ${cat.title.replace(/\s*MENU\s*/i, '').replace(/\s*\(Owner Only\)/i, '').trim()}`.slice(0, 24),
-                })),
-            });
-        }
-
-        if (cards.length < 10) {
-            cards.push({
-                title: '✨ Meta Rich Sheets',
-                subtitle: 'Image, Video, Table & Code',
-                image: menuImage || undefined,
-                body: `Open full Meta showcase (${mediaInfo.hasCustomVideo || mediaInfo.hasDefaultVideo ? 'Video + Image' : 'Image'}) or formatted code/data sheets.`,
-                footer: brand.poweredCaption,
-                buttons: [
-                    { id: `${prefix}metamenu`, text: '✨ Meta Showcase' },
-                    { id: `${prefix}richsheet`, text: '📊 Rich Sheet' },
-                    { id: `${prefix}codesheet`, text: '💻 Code Sheet' },
-                ],
-            });
-        }
-
-        await sendRichMenu(
-            sock,
-            chatId,
-            {
-                title: `${brand.botName} • Command Menu`,
-                subtitle: interactiveCardText,
-                image: menuImage || undefined,
-                video: includeLeadVideo ? menuVideo : undefined,
-                mediaMode,
-                bodyText: interactiveCardText,
-                cards,
-                footer: brand.poweredCaption,
-            },
-            { quoted: message }
-        );
-        return;
-    }
-
-    // Style 1, 2, 3, 6 -> 1 single message
-    const cleanupMainLoader = btnCfg.style === '6'
-        ? await playTypewriterLoader(sock, chatId, {
-            title: `${brand.botName} • Command Menu`,
-            subtitle: `Loading ${allCats.length} categories (${totalCommands} commands)…`,
-            kind: 'rich',
-            quoted: message,
-        })
-        : async () => {};
-    try {
         await sendButtonMessage(
             sock,
             chatId,
@@ -646,30 +420,76 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
                 video: menuVideo || undefined,
                 preferVideo: preferSingleVideo,
                 mediaMode,
-                text: interactiveCardText,
-                compactText: interactiveCardText,
+                title: `${catEmoji} ${catTitle}`,
+                subtitle: `${cmds.length} commands • ${brand.ownerName}`,
+                text: compactCategoryPrompt,
+                compactText: compactCategoryPrompt,
                 footer: brand.poweredCaption,
-                title: `${brand.botName} • Command Menu`,
-                subtitle: `${brand.ownerName} • ${allCats.length} Categories`,
-                menuTitle: (btnCfg.style === '2' || btnCfg.style === '6') ? 'Select Category' : 'Menu',
-                richMenuTitle: '✨ Browse Categories',
-                sectionTitle: 'Command Categories',
-                buttons: categoryTapButtons,
-                ...((btnCfg.style === '2' || btnCfg.style === '6') ? { sections } : {}),
+                sections: categorySections,
+                menuTitle: 'Open Commands',
+                buttonText: 'Open Commands',
+                sectionTitle: catTitle.slice(0, 24),
                 _skipAutoCaption: true,
             },
             { quoted: message }
         );
-    } finally {
-        await cleanupMainLoader();
+        return;
     }
+
+    // ── 2. Full Categorized Main Menu (.menu / .help) -> Selector Drawer Only ──
+    const allCats = getAllCategoriesWithCommands();
+    const totalCommands = allCats.reduce((acc, c) => acc + c.commands.length, 0);
+    const interactiveCardText = buildInteractiveMenuCardText(brand);
+
+    const categoryRows = allCats.map((cat) => ({
+        id: `${prefix}help ${cat.key}`,
+        title: `${cat.emoji} ${cat.title.replace(/\s*\(Owner Only\)/i, '')}`.slice(0, 24),
+        description: `${cat.commands.length} command${cat.commands.length === 1 ? '' : 's'} — ${cat.prompt || 'Open category'}`.slice(0, 72),
+    }));
+
+    const sections = [
+        {
+            title: 'Main & Owner',
+            rows: categoryRows.slice(0, 8),
+        },
+    ];
+    if (categoryRows.length > 8) {
+        sections.push({
+            title: 'More Categories',
+            rows: categoryRows.slice(8),
+        });
+    }
+
+    await sendButtonMessage(
+        sock,
+        chatId,
+        {
+            forceButtons: true,
+            singleMessage: true,
+            image: menuImage || undefined,
+            video: menuVideo || undefined,
+            preferVideo: preferSingleVideo,
+            mediaMode,
+            text: interactiveCardText,
+            compactText: interactiveCardText,
+            footer: brand.poweredCaption,
+            title: `${brand.botName} • Selector Menu`,
+            subtitle: `${allCats.length} Categories • ${totalCommands} Commands`,
+            menuTitle: 'Select Category',
+            buttonText: 'Select Category',
+            sectionTitle: 'Command Categories',
+            sections,
+            _skipAutoCaption: true,
+        },
+        { quoted: message }
+    );
 }
 
 bot(
     {
         command: ['help', 'menu', 'bot', 'list', 'allmenu'],
         menuCommands: ['menu', 'help'],
-        description: 'Show bot command menu in your single active button/text style',
+        description: 'Open the Selector command menu',
         category: 'general',
     },
     async (sock, chatId, message, args) => {

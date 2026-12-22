@@ -9,7 +9,6 @@
  */
 
 const { bot } = require('../lib/pluginLoader');
-const { loadConfig } = require('../lib/config');
 const { getBotBranding } = require('../lib/brandingCaption');
 const menuMediaService = require('../lib/menuMediaService');
 const { sendRichMenu, sendRichSheet, playTypewriterLoader, formatTableBlock } = require('../lib/richMenuHelper');
@@ -53,7 +52,6 @@ bot(
         await menuMediaService.restoreCustomMenuMediaFromSupabase(sessionNum).catch(() => {});
 
         const prefix = extractPrefix(message);
-        const cfg = loadConfig(sessionNum);
         const brand = getBotBranding(sessionNum);
         const mediaInfo = menuMediaService.getMenuMediaInfo(sessionNum);
         const menuImage = menuMediaService.getMenuImageBuffer(sessionNum);
@@ -61,28 +59,19 @@ bot(
         const allCats = getAllCategoriesWithCommands();
         const totalCmds = allCats.reduce((acc, c) => acc + c.commands.length, 0);
 
-        const activeStyleMap = {
-            '1': 'Native Flow (1)',
-            '2': 'List Drawer (2)',
-            '3': 'Reply Pills (3)',
-            '4': 'Plain Text (4)',
-            '5': 'Rich Carousel (5)',
-            '6': 'Rich Msg Buttons (6)',
-        };
-
         const overviewTable = formatTableBlock([
             ['Setting', 'Active Value'],
             ['Bot Name', brand.botName],
             ['Owner', brand.ownerName],
-            ['Button Style', activeStyleMap[String(cfg.BUTTON_STYLE || '1')] || 'Style 1'],
+            ['Menu Theme', 'Selector Menu (single_select)'],
             ['Media Mode', mediaInfo.mediaMode.toUpperCase()],
             ['Commands', `${totalCmds} (${allCats.length} cats)`],
         ]);
 
         const sampleCode = [
-            `# Quick Style & Branding Commands`,
-            `${prefix}bset 5          # Rich Carousel (Video + Image)`,
-            `${prefix}bset 6          # Rich Msg Buttons`,
+            `# Quick Navigation & Branding Commands`,
+            `${prefix}menu            # Unified Selector Menu`,
+            `${prefix}yts             # Native Flow Song Search`,
             `${prefix}codesheet js console.log("${brand.botName}")`,
             `${prefix}settings        # Web Branding & Media Studio`,
         ].join('\n');
@@ -95,12 +84,12 @@ bot(
                 title: `${brand.botName} • Video Banner`,
                 subtitle: `${brand.ownerName} • Interactive Hub`,
                 video: menuVideo,
-                body: brand.menuCaption || `Live Meta-style showcase with your configured Video & Image banners.`,
+                body: brand.menuCaption || `Live showcase with your configured Video & Image banners.`,
                 footer: brand.poweredCaption || brand.caption,
                 buttons: [
-                    { id: `${prefix}menu`, text: '📋 Command Menu' },
-                    { id: `${prefix}bset 5`, text: '🎠 Style 5 Carousel' },
-                    { id: `${prefix}bset 6`, text: '✨ Style 6 Rich' },
+                    { id: `${prefix}menu`, text: '📋 Selector Menu' },
+                    { id: `${prefix}yts`, text: '🎵 Search Music' },
+                    { id: `${prefix}codesheet`, text: '💻 Code Sheet' },
                 ],
             });
         }
@@ -217,13 +206,12 @@ bot(
         }
 
         const customTopic = args.join(' ').trim();
-        const cfg = loadConfig(sessionNum);
         const tableRows = [
             ['Property', 'Status', 'Detail'],
             ['Identity', brand.botName, brand.ownerName],
             ['Image Asset', mediaInfo.hasCustomImage ? 'Custom' : 'Default', formatBytes(mediaInfo.imageSize || mediaInfo.defaultImageSize)],
             ['Video Asset', mediaInfo.hasCustomVideo ? 'Custom' : 'Default', formatBytes(mediaInfo.videoSize || mediaInfo.defaultVideoSize)],
-            ['Media Mode', mediaInfo.mediaMode.toUpperCase(), `Style ${cfg.BUTTON_STYLE || '1'}`],
+            ['Media Mode', mediaInfo.mediaMode.toUpperCase(), 'Selector Menu'],
         ];
 
         const snippetCode = [

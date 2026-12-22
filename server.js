@@ -103,7 +103,15 @@ const settingsAuthService = require('./lib/settingsAuthService');
 const cronService = require('./lib/cronService');
 const { loadConfig, saveConfig, restoreSessionSettingsFromSupabase } = require('./lib/config');
 const { jidNormalizedUser } = require('baileys');
-const { sendButtonMessage } = require('./lib/buttonHelper');
+const { sendButtonMessage, runWithSessionContext } = require('./lib/buttonHelper');
+const {
+    setRuntimeBaseUrl,
+    getFlowInputStatus,
+    getWhatsAppFlowJsonSchema,
+    getPopupSessionState,
+    consumePopupSession,
+} = require('./lib/flowInputHelper');
+const { pluginMap } = require('./lib/pluginLoader');
 const voipService = require('./lib/voipService');
 const menuMediaService = require('./lib/menuMediaService');
 const predictionService = require('./lib/prediction/service');
@@ -181,6 +189,7 @@ app.use((req, res, next) => {
         const detectedBase = `${forwardedProto}://${reqHost}`;
         settingsAuthService.setDetectedPublicBaseUrl(detectedBase);
         cronService.setCronPublicBaseUrl(detectedBase);
+        setRuntimeBaseUrl(detectedBase);
     }
 
     if (isSettingsApi) {
@@ -1927,6 +1936,8 @@ app.get('/api/health', async (req, res) => {
         supabaseHost: cloudSync.dbHost || simStats.supabaseHost || '',
         simDatabaseConnected: Boolean(simStats.connected),
         predictionEngine: predictionService.getHealthTelemetry(),
+        predictionStorageMode: typeof predictionDb.getStorageMode === 'function' ? predictionDb.getStorageMode() : 'unknown',
+        flowInputConfigured: getFlowInputStatus().configured,
         timestamp: new Date().toISOString()
     });
 });
@@ -3439,15 +3450,14 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
             }
         } catch (_) {}
 
-        const resolvedButtonStyle = cfg.BUTTONMODE === 'off'
-            ? '4'
-            : (['1', '2', '3', '4', '5', '6'].includes(String(cfg.BUTTON_STYLE || '').trim()) ? String(cfg.BUTTON_STYLE).trim() : '1');
+        const flowInputStatus = getFlowInputStatus();
 
         return res.json({
             success: true,
             cleanNumber,
             connected: isConnected,
             profile,
+            flowInput: flowInputStatus,
             botSettings: {
                 prefix: typeof cfg.PREFIX === 'string' && cfg.PREFIX.length > 0 ? cfg.PREFIX : '.',
                 alwaysOnline: cfg.ALWAYSONLINE === 'true',
@@ -3456,8 +3466,8 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
                 antiCall: ['off', 'decline', 'block', 'custom'].includes(String(cfg.ANTICALL || '').toLowerCase())
                     ? String(cfg.ANTICALL).toLowerCase()
                     : 'custom',
-                buttonMode: cfg.BUTTONMODE !== 'off',
-                buttonStyle: resolvedButtonStyle,
+                buttonMode: true,
+                buttonStyle: '2',
                 callAutoRecord: String(cfg.CALL_AUTO_RECORD ?? 'true').toLowerCase() !== 'false',
                 videoCallUseSavedAudio: String(cfg.VIDEO_CALL_USE_SAVED_AUDIO ?? 'false').toLowerCase() === 'true',
             },
@@ -3495,6 +3505,203 @@ app.get('/api/settings/state', requireSettingsAuth, async (req, res) => {
             success: false,
             error: err?.message || 'Failed to load settings state.',
         });
+    }
+});
+
+app.get('/api/settings/flow-schema', requireSettingsAuth, (_req, res) => {
+    try {
+        return res.json({
+            success: true,
+            status: getFlowInputStatus(),
+            schema: getWhatsAppFlowJsonSchema(),
+        });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            error: err?.message || 'Failed to generate WhatsApp Flow schema.',
+        });
+    }
+});
+
+// ── Zero-Secret Built-In WhatsApp Popup Input Endpoints ──────────────────
+const flowPopupRateBuckets = new Map();
+function checkFlowPopupRateLimit(req, bucketName, maxPerMinute) {
+    const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+    const key = `${bucketName}:${ip}`;
+    const now = Date.now();
+    const windowMs = 60_000;
+    const prev = flowPopupRateBuckets.get(key) || [];
+    const fresh = prev.filter((ts) => now - ts < windowMs);
+    if (fresh.length >= maxPerMinute) {
+        flowPopupRateBuckets.set(key, fresh);
+        return false;
+    }
+    fresh.push(now);
+    flowPopupRateBuckets.set(key, fresh);
+    if (flowPopupRateBuckets.size > 1000) {
+        for (const [k, arr] of flowPopupRateBuckets.entries()) {
+            if (!arr.length || now - arr[arr.length - 1] > windowMs) {
+                flowPopupRateBuckets.delete(k);
+            }
+        }
+    }
+    return true;
+}
+
+app.get('/api/flow-input/session', (req, res) => {
+    if (!checkFlowPopupRateLimit(req, 'session', 45)) {
+        return res.status(429).json({
+            success: false,
+            reason: 'rate_limited',
+            error: 'Too many requests. Please wait a moment and try again.',
+        });
+    }
+    const token = String(req.query.t || req.query.token || '').trim();
+    if (!token) {
+        return res.status(400).json({
+            success: false,
+            reason: 'missing_token',
+            error: 'Missing popup link token. Send the command again in WhatsApp.',
+        });
+    }
+    const state = getPopupSessionState(token);
+    if (!state.ok) {
+        return res.status(state.reason === 'already_used' ? 409 : 404).json({
+            success: false,
+            reason: state.reason,
+            error: state.message,
+        });
+    }
+    return res.json({
+        success: true,
+        session: state.session,
+    });
+});
+
+app.post('/api/flow-input/submit', async (req, res) => {
+    if (!checkFlowPopupRateLimit(req, 'submit', 20)) {
+        return res.status(429).json({
+            success: false,
+            reason: 'rate_limited',
+            error: 'Too many submissions. Please wait a moment and try again.',
+        });
+    }
+    try {
+        const body = req.body || {};
+        const token = String(body.token || body.t || '').trim();
+        const rawInput = body.input ?? body.query ?? '';
+        const consumed = consumePopupSession(token, rawInput);
+        if (!consumed.ok) {
+            return res.status(consumed.status || 400).json({
+                success: false,
+                reason: consumed.reason,
+                error: consumed.error,
+            });
+        }
+
+        const { record, query } = consumed;
+        const activeNums = sessionManager?.getActiveSessions ? sessionManager.getActiveSessions() : [];
+        const targetSessionNum = record.sessionNumber || activeNums[0] || '';
+        const sock = sessionManager?.getActiveSocket
+            ? (sessionManager.getActiveSocket(targetSessionNum) || (activeNums[0] ? sessionManager.getActiveSocket(activeNums[0]) : null))
+            : null;
+
+        if (!sock || !sock.user?.id) {
+            record.used = false;
+            return res.status(503).json({
+                success: false,
+                reason: 'bot_offline',
+                error: 'The WhatsApp bot session is reconnecting right now. Please try again in a few seconds.',
+            });
+        }
+
+        const pluginEntry = pluginMap.get(String(record.command || '').toLowerCase());
+        if (!pluginEntry || typeof pluginEntry.handler !== 'function') {
+            return res.status(404).json({
+                success: false,
+                reason: 'command_unavailable',
+                error: `Command .${record.command} is currently unavailable.`,
+            });
+        }
+
+        const isGroup = String(record.chatJid || '').endsWith('@g.us');
+        const fullCommandText = `${record.prefix}${record.command} ${query}`;
+        const args = query.split(/\s+/).filter(Boolean);
+        const syntheticMsg = {
+            key: {
+                remoteJid: record.chatJid,
+                fromMe: false,
+                id: `zfl_${Date.now()}_${record.nonce.slice(0, 6)}`,
+                ...(isGroup && record.senderJid ? { participant: record.senderJid } : {}),
+            },
+            message: {
+                conversation: fullCommandText,
+                extendedTextMessage: {
+                    text: fullCommandText,
+                    ...(record.quotedKey
+                        ? {
+                            contextInfo: {
+                                stanzaId: record.quotedKey.id,
+                                participant: record.quotedKey.participant || record.chatJid,
+                            },
+                        }
+                        : {}),
+                },
+            },
+            pushName: 'User',
+            messageTimestamp: Math.floor(Date.now() / 1000),
+        };
+
+        // Respond instantly to the popup UI and dispatch the media plugin directly into WhatsApp chat
+        const botPhoneDigits = String(targetSessionNum || record.botPhone || '').replace(/\D/g, '');
+        res.status(200).json({
+            success: true,
+            dispatched: true,
+            command: record.command,
+            query,
+            botPhone: botPhoneDigits,
+            message: `Sending "${query}" straight to your WhatsApp chat now.`,
+        });
+
+        setImmediate(() => {
+            runWithSessionContext(targetSessionNum || sock._sessionNumber || null, async () => {
+                try {
+                    await pluginEntry.handler(
+                        sock,
+                        record.chatJid,
+                        syntheticMsg,
+                        args,
+                        query,
+                        {
+                            userMessage: fullCommandText,
+                            rawText: fullCommandText,
+                            args,
+                            query,
+                            sender: record.senderJid || record.chatJid,
+                            sessionNumber: targetSessionNum || sock._sessionNumber || null,
+                            fromFlowPopup: true,
+                        }
+                    );
+                } catch (dispatchErr) {
+                    console.error(`[flowInput] Dispatch error for ${record.command}:`, dispatchErr?.message || dispatchErr);
+                    await sock.sendMessage(
+                        record.chatJid,
+                        {
+                            text: `Could not complete *${record.prefix}${record.command}* for "${query}": ${dispatchErr?.message || 'Unexpected error.'}`,
+                            _skipInteractiveUpgrade: true,
+                        },
+                        record.quotedKey ? { quoted: syntheticMsg } : undefined
+                    ).catch(() => {});
+                }
+            });
+        });
+    } catch (err) {
+        if (!res.headersSent) {
+            return res.status(500).json({
+                success: false,
+                error: err?.message || 'Failed to submit popup input.',
+            });
+        }
     }
 });
 
@@ -3546,22 +3753,9 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
             }
             cfg.ANTICALL = antiCall;
         }
-        if (body.buttonStyle !== undefined) {
-            const style = String(body.buttonStyle).trim();
-            if (!['1', '2', '3', '4', '5', '6'].includes(style)) {
-                return res.status(400).json({ success: false, error: 'Invalid menu button style (expected 1-6).' });
-            }
-            cfg.BUTTON_STYLE = style;
-            cfg.BUTTONMODE = style === '4' ? 'off' : 'on';
-        } else if (body.buttonMode !== undefined) {
-            const enabled = Boolean(body.buttonMode);
-            cfg.BUTTONMODE = enabled ? 'on' : 'off';
-            if (!enabled) {
-                cfg.BUTTON_STYLE = '4';
-            } else if (!['1', '2', '3', '5', '6'].includes(String(cfg.BUTTON_STYLE || ''))) {
-                cfg.BUTTON_STYLE = '1';
-            }
-        }
+        // Unified Selector-Only Menu architecture: always keep selector drawer active
+        cfg.BUTTONMODE = 'on';
+        cfg.BUTTON_STYLE = '2';
 
         const bInput = (body.branding && typeof body.branding === 'object') ? body.branding : body;
         if (bInput.botName !== undefined) {
@@ -3627,12 +3821,9 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
             }
         }
 
-        const savedButtonStyle = cfg.BUTTONMODE === 'off'
-            ? '4'
-            : (['1', '2', '3', '4', '5', '6'].includes(String(cfg.BUTTON_STYLE || '').trim()) ? String(cfg.BUTTON_STYLE).trim() : '1');
-
         return res.json({
             success: true,
+            flowInput: getFlowInputStatus(),
             botSettings: {
                 prefix: typeof cfg.PREFIX === 'string' && cfg.PREFIX.length > 0 ? cfg.PREFIX : '.',
                 alwaysOnline: cfg.ALWAYSONLINE === 'true',
@@ -3641,8 +3832,8 @@ app.post('/api/settings/config', requireSettingsAuth, async (req, res) => {
                 antiCall: ['off', 'decline', 'block', 'custom'].includes(String(cfg.ANTICALL || '').toLowerCase())
                     ? String(cfg.ANTICALL).toLowerCase()
                     : 'custom',
-                buttonMode: cfg.BUTTONMODE !== 'off',
-                buttonStyle: savedButtonStyle,
+                buttonMode: true,
+                buttonStyle: '2',
                 callAutoRecord: String(cfg.CALL_AUTO_RECORD ?? 'true').toLowerCase() !== 'false',
                 videoCallUseSavedAudio: String(cfg.VIDEO_CALL_USE_SAVED_AUDIO ?? 'false').toLowerCase() === 'true',
             },

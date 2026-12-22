@@ -1,6 +1,7 @@
 // Interactive YouTube Search & Audio/Video Selector (.yts, .ytsearch)
 const { sendYtsSearchMenu, sendYtsFormatPrompt } = require('../lib/ytPariApi');
 const { sendButtonMessage } = require('../lib/buttonHelper');
+const { sendFlowInputPrompt } = require('../lib/flowInputHelper');
 const { bot } = require('../lib/pluginLoader');
 
 function getRawCommandText(message) {
@@ -34,14 +35,18 @@ async function ytsCommand(sock, chatId, message, args, query) {
             text.split(/\s+/).slice(1).join(' ').trim();
 
         if (!searchQuery) {
-            return await sendButtonMessage(sock, chatId, {
-                text: `🔍 *YouTube Search*\n\nPlease enter a song or video name to search on YouTube!\n\nExample: \`.yts Alan Walker Faded\``,
+            return await sendFlowInputPrompt(sock, chatId, {
+                command: 'yts',
+                headerTitle: 'YouTube Search',
+                heading: 'Search YouTube',
+                description: 'Type the song or video name below and tap Submit to view results.',
+                bodyText: 'Tap *Enter Song Name* below to open the popup and search YouTube directly in this chat.',
+                ctaLabel: 'Enter Song Name',
+                fieldLabel: 'Song Name',
+                helperText: 'e.g. Alan Walker Faded',
+                submitLabel: 'Search Now',
+                example: 'Alan Walker Faded',
                 footer: 'Powered By ZAID LTD.',
-                menuTitle: 'Menu',
-                buttons: [
-                    { id: '.help download', text: '📥 Download Menu' },
-                    { id: '.menu', text: '📋 Main Menu' }
-                ]
             }, message);
         }
 

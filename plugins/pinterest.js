@@ -2,6 +2,7 @@
 
 const { getPinterestVideo, isValidPinterestUrl } = require('../lib/pinterestDownloader');
 const { getLang } = require('../lib/lang');
+const { sendFlowInputPrompt } = require('../lib/flowInputHelper');
 
 async function pinterestCommand(sock, chatId, message) {
     try {
@@ -18,9 +19,19 @@ async function pinterestCommand(sock, chatId, message) {
         }
 
         if (!url) {
-            return await sock.sendMessage(chatId, {
-                text: getLang(sock).pinterest_no_url
-            });
+            return await sendFlowInputPrompt(sock, chatId, {
+                command: 'pinterest',
+                headerTitle: 'Pinterest Downloader',
+                heading: 'Enter Pinterest Link',
+                description: 'Paste a Pinterest pin URL below to download the video.',
+                bodyText: 'Tap *Enter Pin Link* below to open the popup and download Pinterest media.',
+                ctaLabel: 'Enter Pin Link',
+                fieldLabel: 'Pinterest URL',
+                helperText: 'https://pinterest.com/pin/...',
+                submitLabel: 'Download',
+                example: 'https://pin.it/...',
+                footer: 'Powered By ZAID LTD.',
+            }, message);
         }
 
         if (!isValidPinterestUrl(url)) {

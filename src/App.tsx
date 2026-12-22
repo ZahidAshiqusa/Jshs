@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import SettingsPage from './SettingsPage';
 import SignalsPage from './SignalsPage';
+import FlowInputPage from './FlowInputPage';
 
 type ThemeMode = 'light' | 'dark';
 type CommandCategory = 'all' | 'albums' | 'sim' | 'calls' | 'owner' | 'signals';
@@ -432,6 +433,7 @@ export function App() {
 
   const [currentPath, setCurrentPath] = useState<string>(() => {
     if (typeof window === 'undefined') return '/';
+    if (window.location.pathname.startsWith('/flow-input')) return '/flow-input';
     if (window.location.pathname.startsWith('/settings')) return '/settings';
     if (window.location.pathname.startsWith('/signals')) return '/signals';
     return '/';
@@ -486,7 +488,8 @@ export function App() {
   useEffect(() => {
     const onPopState = () => {
       const p = window.location.pathname;
-      if (p.startsWith('/settings')) setCurrentPath('/settings');
+      if (p.startsWith('/flow-input')) setCurrentPath('/flow-input');
+      else if (p.startsWith('/settings')) setCurrentPath('/settings');
       else if (p.startsWith('/signals')) setCurrentPath('/signals');
       else setCurrentPath('/');
       setMobileMenuOpen(false);
@@ -683,6 +686,14 @@ export function App() {
   }, [commandFilter, commandQuery]);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+
+  if (currentPath === '/flow-input') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <FlowInputPage theme={theme} onToggleTheme={toggleTheme} />
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">

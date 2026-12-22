@@ -2,17 +2,23 @@
 const { sendYtSelectionMenu } = require('../lib/ytPariApi');
 const { getLang } = require('../lib/lang');
 const { sendButtonMessage } = require('../lib/buttonHelper');
+const { sendFlowInputPrompt } = require('../lib/flowInputHelper');
 const { bot } = require('../lib/pluginLoader');
 
 async function ytplayCommand(sock, chatId, query, message) {
     if (!query) {
-        return await sendButtonMessage(sock, chatId, {
-            text: `🎬 *${getLang(sock).dl_no_youtube || 'Please enter a YouTube query or URL!'}*\n\nExample: \`.ytplay Faded\``,
+        return await sendFlowInputPrompt(sock, chatId, {
+            command: 'ytplay',
+            headerTitle: 'YouTube Play',
+            heading: 'YouTube Play',
+            description: 'Enter a song or video name to choose Audio or Video quality.',
+            bodyText: 'Tap *Enter Song Name* below to open the popup and pick your format.',
+            ctaLabel: 'Enter Song Name',
+            fieldLabel: 'Song Name or URL',
+            helperText: 'e.g. Faded',
+            submitLabel: 'Continue',
+            example: 'Faded',
             footer: 'Powered By ZAID LTD.',
-            buttons: [
-                { id: '.help download', text: '📥 Download Menu' },
-                { id: '.menu', text: '📋 Main Menu' }
-            ]
         }, message);
     }
 

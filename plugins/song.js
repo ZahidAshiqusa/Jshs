@@ -2,6 +2,7 @@
 const { executeYtDownload } = require('../lib/ytPariApi');
 const { getLang } = require('../lib/lang');
 const { sendButtonMessage } = require('../lib/buttonHelper');
+const { sendFlowInputPrompt } = require('../lib/flowInputHelper');
 const { bot } = require('../lib/pluginLoader');
 
 function getRawCommandText(message) {
@@ -35,14 +36,18 @@ async function songCommand(sock, chatId, message, args, query) {
             text.split(/\s+/).slice(1).join(' ').trim();
 
         if (!searchQuery) {
-            return await sendButtonMessage(sock, chatId, {
-                text: `🎵 *${getLang(sock).dl_no_song || 'Please provide a song name or YouTube URL!'}*\n\nExample: \`.play Alan Walker Faded\``,
+            return await sendFlowInputPrompt(sock, chatId, {
+                command: 'play',
+                headerTitle: 'Play Song MP3',
+                heading: 'Play Song',
+                description: 'Type the song name or paste a YouTube link to download MP3 audio.',
+                bodyText: 'Tap *Enter Song Name* below to open the popup and receive your song in this chat.',
+                ctaLabel: 'Enter Song Name',
+                fieldLabel: 'Song Name',
+                helperText: 'e.g. Alan Walker Faded',
+                submitLabel: 'Send Song',
+                example: 'Alan Walker Faded',
                 footer: 'Powered By ZAID LTD.',
-                menuTitle: 'Menu',
-                buttons: [
-                    { id: '.help download', text: '📥 Download Menu' },
-                    { id: '.menu', text: '📋 Main Menu' }
-                ]
             }, message);
         }
 
