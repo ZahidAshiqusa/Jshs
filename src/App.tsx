@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import SettingsPage from './SettingsPage';
+import SignalsPage from './SignalsPage';
 
 type ThemeMode = 'light' | 'dark';
 type CommandCategory = 'all' | 'albums' | 'sim' | 'calls' | 'owner';
@@ -159,6 +160,62 @@ const COMMANDS: CommandEntry[] = [
     access: 'Owner / Sudo',
     description: 'Stops active presence tracking for a single target or clears all watched numbers for the session.',
     example: '.trace stop all',
+  },
+  {
+    cmd: '.deploy',
+    category: 'owner',
+    categoryLabel: 'Web Deploy',
+    access: 'Public (Owner Approval)',
+    description: 'Pick a saved website template, enter your website name, duplicate to owner GitHub, and deploy to Vercel.',
+    example: '.deploy',
+  },
+  {
+    cmd: '.templates',
+    category: 'owner',
+    categoryLabel: 'Web Deploy',
+    access: 'Public',
+    description: 'Lists saved website templates available for cloning and automatic Vercel deployment.',
+    example: '.templates',
+  },
+  {
+    cmd: '.approve <id>',
+    category: 'owner',
+    categoryLabel: 'Web Deploy',
+    access: 'Owner / Sudo',
+    description: 'Approves a pending website deployment request and starts GitHub + Vercel deployment.',
+    example: '.approve WD1042',
+  },
+  {
+    cmd: '.reject <id>',
+    category: 'owner',
+    categoryLabel: 'Web Deploy',
+    access: 'Owner / Sudo',
+    description: 'Rejects a pending website deployment request and notifies the requester.',
+    example: '.reject WD1042',
+  },
+  {
+    cmd: '.cv',
+    category: 'albums',
+    categoryLabel: 'CV Builder',
+    access: 'Public',
+    description: 'Opens swipeable CV style preview cards, asks details one by one with Skip/Next buttons, and returns a print-ready A4 PDF.',
+    example: '.cv',
+  },
+  {
+    cmd: '.cvstyles',
+    category: 'albums',
+    categoryLabel: 'CV Builder',
+    access: 'Public',
+    description: 'Lists all built-in and ZIP-imported CV layouts available in the bot.',
+    example: '.cvstyles',
+  },
+  {
+    cmd: '.outfits',
+    category: 'owner',
+    categoryLabel: 'Web Deploy',
+    access: 'Public',
+    description: 'Launches the Outfits Store setup wizard (Website Name, Location, Admin Login) and deploys live to GitHub and Vercel with custom loading branding.',
+    example: '.outfits',
   },
 ];
 
@@ -399,6 +456,7 @@ export function App() {
   const [currentPath, setCurrentPath] = useState<string>(() => {
     if (typeof window === 'undefined') return '/';
     if (window.location.pathname.startsWith('/settings')) return '/settings';
+    if (window.location.pathname.startsWith('/signals')) return '/signals';
     return '/';
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -432,6 +490,7 @@ export function App() {
   const [healthError, setHealthError] = useState<string | null>(null);
 
   const isSettings = currentPath === '/settings';
+  const isSignals = currentPath === '/signals';
 
   useEffect(() => {
     const root = document.documentElement;
@@ -451,6 +510,7 @@ export function App() {
     const onPopState = () => {
       const p = window.location.pathname;
       if (p.startsWith('/settings')) setCurrentPath('/settings');
+      else if (p.startsWith('/signals')) setCurrentPath('/signals');
       else setCurrentPath('/');
       setMobileMenuOpen(false);
     };
@@ -668,6 +728,18 @@ export function App() {
             {/* Zone 2: 4 concise single-line links */}
             <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[var(--ink-secondary)]">
               <a
+                href="/signals"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/signals');
+                }}
+                className={`hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0 ${
+                  isSignals ? 'text-[var(--ink-primary)] font-semibold' : ''
+                }`}
+              >
+                Signals
+              </a>
+              <a
                 href="#pair"
                 onClick={(e) => {
                   e.preventDefault();
@@ -696,16 +768,6 @@ export function App() {
                 className="hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0"
               >
                 Commands
-              </a>
-              <a
-                href="#status"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate('/', '#status');
-                }}
-                className="hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0"
-              >
-                Status
               </a>
             </nav>
 
@@ -759,6 +821,18 @@ export function App() {
                 transition={{ duration: 0.14 }}
                 className="md:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 flex items-center justify-between gap-4 overflow-x-auto"
               >
+                <a
+                  href="/signals"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/signals');
+                  }}
+                  className={`text-sm font-medium whitespace-nowrap shrink-0 py-1 ${
+                    isSignals ? 'text-[var(--ink-primary)] font-semibold' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  Signals
+                </a>
                 {['pair', 'capabilities', 'commands', 'status'].map((section) => (
                   <a
                     key={section}
@@ -778,7 +852,9 @@ export function App() {
         </header>
 
         <main className="flex-1 w-full">
-          {isSettings ? (
+          {isSignals ? (
+            <SignalsPage />
+          ) : isSettings ? (
             <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
               <SettingsPage
                 token={settingsToken}
@@ -879,6 +955,9 @@ export function App() {
                                 Normalized target: +{previewNormalized}
                               </p>
                             )}
+                            <p className="text-xs text-[var(--ink-muted)]">
+                              Authorized WhatsApp number only: <span className="font-mono tabular-nums">+923299931199</span>
+                            </p>
                           </div>
 
                           <button
@@ -1298,6 +1377,16 @@ export function App() {
               <span>Powered By Zaid LTD.</span>
             </div>
             <div className="flex items-center gap-6">
+              <a
+                href="/signals"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/signals');
+                }}
+                className="hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap"
+              >
+                Signals
+              </a>
               <a
                 href="#pair"
                 onClick={(e) => {

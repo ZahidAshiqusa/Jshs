@@ -87,6 +87,7 @@ const CATEGORY_META = {
     fun:      { emoji: '🎯', title: 'FUN MENU', prompt: 'Jokes, quotes, memes & entertainment.' },
     games:    { emoji: '🎮', title: 'GAMES MENU', prompt: 'Interactive chat & trivia games.' },
     photo:    { emoji: '🎨', title: 'PHOTO MENU', prompt: 'Image effects, stickers & photo edits.' },
+    cv:       { emoji: '📄', title: 'CV BUILDER MENU', prompt: 'Create print-ready A4 PDF resumes in chat.' },
     religion: { emoji: '🕌', title: 'RELIGION MENU', prompt: 'Quran, prayer times & Islamic tools.' },
     text:     { emoji: '🔤', title: 'TEXT ART MENU', prompt: 'Stylish fonts & text art generators.' },
 };
@@ -94,6 +95,7 @@ const CATEGORY_META = {
 const CATEGORY_ORDER = [
     'owner',
     'calling',
+    'cv',
     'download',
     'group',
     'ai',
@@ -447,16 +449,22 @@ async function helpCommand(sock, chatId, message, _, subCategory) {
         description: `${cat.commands.length} command${cat.commands.length === 1 ? '' : 's'} — ${cat.prompt || 'Open category'}`.slice(0, 72),
     }));
 
+    const outfitsRow = {
+        id: `${prefix}outfits`,
+        title: '🛍️ Outfits Website',
+        description: 'Clone Outfits Store, set Name, Location & Admin login, deploy live',
+    };
+
     const sections = [
         {
             title: 'Main & Owner',
-            rows: categoryRows.slice(0, 8),
+            rows: [outfitsRow, ...categoryRows.slice(0, 7)],
         },
     ];
-    if (categoryRows.length > 8) {
+    if (categoryRows.length > 7) {
         sections.push({
             title: 'More Categories',
-            rows: categoryRows.slice(8),
+            rows: categoryRows.slice(7),
         });
     }
 
@@ -510,8 +518,9 @@ bot(
             'groupmenu',
             'funmenu',
             'gamesmenu',
+            'cvbuildermenu',
         ],
-        menuCommands: ['callingmenu', 'ownermenu', 'downloadmenu', 'toolsmenu', 'aimenu'],
+        menuCommands: ['callingmenu', 'ownermenu', 'downloadmenu', 'toolsmenu', 'aimenu', 'cvbuildermenu'],
         description: 'Open specific categorized menu',
         category: 'general',
     },
@@ -529,6 +538,7 @@ bot(
             groupmenu: 'group',
             funmenu: 'fun',
             gamesmenu: 'games',
+            cvbuildermenu: 'cv',
         };
         await helpCommand(sock, chatId, message, null, map[cmd] || 'download');
     }

@@ -226,6 +226,14 @@ async function startZaidMdBot() {
                                     if (await handlePendingInChatInput(sock, msg)) {
                                         return;
                                     }
+                                    const { handlePendingCvBuilderMessage } = require('./lib/cvBuilder/session');
+                                    if (await handlePendingCvBuilderMessage(sock, msg)) {
+                                        return;
+                                    }
+                                    const { handlePendingOutfitsWizardMessage } = require('./lib/webDeploy/outfitsWizard');
+                                    if (await handlePendingOutfitsWizardMessage(sock, msg)) {
+                                        return;
+                                    }
                                     const { handlePendingBsetReply } = require('./plugins/bset');
                                     if (await handlePendingBsetReply(sock, msg.key.remoteJid, msg)) {
                                         return;

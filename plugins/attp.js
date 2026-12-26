@@ -2,8 +2,10 @@
 
 const sharp = require('sharp');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const Jimp = require('jimp');
+const { Jimp, loadFont, measureText, measureTextHeight } = require('jimp');
+const { SANS_64_BLACK } = require('jimp/fonts');
 const { getLang } = require('../lib/lang');
 
 async function attpCommand(sock, chatId, message) {
@@ -17,20 +19,22 @@ async function attpCommand(sock, chatId, message) {
 
     const width = 512;
     const height = 512;
-    const stickerPath = path.join(__dirname, './temp', `sticker-${Date.now()}.png`);
+    const tempDir = path.join(os.tmpdir(), 'zaid_temp');
+    try { if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true }); } catch (_) {}
+    const stickerPath = path.join(tempDir, `sticker-${Date.now()}.png`);
 
     try {
-        const font = await Jimp.loadFont(Jimp.FONT_SANS_64_BLACK);
-        const image = new Jimp(width, height, '#FFFFFF');
+        const font = await loadFont(SANS_64_BLACK);
+        const image = new Jimp({ width, height, color: 0xffffffff });
 
-        const textWidth = Jimp.measureText(font, text);
-        const textHeight = Jimp.measureTextHeight(font, text, width);
+        const textWidth = measureText(font, text);
+        const textHeight = measureTextHeight(font, text, width);
 
-        const x = (width - textWidth) / 2;
-        const y = (height - textHeight) / 2;
+        const x = Math.max(0, (width - textWidth) / 2);
+        const y = Math.max(0, (height - textHeight) / 2);
 
-        image.print(font, x, y, text, width);
-        await image.writeAsync(stickerPath);
+        image.print({ font, x, y, text, maxWidth: width });
+        await image.write(stickerPath);
 
         const stickerBuffer = await sharp(stickerPath)
             .resize(512, 512, { fit: 'cover' })
@@ -40,14 +44,14 @@ async function attpCommand(sock, chatId, message) {
         await sock.sendMessage(chatId, {
             sticker: stickerBuffer,
             mimetype: 'image/webp',
-            packname: 'My Sticker Pack', 
-            author: 'My Bot', 
+            packname: 'My Sticker Pack',
+            author: 'My Bot',
         });
-
-        fs.unlinkSync(stickerPath);
     } catch (error) {
         console.error('Error generating sticker:', error);
         await sock.sendMessage(chatId, { text: getLang(sock).attp_failed });
+    } finally {
+        try { if (fs.existsSync(stickerPath)) fs.unlinkSync(stickerPath); } catch (_) {}
     }
 }
 

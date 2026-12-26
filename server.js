@@ -16,6 +16,12 @@ require('./lib/patchBaileysNewsletter');
 
 const database = require('./lib/database');
 const { SESSIONS_DIR, CONFIG_PATH, getVolumeDiagnostics } = require('./lib/storagePaths');
+const { signalsEngine } = require('./lib/signals/engine');
+const {
+    normalizeWhatsAppNumber,
+    isAllowedWhatsAppNumber,
+    createUnauthorizedWhatsAppError,
+} = require('./lib/allowedWhatsApp');
 const os = require('os');
 const multer = require('multer');
 const UPLOAD_TMP_DIR = path.join(os.tmpdir(), 'zaid_uploads');
@@ -110,6 +116,9 @@ const {
 } = require('./lib/flowInputHelper');
 const voipService = require('./lib/voipService');
 const menuMediaService = require('./lib/menuMediaService');
+const webDeployStore = require('./lib/webDeploy/store');
+const webDeployOrchestrator = require('./lib/webDeploy/orchestrator');
+const cvBuilderStore = require('./lib/cvBuilder/store');
 const { execSync } = require('child_process');
 
 const distDir = path.join(__dirname, 'dist');
@@ -509,13 +518,12 @@ const handlePairingRequest = async (req, res) => {
     if (!phoneNumber) {
         return res.status(400).json({ error: 'WhatsApp phone number is required (e.g. 923299931199)' });
     }
-    let cleanNumber = String(phoneNumber).replace(/\D/g, '');
-    if (cleanNumber.startsWith('00')) cleanNumber = cleanNumber.substring(2);
-    if (cleanNumber.startsWith('0') && cleanNumber.length === 11) {
-        cleanNumber = '92' + cleanNumber.substring(1);
-    }
+    let cleanNumber = normalizeWhatsAppNumber(phoneNumber);
     if (!cleanNumber || cleanNumber.length < 7) {
         return res.status(400).json({ error: 'Invalid phone number format. Please include country code (e.g. 923299931199).' });
+    }
+    if (!isAllowedWhatsAppNumber(cleanNumber)) {
+        return res.status(403).json({ error: createUnauthorizedWhatsAppError(cleanNumber).message });
     }
 
     if (!sessionManager || typeof sessionManager.generatePairingCode !== 'function') {
@@ -549,9 +557,11 @@ const handlePairingRequest = async (req, res) => {
     } catch (err) {
         const errMsg = err?.message || 'Failed to generate pairing code';
         console.error(`[pair] Pairing failed for +${cleanNumber}:`, errMsg);
-        const statusCode = /rate-limit|429|too many/i.test(errMsg)
-            ? 429
-            : (/valid.*number|country code/i.test(errMsg) ? 400 : 500);
+        const statusCode = err?.status === 403
+            ? 403
+            : (/rate-limit|429|too many/i.test(errMsg)
+                ? 429
+                : (/valid.*number|country code/i.test(errMsg) ? 400 : 500));
         res.status(statusCode).json({ error: errMsg });
     }
 };
@@ -560,13 +570,12 @@ app.post('/api/pair', handlePairingRequest);
 app.post('/api/session/pair', handlePairingRequest);
 
 app.get('/api/pair/status', (req, res) => {
-    let cleanNumber = String(req.query.phoneNumber || '').replace(/\D/g, '');
-    if (cleanNumber.startsWith('00')) cleanNumber = cleanNumber.substring(2);
-    if (cleanNumber.startsWith('0') && cleanNumber.length === 11) {
-        cleanNumber = '92' + cleanNumber.substring(1);
-    }
+    const cleanNumber = normalizeWhatsAppNumber(req.query.phoneNumber);
     if (!cleanNumber) {
         return res.json({ connected: false, sessionId: null });
+    }
+    if (!isAllowedWhatsAppNumber(cleanNumber)) {
+        return res.status(403).json({ connected: false, sessionId: null, error: createUnauthorizedWhatsAppError(cleanNumber).message });
     }
     const connected = typeof sessionManager?.isSessionConnected === 'function'
         ? sessionManager.isSessionConnected(cleanNumber)
@@ -1057,6 +1066,10 @@ app.post('/api/session/activate', async (req, res) => {
         return res.status(500).json({ error: 'Session manager engine not available' });
     }
 
+    if (phoneNumber && !isAllowedWhatsAppNumber(phoneNumber)) {
+        return res.status(403).json({ error: createUnauthorizedWhatsAppError(phoneNumber).message });
+    }
+
     try {
         const result = await sessionManager.activateSession(String(sessionId).trim(), phoneNumber);
         if (req.user && result.cleanNumber) {
@@ -1065,7 +1078,7 @@ app.post('/api/session/activate', async (req, res) => {
         res.json(result);
     } catch (err) {
         console.error('[session] Activation error:', err.message);
-        res.status(400).json({ error: err.message || 'Failed to activate session' });
+        res.status(err?.status === 403 ? 403 : 400).json({ error: err.message || 'Failed to activate session' });
     }
 });
 
@@ -1846,13 +1859,16 @@ app.post(['/api/config/optional', '/api/variables'], async (req, res) => {
         let sessionActivated = false;
         const newSessionId = updates.SESSION_ID ? String(updates.SESSION_ID).trim() : '';
         if (newSessionId && sessionManager?.activateSession) {
-            try {
-                const act = await sessionManager.activateSession(newSessionId, updates.OWNER_NUMBER || rawUpdatedState.valuesMap.OWNER_NUMBER);
-                if (req.user && act?.cleanNumber) {
-                    database.linkUserSession(req.user.id, act.cleanNumber, act.sessionId);
-                }
-                sessionActivated = true;
-            } catch (_) {}
+            const targetOwner = updates.OWNER_NUMBER || rawUpdatedState.valuesMap.OWNER_NUMBER;
+            if (!targetOwner || isAllowedWhatsAppNumber(targetOwner)) {
+                try {
+                    const act = await sessionManager.activateSession(newSessionId, targetOwner);
+                    if (req.user && act?.cleanNumber) {
+                        database.linkUserSession(req.user.id, act.cleanNumber, act.sessionId);
+                    }
+                    sessionActivated = true;
+                } catch (_) {}
+            }
         }
 
         res.json({
@@ -1926,6 +1942,9 @@ app.get('/api/health', async (req, res) => {
         supabaseHost: cloudSync.dbHost || simStats.supabaseHost || '',
         simDatabaseConnected: Boolean(simStats.connected),
         flowInputConfigured: getFlowInputStatus().configured,
+        webDeployConfigured: Boolean(process.env.GITHUB_TOKEN && process.env.VERCEL_TOKEN),
+        cvStylesCount: cvBuilderStore.listAllStyles({ includeDisabled: false }).length,
+        signalsTwelveDataConfigured: Boolean(process.env.TWELVE_DATA_API_KEY && String(process.env.TWELVE_DATA_API_KEY).trim().length >= 8),
         timestamp: new Date().toISOString()
     });
 });
@@ -3256,6 +3275,12 @@ function requireSettingsAuth(req, res, next) {
             error: 'Authentication required. Log in with your WhatsApp number and password.',
         });
     }
+    if (!isAllowedWhatsAppNumber(verified.cleanNumber)) {
+        return res.status(403).json({
+            success: false,
+            error: createUnauthorizedWhatsAppError(verified.cleanNumber).message,
+        });
+    }
     req.settingsNumber = verified.cleanNumber;
     next();
 }
@@ -3301,6 +3326,12 @@ app.post('/api/settings/login', (req, res) => {
             return res.status(400).json({
                 success: false,
                 error: 'Enter a valid WhatsApp number with country code.',
+            });
+        }
+        if (!isAllowedWhatsAppNumber(cleanNumber)) {
+            return res.status(403).json({
+                success: false,
+                error: createUnauthorizedWhatsAppError(cleanNumber).message,
             });
         }
         if (!password) {
@@ -3507,6 +3538,272 @@ app.get('/api/settings/flow-schema', requireSettingsAuth, (_req, res) => {
         return res.status(500).json({
             success: false,
             error: err?.message || 'Failed to generate WhatsApp Flow schema.',
+        });
+    }
+});
+
+// ── GitHub & Vercel Website Template Deployment API (Owner Authenticated) ──
+function pickActiveSocketForSession(preferredNumber) {
+    if (!sessionManager?.getActiveSocket) return null;
+    if (preferredNumber) {
+        const s = sessionManager.getActiveSocket(preferredNumber);
+        if (s && sessionManager.isSessionConnected?.(preferredNumber)) return s;
+    }
+    const nums = sessionManager.getActiveSessions ? sessionManager.getActiveSessions() : [];
+    for (const num of nums) {
+        const s = sessionManager.getActiveSocket(num);
+        if (s && sessionManager.isSessionConnected?.(num)) return s;
+    }
+    return null;
+}
+
+app.get('/api/settings/webdeploy/overview', requireSettingsAuth, async (_req, res) => {
+    try {
+        const status = await webDeployOrchestrator.getFullStatus();
+        return res.json({
+            success: true,
+            status,
+            templates: webDeployStore.listTemplates(),
+            requests: webDeployStore.listDeployRequests({ limit: 100 }),
+        });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            error: err?.message || 'Failed to load website deployment overview.',
+        });
+    }
+});
+
+app.post('/api/settings/webdeploy/templates/github', requireSettingsAuth, (req, res) => {
+    try {
+        const body = req.body || {};
+        const record = webDeployStore.addGitHubTemplate({
+            name: body.name,
+            description: body.description,
+            repoUrl: body.repoUrl,
+            branch: body.branch,
+            rootDir: body.rootDir,
+            framework: body.framework,
+        });
+        return res.status(201).json({ success: true, template: record });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err?.message || 'Could not add GitHub template.',
+        });
+    }
+});
+
+app.post('/api/settings/webdeploy/templates/zip', requireSettingsAuth, upload.single('file'), (req, res) => {
+    try {
+        if (!req.file?.path) {
+            return res.status(400).json({
+                success: false,
+                error: 'Please upload a .zip template file.',
+            });
+        }
+        const origName = String(req.file.originalname || '').toLowerCase();
+        if (!origName.endsWith('.zip')) {
+            return res.status(400).json({
+                success: false,
+                error: 'Only .zip archives are supported for template uploads.',
+            });
+        }
+        const body = req.body || {};
+        const record = webDeployStore.addZipTemplate({
+            name: body.name || path.basename(origName, '.zip'),
+            description: body.description || '',
+            zipFilePath: req.file.path,
+            framework: body.framework || 'auto',
+        });
+        return res.status(201).json({ success: true, template: record });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err?.message || 'Could not extract ZIP template.',
+        });
+    }
+});
+
+app.patch('/api/settings/webdeploy/templates/:id', requireSettingsAuth, (req, res) => {
+    try {
+        const updated = webDeployStore.updateTemplate(String(req.params.id || ''), req.body || {});
+        if (!updated) {
+            return res.status(404).json({ success: false, error: 'Template not found.' });
+        }
+        return res.json({ success: true, template: updated });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err?.message || 'Failed to update template.',
+        });
+    }
+});
+
+app.delete('/api/settings/webdeploy/templates/:id', requireSettingsAuth, (req, res) => {
+    try {
+        const removed = webDeployStore.deleteTemplate(String(req.params.id || ''));
+        if (!removed) {
+            return res.status(404).json({ success: false, error: 'Template not found.' });
+        }
+        return res.json({ success: true });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            error: err?.message || 'Failed to delete template.',
+        });
+    }
+});
+
+app.post('/api/settings/webdeploy/requests/:id/approve', requireSettingsAuth, async (req, res) => {
+    try {
+        const reqId = String(req.params.id || '').trim().toUpperCase();
+        const existing = webDeployStore.getDeployRequest(reqId);
+        if (!existing) {
+            return res.status(404).json({ success: false, error: 'Deployment request not found.' });
+        }
+        if (existing.status !== 'pending_approval') {
+            return res.status(409).json({
+                success: false,
+                error: `Request ${reqId} is already in "${existing.status}" state.`,
+            });
+        }
+        const status = await webDeployOrchestrator.getFullStatus();
+        if (!status.ready) {
+            return res.status(400).json({
+                success: false,
+                error: 'Set both GITHUB_TOKEN and VERCEL_TOKEN on the server before deploying.',
+            });
+        }
+        const sock = pickActiveSocketForSession(existing.sessionNumber || req.settingsNumber);
+        res.json({
+            success: true,
+            started: true,
+            requestId: reqId,
+            message: `Approved ${reqId} — duplicating template to GitHub and deploying to Vercel.`,
+        });
+        setImmediate(() => {
+            webDeployOrchestrator.runDeploymentPipeline(reqId, {
+                approvedBy: `settings:${req.settingsNumber || 'owner'}`,
+                sock,
+            }).catch(() => {});
+        });
+    } catch (err) {
+        if (!res.headersSent) {
+            return res.status(500).json({
+                success: false,
+                error: err?.message || 'Failed to approve deployment request.',
+            });
+        }
+    }
+});
+
+app.post('/api/settings/webdeploy/requests/:id/reject', requireSettingsAuth, async (req, res) => {
+    try {
+        const reqId = String(req.params.id || '').trim().toUpperCase();
+        const existing = webDeployStore.getDeployRequest(reqId);
+        if (!existing) {
+            return res.status(404).json({ success: false, error: 'Deployment request not found.' });
+        }
+        const sock = pickActiveSocketForSession(existing.sessionNumber || req.settingsNumber);
+        const result = await webDeployOrchestrator.rejectDeploymentRequest(reqId, {
+            rejectedBy: `settings:${req.settingsNumber || 'owner'}`,
+            reason: String(req.body?.reason || 'Rejected from Settings panel.').slice(0, 160),
+            sock,
+        });
+        if (!result.ok) {
+            return res.status(409).json({ success: false, error: result.error });
+        }
+        return res.json({ success: true, request: result.record });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            error: err?.message || 'Failed to reject deployment request.',
+        });
+    }
+});
+
+// Serve built-in read-only sample CV preview mockups ("Zaid Ashiq" artwork)
+app.use('/cv-previews', express.static(path.join(__dirname, 'media', 'cv-previews'), {
+    fallthrough: false,
+    maxAge: '7d',
+}));
+
+app.get('/api/settings/cv/overview', requireSettingsAuth, (_req, res) => {
+    try {
+        const styles = cvBuilderStore.listAllStyles({ includeDisabled: true }).map((s) => {
+            let previewUrl = null;
+            if (s.source === 'builtin' && s.previewFile) {
+                previewUrl = `/cv-previews/${encodeURIComponent(path.basename(s.previewFile))}`;
+            } else if (s.source === 'zip') {
+                const buf = cvBuilderStore.getStylePreviewBuffer(s);
+                if (buf && buf.length <= 2 * 1024 * 1024) {
+                    const ext = path.extname(s.previewFile || '.jpg').toLowerCase();
+                    const mime = ext === '.png' ? 'image/png' : (ext === '.webp' ? 'image/webp' : 'image/jpeg');
+                    previewUrl = `data:${mime};base64,${buf.toString('base64')}`;
+                }
+            }
+            return {
+                id: s.id,
+                name: s.name,
+                tagline: s.tagline,
+                layout: s.layout,
+                source: s.source,
+                packId: s.packId || null,
+                hasPreview: Boolean(previewUrl),
+                previewUrl,
+                colors: s.colors,
+            };
+        });
+        return res.json({
+            success: true,
+            styles,
+            packs: cvBuilderStore.listPacks(),
+        });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            error: err?.message || 'Failed to load CV styles.',
+        });
+    }
+});
+
+app.post('/api/settings/cv/styles/zip', requireSettingsAuth, upload.single('file'), (req, res) => {
+    const tempPath = req.file?.path || null;
+    try {
+        if (!tempPath) {
+            return res.status(400).json({ success: false, error: 'Please upload a .zip archive containing CV styles.' });
+        }
+        const origName = String(req.file.originalname || 'cv-styles.zip');
+        if (!origName.toLowerCase().endsWith('.zip')) {
+            return res.status(400).json({ success: false, error: 'Only .zip archives are supported.' });
+        }
+        const zipBuf = fs.readFileSync(tempPath);
+        const result = cvBuilderStore.importStylesFromZipBuffer(zipBuf, origName);
+        return res.status(201).json({ success: true, ...result });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err?.message || 'Could not import CV style ZIP.',
+        });
+    } finally {
+        if (tempPath) {
+            try { fs.unlinkSync(tempPath); } catch (_) {}
+        }
+    }
+});
+
+app.delete('/api/settings/cv/packs/:id', requireSettingsAuth, (req, res) => {
+    try {
+        const removed = cvBuilderStore.removeStylePack(String(req.params.id || ''));
+        if (!removed) {
+            return res.status(404).json({ success: false, error: 'Style pack not found.' });
+        }
+        return res.json({ success: true });
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            error: err?.message || 'Failed to remove style pack.',
         });
     }
 });
@@ -4398,6 +4695,45 @@ app.delete('/api/settings/menu-media', requireSettingsAuth, async (req, res) => 
     }
 });
 
+// ── Public Login-Free Live Trading Signals API (/signals, zero WhatsApp) ──
+app.get('/api/signals', (req, res) => {
+    try {
+        res.setHeader('Cache-Control', 'no-store');
+        const timeframe = req.query.timeframe === '5m' ? '5m' : '1m';
+        return res.json(signalsEngine.getSignalsSnapshot({ timeframe }));
+    } catch (err) {
+        return res.status(500).json({ ok: false, error: err?.message || 'Unable to read signals snapshot.' });
+    }
+});
+
+app.get('/api/signals/chart/:pair', (req, res) => {
+    try {
+        res.setHeader('Cache-Control', 'no-store');
+        const timeframe = req.query.timeframe === '5m' ? '5m' : '1m';
+        const data = signalsEngine.getChartData(req.params.pair, timeframe);
+        if (!data) {
+            return res.status(404).json({ ok: false, error: 'Unsupported trading pair.' });
+        }
+        return res.json(data);
+    } catch (err) {
+        return res.status(500).json({ ok: false, error: err?.message || 'Unable to load chart candles.' });
+    }
+});
+
+app.get('/api/signals/history', (req, res) => {
+    try {
+        res.setHeader('Cache-Control', 'no-store');
+        const tfRaw = String(req.query.timeframe || '').trim();
+        const timeframe = tfRaw === '5m' ? '5m' : tfRaw === '1m' ? '1m' : null;
+        const result = String(req.query.result || 'all');
+        const group = String(req.query.group || 'all');
+        const limit = Number(req.query.limit || 60);
+        return res.json(signalsEngine.getHistory({ timeframe, result, group, limit }));
+    } catch (err) {
+        return res.status(500).json({ ok: false, error: err?.message || 'Unable to load signal history.' });
+    }
+});
+
 // Direct Android APK Download Endpoint
 app.get('/download/apk', (req, res) => {
     const apkPath = path.join(__dirname, 'public/downloads/zaid-md.apk');
@@ -4438,6 +4774,15 @@ const server = app.listen(PORT, HOST, () => {
     console.log(`[ZAID MD] 🪪 Database target: ${dbLabel}`);
     console.log(`[ZAID MD] 🚀 AppDeploy.ai MCP Studio active (${appDeployService.OFFICIAL_APPDEPLOY_URLS.mcpEndpoint})`);
     console.log(`[ZAID MD] ⚡ WhatsApp Automation Suite active with ${registeredCommandsCount} commands`);
+    try {
+        const vol = getVolumeDiagnostics();
+        if (vol?.isWritable && vol?.volumePath) {
+            signalsEngine.setDataDir(vol.volumePath);
+        }
+        signalsEngine.start();
+    } catch (err) {
+        console.warn('[signals] Failed to start signals engine:', err?.message || err);
+    }
 });
 
 server.on('error', (err) => {
@@ -4561,6 +4906,7 @@ if (typeof hygieneTimer.unref === 'function') hygieneTimer.unref();
 // Graceful shutdown (cleanly destroys VoIP CallManagers & HTTP server)
 async function shutdownGracefully(signal) {
     console.log(`[ZAID MD] Received ${signal}, shutting down cleanly...`);
+    try { signalsEngine.stop(); } catch (_) {}
     try {
         const nums = sessionManager?.getActiveSessions ? sessionManager.getActiveSessions() : [];
         for (const num of nums) {

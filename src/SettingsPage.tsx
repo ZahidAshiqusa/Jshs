@@ -9,7 +9,9 @@ import {
   Download,
   Eye,
   EyeOff,
+  FileText,
   Film,
+  Globe,
   Image as ImageIcon,
   Loader2,
   Lock,
@@ -37,7 +39,10 @@ import {
   VolumeX,
 } from 'lucide-react';
 
-type StudioTab = 'overview' | 'branding' | 'calls' | 'privacy';
+import WebDeploySettings from './WebDeploySettings';
+import CvStylesSettings from './CvStylesSettings';
+
+type StudioTab = 'overview' | 'branding' | 'calls' | 'privacy' | 'templates' | 'cv';
 
 interface BotSettingsState {
   prefix: string;
@@ -433,6 +438,8 @@ const NAV_ITEMS: Array<{ id: StudioTab; label: string; desc: string; icon: typeo
   { id: 'branding', label: 'Branding & Media', desc: 'Name, image & video', icon: Sparkles },
   { id: 'calls', label: 'Live Call Studio', desc: 'Swap media & record', icon: PhoneCall },
   { id: 'privacy', label: 'Privacy & Account', desc: 'Profile, cron & session', icon: Shield },
+  { id: 'templates', label: 'Templates & Deploy', desc: 'GitHub repos & Vercel', icon: Globe },
+  { id: 'cv', label: 'CV Styles', desc: 'Album cards & ZIP packs', icon: FileText },
 ];
 
 export default function SettingsPage({
@@ -1590,6 +1597,9 @@ export default function SettingsPage({
                     className="w-full h-11 pl-10 pr-4 studio-well rounded-xl text-sm font-mono text-[#141413] dark:text-[#F2F2EE] placeholder:text-[#8E8E86] dark:placeholder:text-[#6B6E73] focus:outline-none focus:border-emerald-500/80 transition-colors"
                   />
                 </div>
+                <p className="text-xs text-[#6E6E68] dark:text-[#8C8C86]">
+                  Restricted to authorized owner number <span className="font-mono tabular-nums">+923299931199</span>.
+                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -3221,6 +3231,32 @@ export default function SettingsPage({
                   <Notice msg={wipeMessage} />
                 </div>
               </div>
+            </motion.div>
+          )}
+
+          {activeTab === 'templates' && (
+            <motion.div
+              key="tab-templates"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
+              <WebDeploySettings token={token} />
+            </motion.div>
+          )}
+
+          {activeTab === 'cv' && (
+            <motion.div
+              key="tab-cv"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
+              <CvStylesSettings token={token} />
             </motion.div>
           )}
           </AnimatePresence>
