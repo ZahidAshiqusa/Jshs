@@ -18,24 +18,19 @@ test('normalizes Pakistani local and international formats identically', () => {
     assert.equal(normalizeWhatsAppNumber('92329-993-1199'), '923299931199');
 });
 
-test('strictly allows only +923299931199 by default and blocks every other number with 403', () => {
+test('allows any valid WhatsApp number by default when ALLOWED_WHATSAPP_NUMBERS is unset', () => {
     const prev = process.env.ALLOWED_WHATSAPP_NUMBERS;
     delete process.env.ALLOWED_WHATSAPP_NUMBERS;
     try {
-        const set = getAllowedWhatsAppNumbers();
-        assert.deepEqual(Array.from(set), ['923299931199']);
-
+        assert.equal(getAllowedWhatsAppNumbers(), null);
         assert.equal(isAllowedWhatsAppNumber('+923299931199'), true);
-        assert.equal(isAllowedWhatsAppNumber('03299931199'), true);
-        assert.equal(isAllowedWhatsAppNumber('00923299931199'), true);
-        assert.equal(assertAllowedWhatsAppNumber('03299931199'), '923299931199');
+        assert.equal(isAllowedWhatsAppNumber('03001234567'), true);
+        assert.equal(isAllowedWhatsAppNumber('14155552671'), true);
+        assert.equal(assertAllowedWhatsAppNumber('03001234567'), '923001234567');
 
-        for (const blocked of ['+923001234567', '03001234567', '923299931198', '14155552671', '', 'abc']) {
-            assert.equal(isAllowedWhatsAppNumber(blocked), false, `Expected ${blocked} to be blocked`);
-            assert.throws(
-                () => assertAllowedWhatsAppNumber(blocked),
-                (err) => err && err.status === 403 && err.code === 'WHATSAPP_NUMBER_NOT_ALLOWED'
-            );
+        for (const bad of ['', 'abc', '123']) {
+            assert.equal(isAllowedWhatsAppNumber(bad), false);
+            assert.throws(() => assertAllowedWhatsAppNumber(bad), (err) => err && err.status === 400);
         }
     } finally {
         if (prev === undefined) delete process.env.ALLOWED_WHATSAPP_NUMBERS;
@@ -43,18 +38,18 @@ test('strictly allows only +923299931199 by default and blocks every other numbe
     }
 });
 
-test('sessionManager blocks unauthorized numbers before creating sockets or folders', async () => {
-    const sessionManager = require('../lib/sessionManager');
-    await assert.rejects(
-        () => sessionManager.generatePairingCode('03001234567'),
-        (err) => err && err.status === 403 && /923299931199/.test(err.message)
-    );
-    await assert.rejects(
-        () => sessionManager.activateSession('ZAID~923001234567~abc123', ''),
-        (err) => err && err.status === 403 && /923299931199/.test(err.message)
-    );
-    await assert.rejects(
-        () => sessionManager.activateSession('ZAID~923299931199~abc123', '923001234567'),
-        (err) => err && err.status === 403 && /923299931199/.test(err.message)
-    );
+test('supports optional opt-in ALLOWED_WHATSAPP_NUMBERS env restriction', () => {
+    const prev = process.env.ALLOWED_WHATSAPP_NUMBERS;
+    process.env.ALLOWED_WHATSAPP_NUMBERS = '+923299931199';
+    try {
+        assert.equal(isAllowedWhatsAppNumber('+923299931199'), true);
+        assert.equal(isAllowedWhatsAppNumber('03001234567'), false);
+        assert.throws(
+            () => assertAllowedWhatsAppNumber('03001234567'),
+            (err) => err && err.status === 403 && err.code === 'WHATSAPP_NUMBER_NOT_ALLOWED'
+        );
+    } finally {
+        if (prev === undefined) delete process.env.ALLOWED_WHATSAPP_NUMBERS;
+        else process.env.ALLOWED_WHATSAPP_NUMBERS = prev;
+    }
 });

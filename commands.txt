@@ -1,0 +1,430 @@
+================================================================================
+ZAID MD — COMPLETE BOT COMMANDS LIST
+Total Registered Commands: 375
+Total Categories: 16
+Default Prefix: .
+Generated: 2027-01-02T05:56:48.890Z
+================================================================================
+
+[ AI ] (11)
+--------------------------------------------------------------------------------
+.aiart                 - Generate AI art
+.aisong                - Generate AI music — just describe the song you want
+.appdeploy             - Generate multi-file AI web apps & deploy via AppDeploy.ai MCP (@Deploy Create a modern ecommerce website)
+.dalle                 - Generate AI image
+.deepseek              - Chat with DeepSeek AI
+.flux                  - Generate AI image
+.gemini                - Chat with Google Gemini
+.gpt                   - Chat with ChatGPT
+.imagine               - Generate AI image
+.suno                  - Generate AI music — just describe the song you want
+.veo3                  - Generate AI video
+
+[ BAILEYS ] (6)
+--------------------------------------------------------------------------------
+.baileysstyle          - Send fresh Baileys 7.4.0 and classic/legacy interactive message styles
+.bstyle                - Send fresh Baileys 7.4.0 and classic/legacy interactive message styles
+.legacymsg             - Send fresh Baileys 7.4.0 and classic/legacy interactive message styles
+.notice                - Send WhatsApp service-style notices, limit sharing, disappearing, chat theme, or announcement cards
+.service               - Send WhatsApp service-style notices, limit sharing, disappearing, chat theme, or announcement cards
+.sysnotice             - Send WhatsApp service-style notices, limit sharing, disappearing, chat theme, or announcement cards
+
+[ CALLING ] (6)
+--------------------------------------------------------------------------------
+.acall                 - Make an owner-only WhatsApp voice call using replied audio/video or media URL
+.anticall              - Configure Anti-Call (ON/OFF, Reject Calls, or Answer with Single Custom Audio)
+.audiocall             - Make an owner-only WhatsApp voice call using replied audio/video or media URL
+.call                  - Make an owner-only WhatsApp voice call using replied audio/video or media URL
+.ccallmedia            - Save or update single Custom Call Answer Audio (reply to media or 2-minute capture)
+.changecallmedia       - Save or update single Custom Call Answer Audio (reply to media or 2-minute capture)
+
+[ CV ] (9)
+--------------------------------------------------------------------------------
+.cv                    - Open CV Builder Menu with swipeable style cards and A4 PDF export
+.cvbuilder             - Open CV Builder Menu with swipeable style cards and A4 PDF export
+.cvimport              - Owner only: Reply to a CV Builder ZIP file to import all styles
+.cvmenu                - Open CV Builder Menu with swipeable style cards and A4 PDF export
+.cvstyles              - List all available built-in and ZIP-imported CV styles
+.importcvzip           - Owner only: Reply to a CV Builder ZIP file to import all styles
+.resume                - Open CV Builder Menu with swipeable style cards and A4 PDF export
+.resumebuilder         - Open CV Builder Menu with swipeable style cards and A4 PDF export
+.resumestyles          - List all available built-in and ZIP-imported CV styles
+
+[ DOWNLOAD ] (38)
+--------------------------------------------------------------------------------
+.apkmirror             - Search APKMirror for APK releases
+.apksearch             - Search APKMirror for APK releases
+.facebook              - Download Facebook video
+.fb                    - Download Facebook video
+.ig                    - Download Instagram media
+.insta                 - Download Instagram media
+.instagram             - Download Instagram media
+.mp3                   - Download YouTube song directly in MP3 format
+.music                 - Download YouTube song directly in MP3 format
+.pin                   - Download Pinterest image
+.pinterest             - Download Pinterest image
+.play                  - Download YouTube song directly in MP3 format
+.playaudio             - Download YouTube audio directly in MP3 format
+.reddit                - Download Reddit video or image
+.sc                    - Download Snapchat media
+.snap                  - Download Snapchat media
+.snapchat              - Download Snapchat media
+.song                  - Download YouTube song directly in MP3 format
+.tiktok                - Download TikTok video
+.tt                    - Download TikTok video
+.tw                    - Download Twitter/X media
+.twit                  - Download Twitter/X media
+.twitter               - Download Twitter/X media
+.video                 - Download YouTube video directly in MP4 format
+.wall                  - Get a random wallpaper
+.wallpaper             - Get a random wallpaper
+.x                     - Download Twitter/X media
+.xnxx                  - Search videos as swipeable thumbnail album with Audio MP3 and Video MP4 buttons
+.xnxx_dl               - Internal callback for .xnxx album Audio/Video buttons [hidden]
+.xnxxsearch            - Search videos as swipeable thumbnail album with Audio MP3 and Video MP4 buttons
+.ytdl                  - Internal callback for interactive YouTube Audio/Video selection [hidden]
+.ytmp3                 - Download YouTube song directly in MP3 format
+.ytmp4                 - Download YouTube video directly in MP4 format
+.ytplay                - Play YouTube audio/video with interactive quality buttons
+.yts                   - Search YouTube songs and choose Audio or Video via Menu selector
+.yts_pick              - Internal callback after selecting a YouTube result from .yts Menu [hidden]
+.ytsearch              - Search YouTube songs and choose Audio or Video via Menu selector
+.ytv                   - Download YouTube video directly in MP4 format
+
+[ FUN ] (15)
+--------------------------------------------------------------------------------
+.8ball                 - Magic 8-ball answer
+.character             - Show anime character match
+.compliment            - Get a compliment
+.crush                 - Show anime character match
+.fact                  - Get a random fact
+.flirt                 - Send a flirty message
+.goodnight             - Send a goodnight message
+.insult                - Get an insult
+.joke                  - Get a random joke
+.meme                  - Get a random meme
+.quote                 - Get a random quote
+.ship                  - Ship two people
+.simp                  - Simp rate meter
+.stupid                - Stupid rate meter
+.wasted                - Create a wasted image
+
+[ GAMES ] (14)
+--------------------------------------------------------------------------------
+.answer                - Answer trivia question [hidden]
+.dare                  - Get a dare challenge
+.endquiz               - End the current quiz
+.guess                 - Guess a letter in Hangman [hidden]
+.hangman               - Play Hangman
+.move                  - Make a move in Tic Tac Toe [hidden]
+.qa                    - Answer a quiz question [hidden]
+.quiz                  - Start a quiz
+.surrender             - Surrender in Tic Tac Toe [hidden]
+.tictactoe             - Play Tic Tac Toe
+.trivia                - Start a trivia game
+.truth                 - Get a truth question
+.ttt                   - Play Tic Tac Toe
+.wcg                   - Play the Word Chain Game — reply with a word starting with the last letter of the previous one
+
+[ GENERAL ] (44)
+--------------------------------------------------------------------------------
+.aimenu                - Open specific categorized menu
+.alive                 - Check if bot is online
+.allmenu               - Open the Selector command menu
+.bot                   - Open the Selector command menu
+.bset                  - View unified Selector-Only menu theme status
+.bsettings             - View unified Selector-Only menu theme status
+.buttonset             - View unified Selector-Only menu theme status
+.callingmenu           - Open specific categorized menu
+.callmenu              - Open specific categorized menu
+.cvbuildermenu         - Open specific categorized menu
+.dlmenu                - Open specific categorized menu
+.downloadmenu          - Open specific categorized menu
+.funmenu               - Open specific categorized menu
+.gamesmenu             - Open specific categorized menu
+.getpp                 - Get a user profile picture
+.gif                   - gif command
+.git                   - Get bot source code link
+.github                - Get bot source code link
+.groupjid              - Get current group JID
+.groupmenu             - Open specific categorized menu
+.help                  - Open the Selector command menu
+.jid                   - Get current group JID
+.list                  - Open the Selector command menu
+.menu                  - Open the Selector command menu
+.metabot               - Open Meta-style Video, Image, Table & Code Sheet showcase carousel
+.metamenu              - Open Meta-style Video, Image, Table & Code Sheet showcase carousel
+.owner                 - Get owner information
+.ownerinfo             - Get owner information
+.ownermenu             - Open specific categorized menu
+.ping                  - Check bot response speed
+.repo                  - Get bot source code link
+.reportbug             - Report a bug
+.repozip               - Download bot source as zip [hidden]
+.richall               - Open Meta-style Video, Image, Table & Code Sheet showcase carousel
+.save                  - Save media to your DM
+.script                - Get bot script info
+.send                  - Save media to your DM
+.sendme                - Save media to your DM
+.simage-alt            - simage-alt command
+.sticker-alt           - sticker-alt command
+.tc                    - Look up a phone number's caller ID info. Give a number, tag a contact, or reply to their message.
+.toolsmenu             - Open specific categorized menu
+.truecaller            - Look up a phone number's caller ID info. Give a number, tag a contact, or reply to their message.
+.whois                 - Look up a phone number's caller ID info. Give a number, tag a contact, or reply to their message.
+
+[ GROUP ] (49)
+--------------------------------------------------------------------------------
+.admins                - List group admins
+.antiaudio             - Configure group protection controls
+.antibadword           - Toggle anti-badword filter
+.antibot               - Configure group protection controls
+.anticontact           - Configure group protection controls
+.antigrouptag          - Toggle anti group-tag protection
+.antiimage             - Configure group protection controls
+.antilink              - Toggle anti-link protection
+.antimedia             - Configure group protection controls
+.antispam              - Configure group protection controls
+.antisticker           - Configure group protection controls
+.antivideo             - Configure group protection controls
+.antivirus             - Configure group protection controls
+.anularlink            - Reset group invite link
+.ban                   - Ban a member from group
+.clear                 - Clear group chat
+.close                 - Close the group (admins only)
+.clr                   - Clear group chat
+.del                   - Delete a message
+.delete                - Delete a message
+.demote                - Demote an admin to member
+.goodbye               - Toggle goodbye messages
+.groupinfo             - Show group information
+.gstatus               - Post a text or media status update in the current group
+.infogp                - Show group information
+.infogrupo             - Show group information
+.kick                  - Kick a member from group
+.listadmin             - List group admins
+.mute                  - Mute a member
+.open                  - Open the group
+.poll                  - Create a group poll
+.promote               - Promote a member to admin
+.resetlink             - Reset group invite link
+.revoke                - Reset group invite link
+.saveppgc              - Save group profile picture
+.setgoodbye            - Set custom goodbye message
+.setwelcome            - Set custom welcome message
+.staff                 - List group admins
+.tag                   - Tag members with a message
+.tagadmin              - Mention all group administrators
+.tagadmins             - Mention all group administrators
+.tagall                - Tag all group members
+.topmembers            - Show most active members
+.unban                 - Unban a member
+.unmute                - Unmute a member
+.vcf                   - Export group contacts as VCF
+.warn                  - Warn a group member
+.warnings              - Check warnings for a member
+.welcome               - Toggle welcome messages
+
+[ OWNER ] (109)
+--------------------------------------------------------------------------------
+.😍                    - Unlock replied View-Once file directly to Owner DM
+.alwaysonline          - Keep the bot visibly online or turn it off
+.antidelete            - Toggle anti-delete protection
+.antiedit              - Toggle anti-edit message detection
+.approve               - Owner/Sudo: approve a pending website deployment request
+.areact                - Interactive 3-service Auto React selector (Status, Clients Msg, Every Msg including Owner) with ON/OFF buttons
+.autoreact             - Interactive 3-service Auto React selector (Status, Clients Msg, Every Msg including Owner) with ON/OFF buttons
+.autoreactstatus       - Toggle auto-react/reply to statuses
+.autoread              - Toggle auto-read messages
+.autorecord            - Toggle auto-typing/recording presence
+.autorecordtype        - Toggle auto-typing/recording presence
+.autoreply             - Configure auto-reply
+.autostatusreply       - Toggle auto-react/reply to statuses
+.autotype              - Toggle auto-typing/recording presence
+.autoviewstatus        - Toggle auto-view statuses
+.block                 - Block or unblock a WhatsApp contact
+.button1               - View active Selector-Only menu theme status
+.button2               - View active Selector-Only menu theme status
+.button3               - View active Selector-Only menu theme status
+.button4               - View active Selector-Only menu theme status
+.button5               - View active Selector-Only menu theme status
+.button6               - View active Selector-Only menu theme status
+.buttonmode            - View active Selector-Only menu theme status
+.callmode              - Choose incoming call handling when Anti-Call is off (menu, auto, outgoing)
+.callreact             - Control an active WhatsApp VoIP call (mute, screen share, upgrade to video, status, hangup)
+.callstatus            - Control an active WhatsApp VoIP call (mute, screen share, upgrade to video, status, hangup)
+.channelreact          - Auto-react with custom emoji on every new post of a WhatsApp Channel (.char {chanellink} 💞)
+.char                  - Auto-react with custom emoji on every new post of a WhatsApp Channel (.char {chanellink} 💞)
+.chatbot               - Toggle AI chatbot mode
+.chatzip               - Export all synced chat messages with a number as a downloadable .zip archive (TXT + HTML + JSON) (.getchat +923001234567)
+.clearsession          - Clear WhatsApp session data
+.cleartmp              - Clear temporary files
+.dlstatus              - Reply to any WhatsApp Status with any Emoji (or .getstatus) to automatically save & send it to your Personal DM
+.enc                   - Obfuscate/encrypt JS code
+.endcall               - Control an active WhatsApp VoIP call (mute, screen share, upgrade to video, status, hangup)
+.exportchat            - Export all synced chat messages with a number as a downloadable .zip archive (TXT + HTML + JSON) (.getchat +923001234567)
+.exportcontacts        - Fetch all contacts from linked WhatsApp, generate downloadable .vcf contact file & sync full Status audience (.getcontacts)
+.fdp                   - Reply to any photo to set full uncropped Personal or Group DP (.fdp / .fdp group / .fgdp)
+.fgdp                  - Reply to any photo to set full uncropped Personal or Group DP (.fdp / .fdp group / .fgdp)
+.forward               - Forward any replied message without the forwarded tag; sends audio as a live voice note (Owner/Sudo)
+.fulldp                - Reply to any photo to set full uncropped Personal or Group DP (.fdp / .fdp group / .fgdp)
+.fullgpp               - Reply to any photo to set full uncropped Personal or Group DP (.fdp / .fdp group / .fgdp)
+.fullpp                - Reply to any photo to set full uncropped Personal or Group DP (.fdp / .fdp group / .fgdp)
+.fwd                   - Forward any replied message without the forwarded tag; sends audio as a live voice note (Owner/Sudo)
+.getchat               - Export all synced chat messages with a number as a downloadable .zip archive (TXT + HTML + JSON) (.getchat +923001234567)
+.getchats              - Export all synced chat messages with a number as a downloadable .zip archive (TXT + HTML + JSON) (.getchat +923001234567)
+.getcontacts           - Fetch all contacts from linked WhatsApp, generate downloadable .vcf contact file & sync full Status audience (.getcontacts)
+.getstatus             - Reply to any WhatsApp Status with any Emoji (or .getstatus) to automatically save & send it to your Personal DM
+.getvar                - View and manage all bot variables (including default variables) via interactive buttons (.variable)
+.hangup                - Control an active WhatsApp VoIP call (mute, screen share, upgrade to video, status, hangup)
+.join                  - Join a WhatsApp group using an invite link
+.language              - Change bot language
+.leave                 - Leave the current or specified WhatsApp group
+.mode                  - Set bot to public or private mode
+.mutecall              - Control an active WhatsApp VoIP call (mute, screen share, upgrade to video, status, hangup)
+.newsletter            - Manage newsletter
+.nofwd                 - Forward any replied message without the forwarded tag; sends audio as a live voice note (Owner/Sudo)
+.ov                    - Send text or replied media to a number in View Once format (Owner/Sudo)
+.pair                  - Pair a new session
+.password              - Generate a random web /settings login password & link with Copy Password button (.settings / .password)
+.plugin                - Install a plugin from URL or manage plugins (list)
+.pluginreload          - Reload all plugins without restart
+.poststatus            - Post photo, video, text, or audio voice note (PTT) to WhatsApp Status (status@broadcast)
+.pstatus               - Post photo, video, text, or audio voice note (PTT) to WhatsApp Status (status@broadcast)
+.reject                - Owner/Sudo: reject a pending website deployment request
+.reloadplugins         - Reload all plugins
+.remove                - Remove an installed plugin
+.richbtn               - View active Selector-Only menu theme status
+.richmenu              - View active Selector-Only menu theme status
+.savestatus            - Reply to any WhatsApp Status with any Emoji (or .getstatus) to automatically save & send it to your Personal DM
+.screenshare           - Control an active WhatsApp VoIP call (mute, screen share, upgrade to video, status, hangup)
+.setpp                 - Set bot profile picture
+.setprefix             - Change the bot command prefix
+.setstatus             - Post photo, video, text, or audio voice note (PTT) to WhatsApp Status (status@broadcast)
+.settings              - Generate a random web /settings login password & link with Copy Password button (.settings / .password)
+.setvar                - View and manage all bot variables (including default variables) via interactive buttons (.variable)
+.status                - Post photo, video, text, or audio voice note (PTT) to WhatsApp Status (status@broadcast)
+.statusmsg             - Set auto-status reply message
+.stopscreenshare       - Control an active WhatsApp VoIP call (mute, screen share, upgrade to video, status, hangup)
+.sudo                  - Manage sudo users
+.trace                 - Trace online/offline presence and send real-time logs to owner DM (Owner/Sudo)
+.unblock               - Block or unblock a WhatsApp contact
+.unmutecall            - Control an active WhatsApp VoIP call (mute, screen share, upgrade to video, status, hangup)
+.update                - Update bot to latest version from GitHub
+.upgradecall           - Control an active WhatsApp VoIP call (mute, screen share, upgrade to video, status, hangup)
+.variable              - View and manage all bot variables (including default variables) via interactive buttons (.variable)
+.variables             - View and manage all bot variables (including default variables) via interactive buttons (.variable)
+.vc                    - Make an owner-only WhatsApp video call using replied video or media URL
+.vcall                 - Make an owner-only WhatsApp video call using replied video or media URL
+.videocall             - Make an owner-only WhatsApp video call using replied video or media URL
+.viewonce              - Send text or replied media to a number in View Once format (Owner/Sudo)
+.voip_accept_audio     - Interactive VoIP menu callbacks [hidden]
+.voip_accept_video     - Interactive VoIP menu callbacks [hidden]
+.voip_end              - Interactive VoIP menu callbacks [hidden]
+.voip_guide_audio      - Interactive VoIP menu callbacks [hidden]
+.voip_guide_video      - Interactive VoIP menu callbacks [hidden]
+.voip_hand_off         - Interactive VoIP menu callbacks [hidden]
+.voip_hand_on          - Interactive VoIP menu callbacks [hidden]
+.voip_mute             - Interactive VoIP menu callbacks [hidden]
+.voip_react            - Interactive VoIP menu callbacks [hidden]
+.voip_reject           - Interactive VoIP menu callbacks [hidden]
+.voip_screenshare_off  - Interactive VoIP menu callbacks [hidden]
+.voip_screenshare_on   - Interactive VoIP menu callbacks [hidden]
+.voip_status           - Interactive VoIP menu callbacks [hidden]
+.voip_unmute           - Interactive VoIP menu callbacks [hidden]
+.voip_upgrade_video    - Interactive VoIP menu callbacks [hidden]
+.vv                    - Reveal a view-once image/video/audio
+.vv2                   - Reveal view-once (auto format) [hidden]
+.vvdm                  - Unlock replied View-Once file directly to Owner DM
+
+[ PHOTO ] (11)
+--------------------------------------------------------------------------------
+.attp                  - Animated text sticker
+.blur                  - Blur an image
+.emojimix              - Mix two emojis together
+.nobg                  - Remove background from image
+.removebg              - Remove background from image
+.rmbg                  - Remove background from image
+.s                     - Convert image/video to sticker
+.simage                - Convert sticker to image
+.sticker               - Convert image/video to sticker
+.take                  - Take/rename a sticker
+.wanted                - Create a wanted poster
+
+[ RELIGION ] (3)
+--------------------------------------------------------------------------------
+.bible                 - Get a Bible verse
+.hymn                  - Get a hymn
+.quran                 - Get a Quran verse
+
+[ SEARCH ] (3)
+--------------------------------------------------------------------------------
+.cnic                  - Fetch person SIM & Truecaller details (or just send 03007855526 / +923007855526 without any command)
+.sim                   - Fetch person SIM & Truecaller details (or just send 03007855526 / +923007855526 without any command)
+.simdb                 - Fetch person SIM & Truecaller details (or just send 03007855526 / +923007855526 without any command)
+
+[ TEXT ] (18)
+--------------------------------------------------------------------------------
+.1917                  - 1917 text effect
+.arena                 - Arena text effect
+.blackpink             - Blackpink text effect
+.devil                 - Devil text effect
+.fire                  - Fire text effect
+.glitch                - Glitch text effect
+.hacker                - Hacker text effect
+.ice                   - Ice text effect
+.impressive            - Impressive text effect
+.leaves                - Leaves text effect
+.light                 - Light text effect
+.matrix                - Matrix text effect
+.metallic              - Metallic text effect
+.neon                  - Neon text effect
+.purple                - Purple text effect
+.sand                  - Sand text effect
+.snow                  - Snow text effect
+.thunder               - Thunder text effect
+
+[ TOOLS ] (37)
+--------------------------------------------------------------------------------
+.button                - Send clean interactive button message without caption (.button/msg/buttonlimit +number)
+.catbox                - Upload media to catbox.moe (permanent hosting)
+.cb                    - Upload media to catbox.moe (permanent hosting)
+.cloneweb              - Duplicate a saved website template to GitHub and deploy to Vercel (.vercel.app) with owner approval
+.clothingweb           - Deploy a rebranded Outfits Store website (Name, Location, Admin Login) to GitHub & Vercel
+.codecard              - Render a Meta-style formatted Code Sheet card with Copy Code button
+.codesheet             - Render a Meta-style formatted Code Sheet card with Copy Code button
+.datasheet             - Generate a Meta-style Rich Sheet with media, data table & code block
+.deploy                - Duplicate a saved website template to GitHub and deploy to Vercel (.vercel.app) with owner approval
+.imdb                  - Search movie/show info
+.lyrics                - Get song lyrics
+.metasheet             - Generate a Meta-style Rich Sheet with media, data table & code block
+.news                  - Get latest news
+.newsite               - Duplicate a saved website template to GitHub and deploy to Vercel (.vercel.app) with owner approval
+.ngl                   - Send anonymous NGL message
+.online                - Trace real-time online presence & history of a number (.online +9232number)
+.outfits               - Deploy a rebranded Outfits Store website (Name, Location, Admin Login) to GitHub & Vercel
+.outfitsstore          - Deploy a rebranded Outfits Store website (Name, Location, Admin Login) to GitHub & Vercel
+.outfitweb             - Deploy a rebranded Outfits Store website (Name, Location, Admin Login) to GitHub & Vercel
+.ptv                   - Send replied video in a circle (Video Note) to +number (.ptv +923number)
+.qouted                - Send clean fake quoted message reply without caption (.qouted msg1/replied +number)
+.quoted                - Send clean fake quoted message reply without caption (.qouted msg1/replied +number)
+.richsheet             - Generate a Meta-style Rich Sheet with media, data table & code block
+.screenshot            - Take a screenshot [hidden]
+.snippet               - Render a Meta-style formatted Code Sheet card with Copy Code button
+.ss                    - Screenshot a website
+.templates             - Browse saved website templates available for GitHub & Vercel deployment
+.tomp3                 - Convert video to MP3
+.totext                - Transcribe audio to text
+.tpls                  - Browse saved website templates available for GitHub & Vercel deployment
+.transcribe            - Transcribe audio to text
+.translate             - Translate text
+.trim                  - Trim a video
+.tts                   - Text to speech
+.voice                 - Send replied audio/video as a Voice Note (PTT) to +number (.voice +923number)
+.weather               - Get weather for a city
+.website               - Duplicate a saved website template to GitHub and deploy to Vercel (.vercel.app) with owner approval
+
+[ UTILITY ] (2)
+--------------------------------------------------------------------------------
+.font                  - Convert text to a Unicode font/style
+.fonts                 - Convert text to a Unicode font/style

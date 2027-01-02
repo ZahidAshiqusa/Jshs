@@ -193,15 +193,24 @@ app.use((req, res, next) => {
         cronService.setCronPublicBaseUrl(detectedBase);
     }
 
+    const nativeOrigins = new Set(['https://localhost', 'http://localhost', 'capacitor://localhost']);
+    const isNativeOrigin = Boolean(reqOrigin && nativeOrigins.has(reqOrigin));
+
     if (isSettingsApi) {
         const configuredOrigin = process.env.CORS_ORIGIN && process.env.CORS_ORIGIN !== '*' ? process.env.CORS_ORIGIN : '';
         if (configuredOrigin && reqOrigin === configuredOrigin) {
             res.setHeader('Access-Control-Allow-Origin', configuredOrigin);
             res.setHeader('Vary', 'Origin');
+        } else if (isNativeOrigin) {
+            res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+            res.setHeader('Vary', 'Origin');
         } else if (reqOrigin && reqHost && (reqOrigin === `https://${reqHost}` || reqOrigin === `http://${reqHost}`)) {
             res.setHeader('Access-Control-Allow-Origin', reqOrigin);
             res.setHeader('Vary', 'Origin');
         }
+    } else if (isNativeOrigin) {
+        res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+        res.setHeader('Vary', 'Origin');
     } else {
         const allowedOrigin = process.env.CORS_ORIGIN || '*';
         res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
@@ -2093,6 +2102,9 @@ app.get('/api/sim-db/lookup', async (req, res) => {
             return res.status(400).json({ error: 'Please enter a phone number (03... or +92...) or a 13-digit CNIC (starting 1-5).' });
         }
         const result = await simDatabase.performSimOrCnicLookup(q);
+        if (!result) {
+            return res.status(400).json({ error: 'Please enter a valid Pakistani phone number (03... or +92...) or a 13-digit CNIC (starting 1-5).' });
+        }
         res.json({
             success: result.ok,
             ...result
@@ -2110,6 +2122,9 @@ app.post('/api/sim-db/lookup', async (req, res) => {
             return res.status(400).json({ error: 'Please enter a phone number (03... or +92...) or a 13-digit CNIC (starting 1-5).' });
         }
         const result = await simDatabase.performSimOrCnicLookup(rawQuery);
+        if (!result) {
+            return res.status(400).json({ error: 'Please enter a valid Pakistani phone number (03... or +92...) or a 13-digit CNIC (starting 1-5).' });
+        }
         let sentWhatsApp = false;
         let whatsappTarget = null;
 
@@ -2118,7 +2133,7 @@ app.post('/api/sim-db/lookup', async (req, res) => {
             const sock = sessionManager ? sessionManager.getActiveSocket() : null;
             if (sock && whatsappTarget) {
                 const dispatch = await simDatabase.sendSimLookupWhatsAppReply(sock, whatsappTarget, result);
-                sentWhatsApp = Boolean(dispatch.sent);
+                sentWhatsApp = Boolean(dispatch);
             }
         }
 
@@ -4746,6 +4761,11 @@ app.get('/download/apk', (req, res) => {
     }
 });
 
+// Zaid MD — Full Baileys v7.4.0 Local-First Suite API
+const { createZaidApiRouter } = require('./lib/zaidApiRoutes');
+const { baileysHub } = require('./lib/baileysHub');
+app.use('/api/zaid', createZaidApiRouter({ sessionManager, voipService }));
+
 // JSON 404 & Error middleware for /api/* routes so callers never receive HTML error pages
 app.use('/api', (req, res) => {
     res.status(404).json({ error: `API route not found: ${req.method} ${req.originalUrl}` });
@@ -4791,6 +4811,28 @@ server.on('error', (err) => {
         process.exit(1);
     }
 });
+
+// Real-time WebSocket server for Zaid MD live chat/presence/call events
+try {
+    const { WebSocketServer } = require('ws');
+    const zaidWss = new WebSocketServer({ server, path: '/ws/zaid' });
+    const broadcast = (evt) => {
+        const serialized = JSON.stringify(evt);
+        for (const client of zaidWss.clients) {
+            if (client.readyState === 1) {
+                try { client.send(serialized); } catch (_) {}
+            }
+        }
+    };
+    baileysHub.on('event', broadcast);
+    zaidWss.on('connection', (ws) => {
+        try {
+            ws.send(JSON.stringify({ type: 'init', data: baileysHub.getSnapshot(), ts: Date.now() }));
+        } catch (_) {}
+    });
+} catch (wsErr) {
+    console.warn('[ZAID MD] WebSocket setup warning:', wsErr?.message || wsErr);
+}
 
 // Background initialization
 process.nextTick(async () => {

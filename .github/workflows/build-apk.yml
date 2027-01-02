@@ -1,0 +1,66 @@
+name: Build Zaid MD Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies and build web app
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Install Capacitor CLI and sync Android project
+        run: |
+          npm install --no-save --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          if [ ! -f android/gradlew ]; then
+            rm -rf android-icons-backup
+            cp -r android/app/src/main/res android-icons-backup
+            cp android/app/src/main/AndroidManifest.xml android-manifest-backup.xml
+            rm -rf android
+            npx cap add android
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            cp -r android-icons-backup/* android/app/src/main/res/
+            cp android-manifest-backup.xml android/app/src/main/AndroidManifest.xml
+            rm -rf android-icons-backup android-manifest-backup.xml
+          fi
+          npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Copy APK to repo releases folder
+        run: |
+          mkdir -p public/downloads
+          cp android/app/build/outputs/apk/debug/app-debug.apk public/downloads/zaid-md.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zaid-MD-APK
+          path: public/downloads/zaid-md.apk
+          retention-days: 90

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import SettingsPage from './SettingsPage';
 import SignalsPage from './SignalsPage';
+import ZaidAppPage from './zaid/ZaidAppPage';
 
 type ThemeMode = 'light' | 'dark';
 type CommandCategory = 'all' | 'albums' | 'sim' | 'calls' | 'owner';
@@ -706,6 +707,14 @@ export function App() {
   }, [commandFilter, commandQuery]);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+
+  if (!isSettings && !isSignals) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <ZaidAppPage />
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">

@@ -668,7 +668,8 @@ async function executeSimDatabaseCommand(sock, chatId, message, rawInput) {
     await simDatabase.sendSimLookupWhatsAppReply(sock, chatId, lookupResult, message);
 
     try {
-        await sock.sendMessage(chatId, { react: { text: '✅', key: message.key } });
+        const doneEmoji = lookupResult && lookupResult.ok ? '✅' : '⚠️';
+        await sock.sendMessage(chatId, { react: { text: doneEmoji, key: message.key } });
     } catch (_) {}
 }
 

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="whatsapp-dark" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Zaid MD — Local-First WhatsApp Suite</title>
+    <meta name="description" content="Zaid MD: local-first WhatsApp workspace with all Baileys v7.4.0 features, 5 themes, DM-only View Once text and media, smart link downloader, custom buttons, and gallery-hosted calls." />
+    <meta property="og:title" content="Zaid MD — Local-First WhatsApp Suite" />
+    <meta property="og:description" content="Local-first WhatsApp workspace with Baileys v7.4.0 features, themes, smart downloader, and call hosting." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#111b21" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Zaid MD" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/pwa-192x192.png" />
+    <script>
+      try {
+        var t = localStorage.getItem('zaid-md-theme') || 'whatsapp-dark';
+        document.documentElement.setAttribute('data-theme', t);
+        if (t === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="/assets/index-MkG2ULmh.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BtJpmJeL.css">
+  <link rel="manifest" href="/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
+  <body class="antialiased">
+    <div id="root"></div>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 {
-  "total": 3040,
-  "updatedAt": "2026-12-18T13:11:32.429Z",
+  "total": 3045,
+  "updatedAt": "2027-01-01T13:25:53.041Z",
   "contacts": [
     {
       "number": "93783604781",
@@ -8283,6 +8283,15 @@
       "updatedAt": 1797067699558
     },
     {
+      "number": "923041438171",
+      "jid": "923041438171@s.whatsapp.net",
+      "name": "Calme Betray",
+      "notify": "",
+      "verifiedName": "",
+      "source": "contacts.upsert",
+      "updatedAt": 1798795491192
+    },
+    {
       "number": "923260712169",
       "jid": "923260712169@s.whatsapp.net",
       "name": "Canadian 🇨🇦",
@@ -10594,6 +10603,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698791
+    },
+    {
+      "number": "923167597505",
+      "jid": "923167597505@s.whatsapp.net",
+      "name": "Gateway To Germany",
+      "notify": "",
+      "verifiedName": "",
+      "source": "contacts.upsert",
+      "updatedAt": 1798795491193
     },
     {
       "number": "94787493290",
@@ -16680,6 +16698,15 @@
       "updatedAt": 1797589343621
     },
     {
+      "number": "923478611819",
+      "jid": "923478611819@s.whatsapp.net",
+      "name": "Mirza jee🫀",
+      "notify": "",
+      "verifiedName": "",
+      "source": "contacts.upsert",
+      "updatedAt": 1798795491193
+    },
+    {
       "number": "923006838206",
       "jid": "923006838206@s.whatsapp.net",
       "name": "Mirza Sahib",
@@ -19368,7 +19395,7 @@
       "notify": "Mysterious 🎲",
       "verifiedName": "",
       "source": "owner",
-      "updatedAt": 1797599490926
+      "updatedAt": 1798809951538
     },
     {
       "number": "254141693915",
@@ -20674,6 +20701,15 @@
       "verifiedName": "",
       "source": "contacts.upsert",
       "updatedAt": 1797067698788
+    },
+    {
+      "number": "923004248618",
+      "jid": "923004248618@s.whatsapp.net",
+      "name": "Riaz malko10F. W",
+      "notify": "",
+      "verifiedName": "",
+      "source": "contacts.upsert",
+      "updatedAt": 1798795491246
     },
     {
       "number": "923410050796",
@@ -24508,6 +24544,15 @@
       "verifiedName": "",
       "source": "history_contacts",
       "updatedAt": 1797067699558
+    },
+    {
+      "number": "923267146292",
+      "jid": "923267146292@s.whatsapp.net",
+      "name": "unknown",
+      "notify": "",
+      "verifiedName": "",
+      "source": "contacts.upsert",
+      "updatedAt": 1798795491193
     },
     {
       "number": "9647801399181",

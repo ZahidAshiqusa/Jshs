@@ -1,21 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="whatsapp-dark" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ZAID MD — WhatsApp Automation & Pairing Studio</title>
-    <meta name="description" content="Link your WhatsApp account to ZAID MD with pairing codes, live call media changer, swipeable albums, and private self-DM automation. Powered By Zaid LTD." />
-    <meta property="og:title" content="ZAID MD — WhatsApp Automation & Pairing Studio" />
-    <meta property="og:description" content="Link your WhatsApp account to ZAID MD with pairing codes, live call media changer, swipeable albums, and private self-DM automation. Powered By Zaid LTD." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Zaid MD — Local-First WhatsApp Suite</title>
+    <meta name="description" content="Zaid MD: local-first WhatsApp workspace with all Baileys v7.4.0 features, 5 themes, DM-only View Once text and media, smart link downloader, custom buttons, and gallery-hosted calls." />
+    <meta property="og:title" content="Zaid MD — Local-First WhatsApp Suite" />
+    <meta property="og:description" content="Local-first WhatsApp workspace with Baileys v7.4.0 features, themes, smart downloader, and call hosting." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#111b21" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Zaid MD" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/pwa-192x192.png" />
     <script>
       try {
-        const stored = localStorage.getItem('zaid-theme');
-        if (stored === 'dark') {
-          document.documentElement.classList.add('dark');
-        } else {
+        var t = localStorage.getItem('zaid-md-theme') || 'whatsapp-dark';
+        document.documentElement.setAttribute('data-theme', t);
+        if (t === 'light') {
           document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
         }
       } catch (_) {}
     </script>
